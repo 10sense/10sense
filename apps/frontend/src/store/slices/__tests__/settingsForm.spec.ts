@@ -384,6 +384,8 @@ describe('settingsFormSlice saved but not applied', () => {
     expect(await settings.save()).toBe(true)
     expect(settings.pending).toBe(true)
     expect(rendered(settings.applyError)).toContain(error)
+    // The page shows `applyError` while it holds; a toast would stay after it.
+    expect(emit).not.toHaveBeenCalledWith('notify', expect.anything())
     expect(settings.saveError).toBeNull()
     expect(settings.saving).toBe(false)
     expect(settings.applying).toBe(false)
@@ -429,6 +431,10 @@ describe('settingsFormSlice saved but not applied', () => {
     expect(reconfigure).toHaveBeenCalledTimes(2)
     expect(settings.pending).toBe(false)
     expect(settings.applyError).toBeNull()
+    const notified = emit.mock.calls.filter(([name]) => name === 'notify')
+    expect(notified).toEqual([
+      ['notify', { severity: 'success', message: rendersAs(SAVED), id: 'settings:test' }],
+    ])
   })
 
   it('stays pending when the retry fails', async () => {
@@ -437,6 +443,7 @@ describe('settingsFormSlice saved but not applied', () => {
     await settings.apply()
     expect(settings.pending).toBe(true)
     expect(rendered(settings.applyError)).toContain(UNEXPECTED)
+    expect(emit).not.toHaveBeenCalledWith('notify', expect.anything())
   })
 
   it('stays pending through rejected and failed saves, and a reload', async () => {

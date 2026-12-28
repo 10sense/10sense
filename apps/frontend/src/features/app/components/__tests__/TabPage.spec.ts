@@ -635,11 +635,16 @@ describe('TabPage saved but not applied', () => {
     expect(document.activeElement).toBe(save())
   })
 
-  it('leaves the announcement to the toast', async () => {
-    await mountNotApplied()
-    expect(toasts).toHaveLength(1)
-    const notice = all('.v-alert').find((a) => a.textContent?.includes(notApplied))!
-    expect(notice.closest('[role=alert], [role=status], [aria-live]')).toBeNull()
+  it('announces it in a live region that was there before, and sends no toast', async () => {
+    reconfigure.mockResolvedValueOnce({ status: 'failed' })
+    await mountEdited()
+    const region = all('[role=alert]').find((r) => r.textContent === '')
+    expect(region).toBeDefined()
+    save().focus()
+    await submit()
+    expect(region!.textContent).toContain(notApplied)
+    expect(region!.textContent).toContain('Apply again')
+    expect(toasts).toEqual([])
   })
 
   it('applies again without saving, then puts the focus on Save', async () => {

@@ -34,38 +34,67 @@ describe('serviceControlSlice', () => {
     expect(control.busy).toBeNull()
   })
 
-  it('notifies when a start leaves the service stopped, as the firewall does not', async () => {
+  it('holds the error when a start leaves the service stopped, as the firewall does not say so', async () => {
     const { control } = setup(['stopped', 'stopped'])
     await control.load()
     await control.run('restart')
-    expect(emit).toHaveBeenCalledWith('notify', {
-      severity: 'danger',
+    expect(control.error).toEqual({
+      command: 'restart',
       message: [msg('app.service_control.errors.not_running')],
     })
+    expect(emit).not.toHaveBeenCalled()
   })
 
-  it('notifies when a stop leaves the service running', async () => {
+  it('holds the error when a stop leaves the service running', async () => {
     const { control } = setup(['running', 'running'])
     await control.load()
     await control.run('stop')
-    expect(emit).toHaveBeenCalledWith('notify', {
-      severity: 'danger',
+    expect(control.error).toEqual({
+      command: 'stop',
       message: [msg('app.service_control.errors.still_running')],
     })
+    expect(emit).not.toHaveBeenCalled()
   })
 
-  it('notifies a failed request', async () => {
+  it('holds the error of a failed request', async () => {
     const { control, command } = setup(['running'])
     command.mockRejectedValueOnce(new Error('down'))
     await control.run('stop')
-    expect(emit).toHaveBeenCalledWith(
-      'notify',
-      expect.objectContaining({
-        severity: 'danger',
-        message: expect.arrayContaining([msg('app.service_control.errors.stop')]),
-      })
-    )
+    expect(control.error).toEqual({
+      command: 'stop',
+      message: expect.arrayContaining([msg('app.service_control.errors.stop')]),
+    })
+    expect(emit).not.toHaveBeenCalled()
     expect(control.busy).toBeNull()
+  })
+
+  it('drops the error as the next command starts, and holds only that of the next', async () => {
+    const { control, command } = setup(['running', 'running', 'running', 'stopped'])
+    await control.load()
+    await control.run('stop')
+    expect(control.error?.command).toBe('stop')
+
+    let release = () => {}
+    command.mockImplementationOnce(
+      () => new Promise((resolve) => (release = () => resolve({ response: 'OK' })))
+    )
+    const restart = control.run('restart')
+    expect(control.error).toBeNull()
+    release()
+    await restart
+    expect(control.error).toBeNull()
+
+    command.mockRejectedValueOnce(new Error('down'))
+    await control.run('start')
+    expect(control.error?.command).toBe('start')
+  })
+
+  it('drops the error when it is dismissed', async () => {
+    const { control } = setup(['running', 'running'])
+    await control.load()
+    await control.run('stop')
+    control.dismiss()
+    expect(control.error).toBeNull()
   })
 
   it('says when the last read of the status failed, until one works', async () => {
@@ -92,7 +121,7 @@ describe('serviceControlSlice', () => {
       await control.load()
       await control.run(name)
       expect(command).toHaveBeenCalledWith(name)
-      expect(control).toMatchObject({ failed: true, busy: null })
+      expect(control).toMatchObject({ failed: true, busy: null, error: null })
       expect(emit).not.toHaveBeenCalled()
     }
   )

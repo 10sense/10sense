@@ -1,10 +1,15 @@
 import { reactive } from 'vue'
 import { msg, type Message } from '@shared/i18n/message'
 import { failure } from '@/lib/apiErrors'
-import { bus } from '@/lib/bus'
 import type { DataSlice } from './data'
 
 export type ServiceCommand = 'start' | 'stop' | 'restart'
+
+/** A command that failed, and why. */
+export interface ServiceCommandError {
+  readonly command: ServiceCommand
+  readonly message: Message[]
+}
 
 /** What `ServiceControls` draws: a service's state, and its commands. */
 export interface ServiceControl {
@@ -14,6 +19,13 @@ export interface ServiceControl {
   readonly failed?: boolean
   /** The command that runs, if any. */
   readonly busy: ServiceCommand | null
+  /**
+   * Why the last command failed, when the control holds that itself: shown at
+   * the command's button until the next command starts or it is dismissed.
+   */
+  readonly error?: ServiceCommandError | null
+  /** Drops `error`. */
+  dismiss?(): void
   /** Reads the status, when the control loads it itself. */
   load?(): Promise<void>
   run(command: ServiceCommand): Promise<unknown>
@@ -21,14 +33,16 @@ export interface ServiceControl {
 
 export interface ServiceControlSlice extends ServiceControl {
   busy: ServiceCommand | null
+  error: ServiceCommandError | null
+  dismiss(): void
   /** Reads the status. */
   load(): Promise<void>
   /**
    * Runs the command, then reads the status again. The firewall's answer does not
    * say whether the service came up (a start that dies at once is "OK"), so the
    * status after it does: a start or restart that leaves it not running, or a
-   * stop that leaves it running, is a failure. Failures are notified (a toast):
-   * they belong to the moment, not to the page, which a later apply may fix.
+   * stop that leaves it running, is a failure. A failure is held in `error`,
+   * and dropped as the next command starts: it is true until the next try.
    * When the status after it cannot be read, no outcome is reported: it is not known.
    */
   run(command: ServiceCommand): Promise<void>
@@ -60,10 +74,15 @@ export function serviceControlSlice(options: ServiceControlOptions): ServiceCont
       return options.status.error !== null
     },
     busy: null as ServiceCommand | null,
+    error: null as ServiceCommandError | null,
+    dismiss() {
+      state.error = null
+    },
     load: () => options.status.load(),
     async run(command: ServiceCommand) {
       if (state.busy) return
       state.busy = command
+      state.error = null
       let error: Message[] | null = null
       try {
         await options.command(command)
@@ -82,7 +101,7 @@ export function serviceControlSlice(options: ServiceControlOptions): ServiceCont
       } finally {
         state.busy = null
       }
-      if (error) bus.emit('notify', { severity: 'danger', message: error })
+      if (error) state.error = { command, message: error }
     },
   })
   return state

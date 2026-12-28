@@ -112,4 +112,87 @@ describe('ServiceControls', () => {
     await flushPromises()
     expectDisabledWithoutState(controls)
   })
+
+  describe('a command that failed', () => {
+    // In Vuetify's overlay container, outside the wrapper.
+    const popovers = () => [...document.querySelectorAll<HTMLElement>('.error-popover')]
+    const describedBy = (button: { attributes(name: string): string | undefined }) =>
+      document.getElementById(button.attributes('aria-describedby') ?? '')
+
+    it('says why in a popover at its button, and not in a toast', async () => {
+      const emit = vi.spyOn(bus, 'emit')
+      const { button } = await mountControls('running', 'running')
+      await button('Stop').trigger('click')
+      await flushPromises()
+      await vi.waitFor(() => expect(popovers()).toHaveLength(1))
+      expect(popovers()[0].textContent).toContain('still running')
+      expect(popovers()[0].contains(describedBy(button('Stop')))).toBe(true)
+      expect(describedBy(button('Restart'))).toBeNull()
+      expect(emit).not.toHaveBeenCalled()
+      emit.mockRestore()
+    })
+
+    it('moves to the button of the next command that fails', async () => {
+      const { button, command } = await mountControls('running', 'running')
+      await button('Stop').trigger('click')
+      await flushPromises()
+      command.mockRejectedValueOnce(DOWN)
+      await button('Restart').trigger('click')
+      await flushPromises()
+      expect(describedBy(button('Stop'))).toBeNull()
+      expect(describedBy(button('Restart'))?.textContent).toContain('Could not restart')
+    })
+
+    it('is gone once the next command has worked', async () => {
+      const { button } = await mountControls('running', 'running', 'stopped')
+      await button('Stop').trigger('click')
+      await flushPromises()
+      await vi.waitFor(() => expect(popovers()).toHaveLength(1))
+      await button('Stop').trigger('click')
+      await flushPromises()
+      await vi.waitFor(() => expect(popovers()).toHaveLength(0))
+    })
+
+    it.each(['disabled', 'unknown'])(
+      'keeps the buttons for it when the service is %s afterwards',
+      async (after) => {
+        const { wrapper, button } = await mountControls('running', after)
+        await button('Restart').trigger('click')
+        await flushPromises()
+        expect(wrapper.findAll('button')).toHaveLength(3)
+        expect(describedBy(button('Restart'))?.textContent).toContain('did not stay up')
+      }
+    )
+
+    it('drops the error when the user closes the popover', async () => {
+      const { control, button } = await mountControls('running', 'running')
+      await button('Stop').trigger('click')
+      await flushPromises()
+      await vi.waitFor(() => expect(popovers()).toHaveLength(1))
+      popovers()[0].querySelector<HTMLButtonElement>('button[aria-label="Close"]')!.click()
+      expect(control.error).toBeNull()
+      await vi.waitFor(() => expect(popovers()).toHaveLength(0))
+    })
+
+    it('drops the error when the page is left, so that it is not there on the next visit', async () => {
+      const { wrapper, control } = await mountControls('running', 'running')
+      await wrapper.get('button[aria-label="Stop the service"]').trigger('click')
+      await flushPromises()
+      expect(control.error).not.toBeNull()
+      wrapper.unmount()
+      expect(control.error).toBeNull()
+    })
+
+    it('shows no popover for a control that does not hold its error', async () => {
+      const run = vi.fn(async () => undefined)
+      const wrapper = mount(ServiceControls, {
+        props: { control: { status: 'running', busy: null, run } },
+      })
+      await wrapper.get('button[aria-label="Stop the service"]').trigger('click')
+      await flushPromises()
+      expect(run).toHaveBeenCalledWith('stop')
+      expect(popovers()).toHaveLength(0)
+      expect(wrapper.find('[aria-describedby]').exists()).toBe(false)
+    })
+  })
 })

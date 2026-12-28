@@ -313,37 +313,40 @@ function applyAgain() {
          the upstream code? if not, remove
          
          -->
-      <!-- Not a live region (`role="note"` in place of v-alert's own): the slice's toast already announces the failure. -->
-      <v-alert
-        v-if="form.pending"
-        color="warning"
-        role="note"
-        class="mb-3"
-      >
-        <p class="font-weight-semibold mb-1">
-          {{
-            wasRejected
-              ? $t('settings.common.not_applied.earlier')
-              : $t('settings.common.not_applied.text')
-          }}
-        </p>
-        <p
-          v-if="form.applyError"
-          class="mb-2"
+      <!-- A live region that is there before the notice, which is the one place
+           that tells a failed apply (as in ActionError). -->
+      <div role="alert">
+        <v-alert
+          v-if="form.pending"
+          color="warning"
+          role="none"
+          class="mb-3"
         >
-          {{ render(form.applyError) }}
-        </p>
-        <v-btn
-          color="primary"
-          variant="flat"
-          size="small"
-          :loading="form.applying && !form.saving"
-          :disabled="(form.applying && !form.saving) || form.saving"
-          @click="applyAgain"
-        >
-          {{ $t('settings.common.not_applied.apply') }}
-        </v-btn>
-      </v-alert>
+          <p class="font-weight-semibold mb-1">
+            {{
+              wasRejected
+                ? $t('settings.common.not_applied.earlier')
+                : $t('settings.common.not_applied.text')
+            }}
+          </p>
+          <p
+            v-if="form.applyError"
+            class="mb-2"
+          >
+            {{ render(form.applyError) }}
+          </p>
+          <v-btn
+            color="primary"
+            variant="flat"
+            size="small"
+            :loading="form.applying && !form.saving"
+            :disabled="(form.applying && !form.saving) || form.saving"
+            @click="applyAgain"
+          >
+            {{ $t('settings.common.not_applied.apply') }}
+          </v-btn>
+        </v-alert>
+      </div>
 
       <div
         v-show="!form.loadError"

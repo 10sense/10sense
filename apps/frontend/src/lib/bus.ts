@@ -5,7 +5,10 @@ export interface Notification {
   severity: 'success' | 'info' | 'warning' | 'danger'
   /** Translated when the toast is shown, so it follows the active language. */
   message: Message | Message[]
-  /** A later notification with the same id replaces the earlier one. */
+  /**
+   * A later notification with the same id replaces an earlier one that still
+   * waits to be shown. One that is on screen stays, next to the later one.
+   */
   id?: string
 }
 
