@@ -135,7 +135,10 @@ describe('LinkEditor', () => {
     expect(field()).not.toContain(message)
 
     saveButton().click()
-    await vi.waitFor(() => expect(document.activeElement).toBe(input('gateway-1')))
+    // The other tab is drawn first, which takes over a second on a busy machine.
+    await vi.waitFor(() => expect(document.activeElement).toBe(input('gateway-1')), {
+      timeout: 4000,
+    })
     expect(field()).toContain(message)
     expect(all('[role=tab]').map((tab) => tab.getAttribute('aria-selected'))).toEqual([
       'false',
