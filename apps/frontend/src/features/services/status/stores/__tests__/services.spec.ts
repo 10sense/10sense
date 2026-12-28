@@ -153,6 +153,11 @@ describe('Services status store', () => {
       answer(0)
       await store.list.load()
       expect(control('cron').error).toBeNull()
+
+      // The state of before does not bring it back.
+      answer(1)
+      await store.list.load()
+      expect(control('cron').error).toBeNull()
     })
   })
 })

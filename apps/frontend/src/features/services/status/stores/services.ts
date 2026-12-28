@@ -1,4 +1,4 @@
-import { shallowRef } from 'vue'
+import { shallowRef, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { postJson, postSearch } from '@/lib/api'
 import {
@@ -70,10 +70,23 @@ export const useServicesStatusStore = defineStore('services/status/services', ()
     },
   })
 
-  /** Why the last command failed, if it was for this service and left it in the state it is in. */
+  // An error is true for the state that the command left. It is dropped, not only
+  // hidden: it must not come back with that state.
+  watch(
+    () => {
+      const last = lastCall.value
+      return command.error !== null && last !== null && isRunning(last.id) !== last.running
+    },
+    (outdated) => {
+      if (outdated) command.clear()
+    },
+    { flush: 'sync' }
+  )
+
+  /** Why the last command failed, if it was for this service. */
   function errorOf(service: Service): ServiceCommandError | null {
     const last = lastCall.value
-    if (!command.error || last?.id !== service.id || last.running !== service.running) return null
+    if (!command.error || last?.id !== service.id) return null
     return { command: last.command, message: command.error }
   }
 
