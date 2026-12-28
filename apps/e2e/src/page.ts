@@ -4,13 +4,35 @@ import type { Page } from '@playwright/test'
 import type { ReplayApi } from './api'
 
 interface Catalog {
+  common: { proceed: string }
   errors: {
     cause: Record<
       'failed' | 'forbidden' | 'in_use' | 'no_answer' | 'unexpected' | 'unreachable',
       string
     >
   }
-  settings: { common: { not_applied: Record<'text' | 'apply', string> } }
+  settings: {
+    backup: {
+      backups: {
+        restore: {
+          submit: string
+          confirm: Record<'title' | 'proceed', string>
+          errors: Record<'run' | 'unconfirmed', string>
+          fields: { file: { label: string } }
+          result: { rebooting: string }
+        }
+      }
+    }
+    updates: {
+      job: {
+        status: { rebooting: string }
+        errors: Record<'start' | 'lost', string>
+        titles: { update: string }
+      }
+      status: { actions: { update_to: string }; confirm: { title: string } }
+    }
+    common: { not_applied: Record<'text' | 'apply', string> }
+  }
   power: Record<'halt' | 'reboot', Record<'button' | 'title' | 'progress' | 'error', string>>
   app: {
     service_control: { label: string; errors: Record<'not_running' | 'still_running', string> }
@@ -45,7 +67,10 @@ export const TEXT = {
   /** The pending changes button, and what it says once they are applied. */
   pending: catalog.app.pending.title,
   applied: catalog.app.pending.done,
+  proceed: catalog.common.proceed,
   power: catalog.power,
+  restore: catalog.settings.backup.backups.restore,
+  updates: catalog.settings.updates,
   outageRestarting: catalog.app.connection.restarting,
   outageTitle: catalog.app.connection.title,
   outageUnreachable: catalog.app.connection.cause.unreachable,

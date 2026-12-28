@@ -55,7 +55,13 @@ Pages whose submit button saves nothing are in `NOT_SAVED`, such drawers in `NO_
 
 What the firewall goes through, and what the app makes of it. `src/firewallModel.ts` says what state the firewall is in: up, down, or booting. The app's clock is the test's (`page.clock`), so minutes of a reboot take seconds; only the browser's own request timeouts stay real. The course of a reboot is taken from upstream's code, not measured on a firewall.
 
-**Reboots** (`src/reboot.spec.ts`): Restart and Shut down on the Power page. The firewall restarts as usual, is never seen down, takes long, goes down again while it boots, or never comes back; the user may not read the system status, or it is unreadable. The progress shows all the while and no outage covers it; once the firewall is back nothing locks the app and the user is on the dashboard. The user presses Back or reloads the browser meanwhile. The request itself fails as in "Saves", or its answer is lost and the firewall restarts all the same.
+**Reboots** (`src/reboot.spec.ts`), by what asks for one: Restart and Shut down on the Power page, a restored configuration (a made-up file that goes no further than the replay), and an update that ends in a reboot. The firewall restarts as usual, is never seen down, takes long, goes down again while it boots, or never comes back; the user may not read the system status, or it is unreadable.
+
+- While it lasts the page says so, and no outage covers that. Elsewhere the overlay says that the firewall restarts.
+- Once the firewall is back nothing locks the app, nothing says any more that it restarts, the user is where they belong, and it was asked for once. A later outage is told as one.
+- The user presses Back, goes to another page where the page lets them, or reloads the browser meanwhile.
+- The request itself fails as in "Saves", or its answer is lost and the firewall restarts all the same.
+- An update's job (`job` in `src/firewallModel.ts`) is told by its log, as upstream's scripts write it. It may also end without the reboot it announced, or the firewall stays away until the app gives up.
 
 ## Files
 

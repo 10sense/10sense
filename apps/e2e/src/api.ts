@@ -178,6 +178,8 @@ export class ReplayApi {
         return await route.fulfill(json(200, accepted(sent.path)))
       }
       const answer = this.#answer(sent, request.postData())
+      const state = this.firewall.answer(sent.path, answer)
+      if (!answer && state) return await route.fulfill(json(state.status ?? 200, state.body))
       if (!answer) {
         this.unrecorded.add(targetKey(sent))
         return await route.fulfill(json(501, '{}'))
@@ -186,7 +188,7 @@ export class ReplayApi {
         status: answer.status,
         contentType: answer.contentType,
         body: this.#bodyOf(answer, sent, request.postData()),
-        ...this.firewall.answer(sent.path, answer),
+        ...state,
       })
     } catch {
       // The page went away with the request under way.
@@ -241,6 +243,9 @@ const FIRMWARE_SET = '/api/core/firmware/set'
 
 /** Shutting down and restarting. */
 const POWER = /^\/api\/core\/system\/(halt|reboot)$/
+/** Starting a firmware job. */
+const JOB = /^\/api\/core\/firmware\/(check|update)$/
+const RESTORE = '/api/tensense/backup/restore'
 
 /** Snapshots answer with a status as well, and with validations when they refuse. */
 const SNAPSHOT = /^\/api\/core\/snapshots\/(add|set)(\/|$)/
@@ -289,7 +294,10 @@ function accepted(path: string): string {
     const result = toggled[2] === '1' ? 'Enabled' : 'Disabled'
     return JSON.stringify({ status: 'ok', result, changed: true })
   }
-  if (POWER.test(path) || path === FIRMWARE_SET || SNAPSHOT.test(path)) return '{"status":"ok"}'
+  if (path === RESTORE)
+    return '{"result":"saved","finished":"1","interface_mismatch":"0","rebooting":"1"}'
+  if (POWER.test(path) || JOB.test(path) || path === FIRMWARE_SET || SNAPSHOT.test(path))
+    return '{"status":"ok"}'
   if (VOUCHERS.test(path)) return JSON.stringify([VOUCHER])
   if (APPLY.test(path)) return '{"status":"ok"}'
   return '{"result":"saved"}'
