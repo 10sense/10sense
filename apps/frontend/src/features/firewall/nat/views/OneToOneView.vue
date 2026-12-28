@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import type { DataColumn } from '@/features/app/components/table/useColumns'
@@ -12,7 +12,6 @@ import { useOneToOneStore } from '../stores/oneToOne'
 /** One-to-One NAT (nat_rule.volt, `one_to_one`): upstream's columns. */
 const store = useOneToOneStore()
 const { t } = useTranslation()
-onMounted(() => void store.networks.load())
 
 const network = (rule: Rule, key: 'source' | 'destination') =>
   selectorText(
@@ -71,6 +70,7 @@ const columns = computed((): DataColumn<Rule>[] => [
       :rules="store"
       :columns="columns"
       :list-path="firewallPaths.natOneToOne"
+      :lookups="['networks']"
       name="firewall-one-to-one"
       :caption="$t('firewall.nat.one_to_one.caption')"
       :empty="$t('firewall.nat.one_to_one.empty')"

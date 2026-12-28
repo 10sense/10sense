@@ -4,18 +4,20 @@ import { useRoute, useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import { mdiEye, mdiRefresh } from '@mdi/js'
 import ActionError from '@/features/app/components/ActionError.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import type { DataColumn } from '@/features/app/components/table/useColumns'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import { formatBytes, formatNumber } from '@/lib/format'
+import type { Option } from '@shared/zod/common.dto'
 import { rulesPath } from '../../paths'
 import RuleList from '../../ruleList/RuleList.vue'
 import { bucketOf } from '../../ruleList/ruleGroups'
 import { selectorText } from '../../ruleList/selectors'
 import { shownValue, type Rule } from '../../ruleList/ruleListSlices'
 import RuleIcons from '../components/RuleIcons.vue'
-import { allRules, useFilterRulesStore } from '../stores/filterRules'
+import { allRules, useFilterRulesStore, type RuleView } from '../stores/filterRules'
 
 /**
  * The filter rules (filter_rule.volt): those of the view in the URL (all, the
@@ -39,27 +41,25 @@ watch(view, (value) => {
   store.view = value
   void store.list.load()
 })
-onMounted(() => {
-  void store.views.load()
-  void store.networks.load()
-  void store.ports.load()
-})
+onMounted(() => void store.views.load())
 
-/** The views to choose from; one the firewall does not list (any more) as its key. */
-const viewOptions = computed(() => {
+/** The views to choose from; one the firewall does not list (any more) as its key, of no known kind. */
+const viewOptions = computed((): (Option & Partial<RuleView>)[] => {
   const views = store.views.data ?? []
   return views.some(({ value }) => value === view.value)
     ? views
-    : [...views, { value: view.value, label: view.value, kind: 'interface' as const }]
+    : [...views, { value: view.value, label: view.value }]
 })
 const current = computed(() => viewOptions.value.find(({ value }) => value === view.value))
 const choose = (value: string) => void router.replace(rulesPath(value))
 
 /**
  * Upstream's warning: an interface or group with no rules of its own blocks
- * what comes in, but for the generated, group and floating rules.
+ * what comes in, but for the generated, group and floating rules. Not known
+ * while the views did not load.
  */
 const unruled = computed(() => {
+  if (store.views.error) return false
   const kind = current.value?.kind
   if (kind !== 'interface' && kind !== 'group') return false
   if (store.list.loading || store.list.error || !store.list.rows) return false
@@ -249,24 +249,28 @@ const statistics = (rule: Rule) =>
       :rules="store"
       :columns="columns"
       :list-path="rulesPath(view)"
+      :lookups="['networks', 'ports']"
       name="firewall-rules"
       :caption="$t('firewall.rules.caption')"
       :empty="$t('firewall.rules.empty')"
       :add="$t('firewall.rules.add')"
+      @refresh="store.views.load()"
     >
       <template #filters>
-        <label
-          for="firewall-rules-view"
-          class="d-sr-only"
-          >{{ $t('firewall.rules.view') }}</label
-        >
-        <OptionSelect
-          id="firewall-rules-view"
-          :model-value="view"
-          :options="viewOptions"
-          small
-          @update:model-value="choose"
-        />
+        <LoadErrorNotice :error="store.views.error">
+          <label
+            for="firewall-rules-view"
+            class="d-sr-only"
+            >{{ $t('firewall.rules.view') }}</label
+          >
+          <OptionSelect
+            id="firewall-rules-view"
+            :model-value="view"
+            :options="viewOptions"
+            small
+            @update:model-value="choose"
+          />
+        </LoadErrorNotice>
       </template>
       <template #toggles>
         <v-btn

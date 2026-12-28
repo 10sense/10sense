@@ -20,11 +20,7 @@ import { useSourceNatStore } from '../stores/sourceNat'
 const store = useSourceNatStore()
 const { mode } = store
 const { t } = useTranslation()
-onMounted(() => {
-  void mode.load()
-  void store.networks.load()
-  void store.ports.load()
-})
+onMounted(() => void mode.load())
 
 const network = (rule: Rule, key: 'source' | 'destination' | 'target') =>
   selectorText(
@@ -142,6 +138,7 @@ const columns = computed((): DataColumn<Rule>[] => [
       :rules="store"
       :columns="columns"
       :list-path="firewallPaths.natSourceNat"
+      :lookups="['networks', 'ports']"
       name="firewall-source-nat"
       :readonly="store.listedMode === 'automatic'"
       :caption="$t('firewall.nat.source_nat.caption')"

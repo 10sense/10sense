@@ -3,6 +3,8 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
+import { httpError } from '@/tests/apiErrors'
 import RulesView from '../RulesView.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
@@ -120,6 +122,16 @@ const groupTitles = (wrapper: Wrapper) =>
 const button = (wrapper: Wrapper, text: string) =>
   wrapper.findAll('button').find((b) => b.text() === text)!
 
+/** The answers as before, but for `action`, which fails. */
+function failing(action: string) {
+  const answer = vi.mocked(getJson).getMockImplementation()!
+  vi.mocked(getJson).mockImplementation(async (...args) => {
+    if (String(args[0]).endsWith(action)) throw httpError(500)
+    return answer(...args)
+  })
+  return () => vi.mocked(getJson).mockImplementation(answer)
+}
+
 describe('RulesView', () => {
   it('lists the view’s rules, the generated ones closed, in upstream’s columns', async () => {
     const { wrapper } = await mountView()
@@ -235,5 +247,64 @@ describe('RulesView', () => {
     await button(wrapper, 'Refresh statistics').trigger('click')
     await flushPromises()
     expect(postJson).toHaveBeenCalledWith('/firewall/filter/flush_inspect_cache')
+  })
+
+  it.each([
+    ['networks', 'list_network_select_options', 'Could not load the networks to choose from.'],
+    ['ports', 'list_port_select_options', 'Could not load the ports to choose from.'],
+  ])('says why in place of the rules when the %s did not load, until a refresh', async (...row) => {
+    const [, action, message] = row
+    const recover = failing(action)
+    const { wrapper } = await mountView()
+    expect(shownErrors(wrapper)).toEqual([expect.stringContaining(message)])
+    expect(wrapper.get('table').isVisible()).toBe(false)
+
+    recover()
+    await wrapper.get('button[aria-label="Refresh"]').trigger('click')
+    await flushPromises()
+    expect(shownErrors(wrapper)).toEqual([])
+    expect(ruleRows(wrapper)[0]!.text()).toContain('! LAN net, webservers')
+    expect(ruleRows(wrapper)[0]!.text()).toContain('HTTPS (443)')
+  })
+
+  it('says first why the rules themselves did not load', async () => {
+    failing('list_network_select_options')
+    vi.mocked(postSearch).mockRejectedValue(httpError(500))
+    const { wrapper } = await mountView()
+    expect(shownErrors(wrapper)).toEqual([expect.stringContaining('Could not load the rules.')])
+  })
+
+  it('says why in place of the view selector when the views did not load, until a refresh', async () => {
+    vi.mocked(postSearch).mockResolvedValue({ rows: [generated] })
+    const recover = failing('get_interface_list')
+    const { wrapper } = await mountView('/firewall/rules/wan')
+    expect(shownErrors(wrapper)).toEqual([
+      expect.stringContaining('Could not load the interfaces.'),
+    ])
+    expect(wrapper.find('[role="note"]').exists()).toBe(false)
+    // The view's rules stay.
+    expect(groupTitles(wrapper)).toEqual(['Automatic rules'])
+
+    const refresh = async () => {
+      await wrapper.get('button[aria-label="Refresh"]').trigger('click')
+      await flushPromises()
+    }
+    recover()
+    await refresh()
+    expect(shownErrors(wrapper)).toEqual([])
+    expect(wrapper.get('[role="note"]').text()).toContain('No WAN rules have been defined.')
+
+    // What was loaded before does not stand in for a failed load.
+    failing('get_interface_list')
+    await refresh()
+    expect(shownErrors(wrapper)).toHaveLength(1)
+    expect(wrapper.find('[role="note"]').exists()).toBe(false)
+  })
+
+  it('does not warn on a view the firewall does not list', async () => {
+    vi.mocked(postSearch).mockResolvedValue({ rows: [generated] })
+    const { wrapper } = await mountView('/firewall/rules/opt9')
+    expect(shownErrors(wrapper)).toEqual([])
+    expect(wrapper.find('[role="note"]').exists()).toBe(false)
   })
 })

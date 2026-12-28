@@ -3,6 +3,8 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
+import { httpError } from '@/tests/apiErrors'
 import { typeInto, verified } from '@/tests/saveButton'
 import { useOneToOneStore } from '../../stores/oneToOne'
 import OneToOneEditor from '../OneToOneEditor.vue'
@@ -86,6 +88,16 @@ const labels = () =>
     l.textContent?.replace('*', '').replace('(required)', '').trim()
   )
 
+/** The answers as before, but for `action`, which fails. */
+function failing(action: string) {
+  const answer = vi.mocked(getJson).getMockImplementation()!
+  vi.mocked(getJson).mockImplementation(async (...args) => {
+    if (String(args[0]).endsWith(action)) throw httpError(500)
+    return answer(...args)
+  })
+  return () => vi.mocked(getJson).mockImplementation(answer)
+}
+
 describe('OneToOneEditor', () => {
   it("shows a rule in upstream's fields, with its audit", async () => {
     await openDrawer('r1')
@@ -135,5 +147,14 @@ describe('OneToOneEditor', () => {
       ],
     ])
     expect(apply.pending).toBe(true)
+  })
+
+  it('says why in place of the form when the networks did not load', async () => {
+    failing('list_network_select_options')
+    await openDrawer('r1')
+    expect(shownErrors()).toEqual([
+      expect.stringContaining('Could not load the networks to choose from.'),
+    ])
+    expect(document.querySelector('form')).toBeNull()
   })
 })
