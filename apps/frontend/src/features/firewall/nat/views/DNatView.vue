@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import type { DataColumn } from '@/features/app/components/table/useColumns'
@@ -14,10 +14,6 @@ import { useDNatStore } from '../stores/dNat'
 const store = useDNatStore()
 const { t } = useTranslation()
 const { label } = useFieldText('firewall.nat.d_nat')
-onMounted(() => {
-  void store.networks.load()
-  void store.ports.load()
-})
 
 const network = (rule: Rule, key: 'source' | 'destination') =>
   selectorText(
@@ -94,6 +90,7 @@ const columns = computed((): DataColumn<Rule>[] => [
       :rules="store"
       :columns="columns"
       :list-path="firewallPaths.natDNat"
+      :lookups="['networks', 'ports']"
       name="firewall-d-nat"
       :caption="$t('firewall.nat.d_nat.caption')"
       :empty="$t('firewall.nat.d_nat.empty')"

@@ -41,11 +41,7 @@ watch(view, (value) => {
   store.view = value
   void store.list.load()
 })
-onMounted(() => {
-  void store.views.load()
-  void store.networks.load()
-  void store.ports.load()
-})
+onMounted(() => void store.views.load())
 
 /** The views to choose from; one the firewall does not list (any more) as its key, of no known kind. */
 const viewOptions = computed((): (Option & Partial<RuleView>)[] => {
@@ -253,6 +249,7 @@ const statistics = (rule: Rule) =>
       :rules="store"
       :columns="columns"
       :list-path="rulesPath(view)"
+      :lookups="['networks', 'ports']"
       name="firewall-rules"
       :caption="$t('firewall.rules.caption')"
       :empty="$t('firewall.rules.empty')"

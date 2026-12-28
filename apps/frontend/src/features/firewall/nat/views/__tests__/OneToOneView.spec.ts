@@ -204,6 +204,13 @@ describe('OneToOneView', () => {
     expect(add?.attributes('href')).toBe('/firewall/nat/one-to-one/create')
   })
 
+  it('asks for the networks its columns name, and not for ports', async () => {
+    await mountView()
+    const asked = vi.mocked(getJson).mock.calls.map(([path]) => path)
+    expect(asked).toContain('/firewall/one_to_one/list_network_select_options')
+    expect(asked).not.toContain('/firewall/one_to_one/list_port_select_options')
+  })
+
   it('says why in place of the category filter when the categories did not load', async () => {
     const recover = failing('list_categories')
     const { wrapper } = await mountView()

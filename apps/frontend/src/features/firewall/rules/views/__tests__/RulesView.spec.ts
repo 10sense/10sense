@@ -249,6 +249,31 @@ describe('RulesView', () => {
     expect(postJson).toHaveBeenCalledWith('/firewall/filter/flush_inspect_cache')
   })
 
+  it.each([
+    ['networks', 'list_network_select_options', 'Could not load the networks to choose from.'],
+    ['ports', 'list_port_select_options', 'Could not load the ports to choose from.'],
+  ])('says why in place of the rules when the %s did not load, until a refresh', async (...row) => {
+    const [, action, message] = row
+    const recover = failing(action)
+    const { wrapper } = await mountView()
+    expect(shownErrors(wrapper)).toEqual([expect.stringContaining(message)])
+    expect(wrapper.get('table').isVisible()).toBe(false)
+
+    recover()
+    await wrapper.get('button[aria-label="Refresh"]').trigger('click')
+    await flushPromises()
+    expect(shownErrors(wrapper)).toEqual([])
+    expect(ruleRows(wrapper)[0]!.text()).toContain('! LAN net, webservers')
+    expect(ruleRows(wrapper)[0]!.text()).toContain('HTTPS (443)')
+  })
+
+  it('says first why the rules themselves did not load', async () => {
+    failing('list_network_select_options')
+    vi.mocked(postSearch).mockRejectedValue(httpError(500))
+    const { wrapper } = await mountView()
+    expect(shownErrors(wrapper)).toEqual([expect.stringContaining('Could not load the rules.')])
+  })
+
   it('says why in place of the view selector when the views did not load, until a refresh', async () => {
     vi.mocked(postSearch).mockResolvedValue({ rows: [generated] })
     const recover = failing('get_interface_list')

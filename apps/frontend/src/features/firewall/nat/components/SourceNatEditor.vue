@@ -24,8 +24,8 @@ const { t } = useTranslation()
 const store = useSourceNatStore()
 const { editor, removal, networks, ports } = store
 onMounted(() => {
-  if (!networks.data) void networks.load()
-  if (!ports.data) void ports.load()
+  if (!networks.data || networks.error) void networks.load()
+  if (!ports.data || ports.error) void ports.load()
 })
 
 const form = useRecordForm({
@@ -38,6 +38,7 @@ const form = useRecordForm({
   name: ({ description, sequence }) => ruleName({ description, sequence: Number(sequence) }),
   removal,
   defaults: true,
+  lookupError: () => networks.error ?? ports.error,
 })
 
 const networkOptions = computed(() => networks.data ?? [])

@@ -59,6 +59,11 @@ const props = defineProps<{
   caption: string
   empty: string
   add: string
+  /**
+   * What the page's columns and drawer name networks and ports by: loaded with
+   * the rules, and as needed as they are.
+   */
+  lookups?: readonly ('networks' | 'ports')[]
   /** Only the firewall's own rules can be listed (Source NAT's automatic mode): nothing to add or choose. */
   readonly?: boolean
 }>()
@@ -71,10 +76,18 @@ const cellSlots = Object.keys(useSlots()).filter((name) => name.startsWith('item
 const route = useRoute()
 const router = useRouter()
 const { list, categories, toggle, toggleLog, move, removeMany } = props.rules
-onMounted(() => {
+function reload() {
   void list.load()
   void categories.load()
-})
+  for (const lookup of props.lookups ?? []) void props.rules[lookup].load()
+}
+onMounted(reload)
+function refresh() {
+  reload()
+  emit('refresh')
+}
+/** Without the names of networks and ports, the rules would show wrong ones. */
+const error = computed(() => list.error ?? props.rules.networks.error ?? props.rules.ports.error)
 
 const search = ref('')
 const picked = ref<string[]>([])
@@ -176,18 +189,12 @@ async function removeChosen() {
     await leaveUnasked(router, props.listPath)
   }
 }
-
-function refresh() {
-  void list.load()
-  void categories.load()
-  emit('refresh')
-}
 </script>
 
 <template>
   <TableContainer
     :empty="list.empty"
-    :error="list.error"
+    :error="error"
   >
     <template #empty>{{ empty }}</template>
     <template #toolbar>
