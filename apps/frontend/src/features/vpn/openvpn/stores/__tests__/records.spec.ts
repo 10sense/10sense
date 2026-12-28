@@ -1,12 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
-const api = vi.hoisted(() => ({ getJson: vi.fn(), postJson: vi.fn() }))
+const api = vi.hoisted(() => ({
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+  RECONFIGURE_TIMEOUT: 120_000,
+}))
 vi.mock('@/lib/api', () => api)
 
 import { useInstancesStore } from '../instances'
 import { useOverridesStore } from '../overrides'
-import { useOpenvpnServiceStore } from '../service'
 import { useStaticKeysStore } from '../staticKeys'
 
 describe('OpenVPN stores', () => {
@@ -95,7 +98,7 @@ describe('OpenVPN stores', () => {
           }
         : { rows: [] }
     )
-    const { editor, removal } = useOverridesStore()
+    const { apply, editor, removal } = useOverridesStore()
     await editor.open()
     const form = { ...editor.detail!.form, common_name: 'alice', local_networks: ['10.0.0.0/24'] }
     api.postJson.mockResolvedValueOnce({
@@ -118,8 +121,21 @@ describe('OpenVPN stores', () => {
       {},
       { uuid: 'o1' }
     )
-    expect(useOpenvpnServiceStore().apply.pending).toBe(true)
+    expect(apply.pending).toBe(true)
   })
+
+  it('has one apply for the instances, overrides and static keys', async () => {
+    api.getJson.mockResolvedValue({ rows: [] })
+    api.postJson.mockResolvedValue({ result: 'deleted' })
+    const stores = [useInstancesStore(), useOverridesStore(), useStaticKeysStore()]
+    for (const { removal } of stores) await removal.run('r1', 'one')
+
+    for (const { apply } of stores) expect(apply.changes).toHaveLength(3)
+    api.postJson.mockResolvedValue({ result: 'ok' })
+    await stores[0]!.apply.apply()
+    for (const { apply } of stores) expect(apply.pending).toBe(false)
+  })
+
   it('leaves the instance number out of the live check', async () => {
     api.getJson.mockResolvedValue({
       instance: { role: { server: { value: 'Server', selected: 1 } } },

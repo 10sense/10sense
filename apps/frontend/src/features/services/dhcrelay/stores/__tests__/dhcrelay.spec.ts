@@ -1,17 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
-const api = vi.hoisted(() => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+const api = vi.hoisted(() => ({
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+  postSearch: vi.fn(),
+  RECONFIGURE_TIMEOUT: 120_000,
+}))
 vi.mock('@/lib/api', () => api)
 
 import { useDhcRelayRelaysStore } from '../relays'
 import { useDhcRelayDestinationsStore } from '../destinations'
-import { useDhcRelayServiceStore } from '../service'
 
 describe('DHCP Relay stores', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
-    sessionStorage.clear()
+    // The pending flags are kept in localStorage.
+    localStorage.clear()
     vi.resetAllMocks()
   })
 
@@ -70,14 +75,14 @@ describe('DHCP Relay stores', () => {
     api.postJson.mockResolvedValue({ result: 'Disabled' })
     api.postSearch.mockResolvedValue({ rows: [] })
     const relays = useDhcRelayRelaysStore()
-    const service = useDhcRelayServiceStore()
     await relays.toggle.run('a', false, 'LAN')
     expect(api.postJson).toHaveBeenCalledWith(
       '/dhcrelay/settings/toggle_relay/{uuid}/{enabled}',
       {},
       { uuid: 'a', enabled: '0' }
     )
-    expect(service.apply.pending).toBe(true)
+    expect(relays.apply.pending).toBe(true)
+    expect(useDhcRelayDestinationsStore().apply.pending).toBe(true)
     expect(api.postSearch).toHaveBeenCalledWith('/dhcrelay/settings/search_relay')
   })
 
@@ -106,8 +111,21 @@ describe('DHCP Relay stores', () => {
   it('keeps nothing pending when a destination in use is not removed', async () => {
     api.postJson.mockResolvedValue({ result: 'failed' })
     const destinations = useDhcRelayDestinationsStore()
-    const service = useDhcRelayServiceStore()
     await destinations.removal.run('d', 'Core')
-    expect(service.apply.pending).toBe(false)
+    expect(destinations.apply.pending).toBe(false)
+  })
+
+  it('reloads the relays after an apply, once they were loaded', async () => {
+    api.postJson.mockResolvedValue({ status: 'ok' })
+    api.postSearch.mockResolvedValue({ rows: [] })
+    // As on the destinations page: its store alone.
+    const destinations = useDhcRelayDestinationsStore()
+    await destinations.apply.apply()
+    expect(api.postSearch).not.toHaveBeenCalled()
+
+    await useDhcRelayRelaysStore().list.load()
+    api.postSearch.mockClear()
+    await destinations.apply.apply()
+    expect(api.postSearch.mock.calls).toEqual([['/dhcrelay/settings/search_relay']])
   })
 })

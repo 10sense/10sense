@@ -6,15 +6,14 @@ import { AxiosError, AxiosHeaders } from 'axios'
 import { getJson, postJson } from '@/lib/api'
 import { bus } from '@/lib/bus'
 import { useGatewayGroupsStore } from '../gatewayGroups'
-import { useGatewayApplyStore } from '../gatewayApply'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
 
 /** The routing stores these tests use. */
-const useRoutingStore = () => ({
-  groups: useGatewayGroupsStore(),
-  gatewayApply: useGatewayApplyStore().apply,
-})
+const useRoutingStore = () => {
+  const groups = useGatewayGroupsStore()
+  return { groups, gatewayApply: groups.apply }
+}
 
 const emit = vi.spyOn(bus, 'emit')
 

@@ -5,10 +5,10 @@ import { msg } from '@shared/i18n/message'
 import { DestinationSearchSchema } from '@shared/zod/services/dhcrelay.dto'
 import type { ModelValues } from '@/lib/model/wire'
 import { schemaFields } from '@/lib/model/schema'
-import { modelCheck, recordSlices } from '@/store/slices'
+import { applySlice, modelCheck, recordSlices } from '@/store/slices'
 import { destinationModel } from '../models'
+import { dhcRelaySource } from '../sources'
 import { useDhcRelayRelaysStore } from './relays'
-import { useDhcRelayServiceStore } from './service'
 
 export interface Destination {
   id: string
@@ -22,8 +22,10 @@ export const destinationName = (form: ModelValues) => String(form.name ?? '')
 /** Destinations (`*Dest`): the DHCP servers a relay sends requests to. */
 export const useDhcRelayDestinationsStore = defineStore('services/dhcrelay/destinations', () => {
   const relays = useDhcRelayRelaysStore()
-  const { apply } = useDhcRelayServiceStore()
-  return recordSlices<Destination>({
+  // Saved but not applied: one apply with the relays.
+  const apply = applySlice(dhcRelaySource)
+
+  const { list, editor, removal } = recordSlices<Destination>({
     apply: () => apply,
     list: {
       loadFailed: msg('services.dhcp_relay.destinations.errors.load'),
@@ -68,4 +70,6 @@ export const useDhcRelayDestinationsStore = defineStore('services/dhcrelay/desti
     // The relays list their destinations by name.
     afterChange: () => (relays.list.attempted ? relays.list.load() : undefined),
   })
+
+  return { list, apply, editor, removal }
 })
