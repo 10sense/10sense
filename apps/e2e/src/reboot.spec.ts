@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import type { FaultKind, ReplayApi } from './api'
 import { failed, report } from './cases'
+import { Findings, pass } from './courses'
 import { BOOTING_SAYS, OFFERED, type Phase } from './firewallModel'
 import { judgeAction, UNCAUGHT, type Violation } from './oracles'
 import { settle, shown, TEXT, visit } from './page'
@@ -172,25 +173,6 @@ const FAULTS: FaultKind[] = [
   'rejected',
 ]
 
-/** Moves the app's clock on by `seconds`, and lets what it asks meanwhile be answered. */
-async function pass(page: Page, api: ReplayApi, seconds: number, each?: () => Promise<void>) {
-  // Shorter than the pause between two polls.
-  for (let left = seconds; left > 0; left -= 2) {
-    await page.clock.runFor(Math.min(left, 2) * 1000)
-    await expect.poll(() => api.idle(20), { intervals: [10, 20, 40] }).toBe(true)
-    await each?.()
-  }
-}
-
-class Findings {
-  readonly list: Violation[] = []
-  add(oracle: string, detail: unknown) {
-    // Said once: a course looks at the page many times.
-    if (this.list.some((violation) => violation.oracle === `reboot: ${oracle}`)) return
-    this.list.push({ oracle: `reboot: ${oracle}`, detail: JSON.stringify(detail) })
-  }
-}
-
 /** The trigger's page. */
 async function ready(page: Page, trigger: Trigger, status?: Course['status']) {
   const { api, errors } = await open(page, trigger.recording, ELSEWHERE, HOME, POWER)
@@ -212,7 +194,7 @@ async function restarting(page: Page, trigger: Trigger, status?: Course['status'
   await trigger.ask(page)
   await trigger.begin?.(page, opened.api)
   await expect(trigger.progress(page)).toBeVisible()
-  return { ...opened, found: new Findings() }
+  return { ...opened, found: new Findings('reboot') }
 }
 
 const asked = (api: ReplayApi, { request }: Trigger) =>
@@ -448,7 +430,7 @@ for (const trigger of TRIGGERS) {
     test(name('request', 'answer lost'), async ({ page }, testInfo) => {
       await page.clock.install()
       const { api } = await ready(page, trigger)
-      const found = new Findings()
+      const found = new Findings('reboot')
       api.fault = { kind: 'noAnswer', target: 'writes' }
       await trigger.ask(page)
       await expect.poll(() => asked(api, trigger)).toBe(1)
@@ -488,7 +470,7 @@ test(`${update.page} | update | it cannot reboot`, async ({ page }, testInfo) =>
 test(`${update.page} | update | given up`, async ({ page }, testInfo) => {
   const { api, found } = await restarting(page, update)
   api.firewall.phase = 'down'
-  await pass(page, api, 1400)
+  await pass(page, api, 2200)
   if (await update.progress(page).isVisible())
     found.add('the app gives up on a firewall that is gone', 'the progress still shows')
   const { outage } = await shown(page)

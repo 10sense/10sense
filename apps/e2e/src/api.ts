@@ -1,6 +1,6 @@
 import type { Page, Route } from '@playwright/test'
 import { isRead } from './firewall'
-import { COMMAND, FirewallModel } from './firewallModel'
+import { COMMAND, FirewallModel, jobOf } from './firewallModel'
 import { pathOf, targetKey, type Exchange, type Recording, type Target } from './recording'
 
 /**
@@ -243,8 +243,6 @@ const FIRMWARE_SET = '/api/core/firmware/set'
 
 /** Shutting down and restarting. */
 const POWER = /^\/api\/core\/system\/(halt|reboot)$/
-/** Starting a firmware job. */
-const JOB = /^\/api\/core\/firmware\/(check|update)$/
 const RESTORE = '/api/tensense/backup/restore'
 
 /** Snapshots answer with a status as well, and with validations when they refuse. */
@@ -296,7 +294,7 @@ function accepted(path: string): string {
   }
   if (path === RESTORE)
     return '{"result":"saved","finished":"1","interface_mismatch":"0","rebooting":"1"}'
-  if (POWER.test(path) || JOB.test(path) || path === FIRMWARE_SET || SNAPSHOT.test(path))
+  if (POWER.test(path) || jobOf(path) || path === FIRMWARE_SET || SNAPSHOT.test(path))
     return '{"status":"ok"}'
   if (VOUCHERS.test(path)) return JSON.stringify([VOUCHER])
   if (APPLY.test(path)) return '{"status":"ok"}'

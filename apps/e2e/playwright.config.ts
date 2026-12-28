@@ -57,6 +57,6 @@ export default defineConfig({
         'services.spec.ts',
       ],
     },
-    { name: 'courses', testMatch: ['reboot.spec.ts'] },
+    { name: 'courses', testMatch: ['reboot.spec.ts', 'firmware.spec.ts'] },
   ],
 })

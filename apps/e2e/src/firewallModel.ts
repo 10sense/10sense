@@ -3,10 +3,29 @@ import type { Exchange } from './recording'
 /** `booting` answers, and says so in its system status. */
 export type Phase = 'up' | 'down' | 'booting'
 
-/** A firmware job starts here: the request its log names itself by (launcher.sh, `REQUEST`). */
-const JOBS: Record<string, string> = {
-  '/api/core/firmware/check': 'CHECK FOR UPDATES',
-  '/api/core/firmware/update': 'UPDATE',
+/** What a firmware job's log names itself by, by its request (`REQUEST` in upstream's scripts). */
+const JOBS = {
+  check: 'CHECK FOR UPDATES',
+  update: 'UPDATE',
+  upgrade: 'UPGRADE',
+  cleanup: 'CLEANUP',
+  connection: 'AUDIT CONNECTIVITY',
+  health: 'AUDIT HEALTH',
+  audit: 'AUDIT SECURITY',
+  sync_plugins: 'SYNC',
+  resync_plugins: 'RESYNC',
+  install: 'INSTALL',
+  remove: 'REMOVE',
+  reinstall: 'REINSTALL',
+  lock: 'LOCK',
+  unlock: 'UNLOCK',
+}
+export type Job = keyof typeof JOBS
+
+/** The job that a request starts. */
+export const jobOf = (path: string): Job | null => {
+  const name = /^\/api\/core\/firmware\/(\w+)(\/[^/]+)?$/.exec(path)?.[1]
+  return name && name in JOBS ? (name as Job) : null
 }
 
 /** The version that an offered update installs. */
@@ -38,8 +57,17 @@ export class FirewallModel {
   #phase: Phase = 'up'
   /** The log of the last firmware job, and whether it holds the lock. Only booting clears it. */
   job: { log: string; locked: boolean } | null = null
-  /** What the last check for updates found: nothing recorded, an update that reboots, or no result. */
-  updates: 'recorded' | 'offered' | 'unchecked' = 'recorded'
+  /**
+   * What becomes of a request for a job, which is answered with "ok" whatever
+   * happens: it runs until the test ends it, or is over at once if it is a
+   * check; nothing starts; or another client's job has got in first.
+   */
+  starts: 'checks end' | 'job' | 'nothing' | 'other' = 'checks end'
+  /** What the last check for updates found: as recorded, an update that reboots, a major one, or no result. */
+  updates: 'recorded' | 'offered' | 'upgrade' | 'unchecked' = 'recorded'
+  /** A package that is locked, and a plugin that is configured but not installed. */
+  locked: string | null = null
+  missing: string | null = null
   #jobs = 0
 
   get phase() {
@@ -60,17 +88,31 @@ export class FirewallModel {
 
   /** A write to `path` was accepted. */
   wrote(path: string) {
-    const request = JOBS[path]
-    if (request) {
-      // Each has a header of its own: its time tells it from the one before (config.sh).
-      const header = `***GOT REQUEST TO ${request}***\nCurrently running fuzz at ${++this.#jobs}\n`
-      const check = request !== 'UPDATE'
-      this.job = { log: check ? `${header}***DONE***` : header, locked: !check }
-      // An update deletes the result of the check (`firmware flush`).
-      this.updates = check ? 'recorded' : 'unchecked'
+    const job = jobOf(path)
+    if (job && this.starts === 'other') this.run('cleanup')
+    else if (job && this.starts !== 'nothing') {
+      this.run(job)
+      // These delete the result of the check (`firmware flush`).
+      if (job === 'update' || job === 'upgrade') this.updates = 'unchecked'
+      if (job === 'check') {
+        this.updates = 'recorded'
+        if (this.starts === 'checks end') this.end()
+      }
     }
     const command = COMMAND.exec(path)?.[1]
     if (command && this.service) this.service.running = this.service.dead === (command === 'stop')
+  }
+
+  /** A job begins, of this client or another. Its header has a time of its own (config.sh). */
+  run(job: Job) {
+    const header = `***GOT REQUEST TO ${JOBS[job]}***\nCurrently running fuzz at ${++this.#jobs}\n`
+    this.job = { log: header, locked: true }
+  }
+
+  /** The job ends, having said so or not. */
+  end(said = '***DONE***\n') {
+    this.write(said)
+    if (this.job) this.job.locked = false
   }
 
   /** The job writes `lines` to its log. */
@@ -83,10 +125,20 @@ export class FirewallModel {
     if (path === '/api/core/firmware/running')
       return { body: JSON.stringify({ status: this.job?.locked ? 'busy' : 'ready' }) }
     if (path === '/api/core/firmware/upgradestatus') return { body: this.#jobStatus() }
+    if (/^\/api\/core\/firmware\/details\//.test(path)) return { body: '{"details":"fuzz"}' }
     if (!recorded) return undefined
     const { body } = recorded
+    if (path === '/api/core/firmware/info' && (this.locked || this.missing))
+      return { body: this.#info(body) }
     if (path === '/api/core/firmware/status' && this.updates !== 'recorded')
-      return { body: this.updates === 'offered' ? offer(body) : unchecked(body) }
+      return {
+        body:
+          this.updates === 'offered'
+            ? offer(body)
+            : this.updates === 'upgrade'
+              ? major(body)
+              : unchecked(body),
+      }
     if (path === '/api/core/system/status') {
       if (this.status === 'denied') return { status: 403, body: '{}' }
       if (this.status === 'unreadable') return { body: '"fuzz"' }
@@ -105,6 +157,17 @@ export class FirewallModel {
       return { body: JSON.stringify({ ...list, rows }) }
     }
     return undefined
+  }
+
+  #info(body: string): string {
+    const info = JSON.parse(body) as Record<'package' | 'plugin', { name: string }[]>
+    const mark = (list: { name: string }[], name: string | null, change: object) =>
+      list.map((entry) => (entry.name === name ? { ...entry, ...change } : entry))
+    return JSON.stringify({
+      ...info,
+      package: mark(info.package, this.locked, { locked: '1' }),
+      plugin: mark(info.plugin, this.missing, { configured: '1' }),
+    })
   }
 
   /** As upgradestatusAction reads it off the log. */
@@ -131,6 +194,19 @@ function offer(body: string): string {
     product_target: 'opnsense',
     upgrade_packages: [{ ...change, current_version: '1.0', new_version: OFFERED }],
     all_packages: { opnsense: { ...change, reason: 'upgrade', old: '1.0', new: OFFERED } },
+  })
+}
+
+/** The firmware status with a new major release. */
+function major(body: string): string {
+  const set = { name: 'base', repository: 'OPNsense', size: '1' }
+  return JSON.stringify({
+    ...JSON.parse(body),
+    status: 'upgrade',
+    status_reboot: '1',
+    upgrade_major_version: OFFERED,
+    upgrade_major_message: '<p>fuzz</p>',
+    upgrade_sets: [{ ...set, current_version: '1.0', new_version: OFFERED }],
   })
 }
 

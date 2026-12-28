@@ -63,6 +63,8 @@ What the firewall goes through, and what the app makes of it. `src/firewallModel
 - The request itself fails as in "Saves", or its answer is lost and the firewall restarts all the same.
 - An update's job (`job` in `src/firewallModel.ts`) is told by its log, as upstream's scripts write it. It may also end without the reboot it announced, or the firewall stays away until the app gives up.
 
+**Firmware jobs** (`src/firmware.spec.ts`): each of the 14 actions that start one runs once, from its own button to its end. What can become of a job is played with one audit, as all share a store: it never starts, another client's job is in the way or gets in first, the web GUI restarts or the firewall is away meanwhile, the log cannot be read, is lost or is another job's, the job dies or is silent for long, the page is left or loaded again, and the request for it fails, with the job started or not. The page says how the job stands, shows its output and what went wrong, asks for a job once, and lets nobody start another one meanwhile; afterwards another one works. The firewall answers "ok" whether a job starts or not, so `starts` in `src/firewallModel.ts` says what becomes of it.
+
 ## Files
 
 - `src/inventory.ts`, `src/routes.json`, `src/routes.ts`: the crawl, the routes it found, and which of them are under test.
@@ -78,5 +80,6 @@ What the firewall goes through, and what the app makes of it. `src/firewallModel
 - `src/form.ts`: fills in, edits and reads a form.
 - `src/forms.ts`: what a new record of each type is filled in with.
 - `src/sources.ts`: the pages with a pending changes button, and what they apply.
+- `src/courses.ts`: moves the app's clock, and collects what a course finds.
 - `src/cases.ts`: what the cases of failed writes share.
-- `src/matrix.spec.ts`, `src/writes.spec.ts`, `src/pending.spec.ts`, `src/toggles.spec.ts`, `src/removals.spec.ts`, `src/services.spec.ts`, `src/reboot.spec.ts`: the cases of failed loads, of failed saves, of pending changes, of toggles, of removals, of service commands, and of reboots.
+- `src/matrix.spec.ts`, `src/writes.spec.ts`, `src/pending.spec.ts`, `src/toggles.spec.ts`, `src/removals.spec.ts`, `src/services.spec.ts`, `src/reboot.spec.ts`, `src/firmware.spec.ts`: the cases of failed loads, of failed saves, of pending changes, of toggles, of removals, of service commands, of reboots, and of firmware jobs.

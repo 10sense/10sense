@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test'
 import type { ReplayApi } from './api'
 
 interface Catalog {
-  common: { proceed: string }
+  common: Record<'cancel' | 'proceed', string>
   errors: {
     cause: Record<
       'failed' | 'forbidden' | 'in_use' | 'no_answer' | 'unexpected' | 'unreachable',
@@ -25,11 +25,39 @@ interface Catalog {
     }
     updates: {
       job: {
-        status: { rebooting: string }
-        errors: Record<'start' | 'lost', string>
+        output: string
+        status: Record<'starting' | 'running' | 'rebooting' | 'done', string>
+        errors: Record<
+          | 'interrupted'
+          | 'lost'
+          | 'not_started'
+          | 'other_job'
+          | 'result_unknown'
+          | 'start'
+          | 'status',
+          string
+        >
         titles: { update: string }
       }
-      status: { actions: { update_to: string }; confirm: { title: string } }
+      status: {
+        check: string
+        actions: Record<'update_to' | 'upgrade_to', string>
+        confirm: { title: string }
+      }
+      audit: {
+        run: string
+        actions: Record<'cleanup' | 'connection' | 'health' | 'security', string>
+      }
+      packages: {
+        actions: Record<'lock' | 'unlock' | 'reinstall', string> & {
+          reinstall_confirm: { proceed: string }
+        }
+      }
+      plugins: {
+        actions: Record<'install' | 'uninstall', string>
+        conflicts: Record<'resolve' | 'reset', string> &
+          Record<'resolve_confirm' | 'reset_confirm', { proceed: string }>
+      }
     }
     common: { not_applied: Record<'text' | 'apply', string> }
   }
@@ -67,6 +95,7 @@ export const TEXT = {
   /** The pending changes button, and what it says once they are applied. */
   pending: catalog.app.pending.title,
   applied: catalog.app.pending.done,
+  cancel: catalog.common.cancel,
   proceed: catalog.common.proceed,
   power: catalog.power,
   restore: catalog.settings.backup.backups.restore,
