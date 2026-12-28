@@ -6,10 +6,10 @@ import {
   postJson,
   type PostPath,
   postSearch,
-  RECONFIGURE_TIMEOUT,
 } from '@/lib/api'
 import type { FormValidator } from '@/features/app/validation/formValidator'
 import type { ModelValues } from '@/lib/model/wire'
+import type { Source } from '@/features/app/stores/reconfigureStore'
 import { schemaFields, type ModelSchema } from '@/lib/model/schema'
 import { applySlice, modelCheck, recordSlices } from '@/store/slices'
 import type { ModelRules } from '@shared/api/modelRules'
@@ -23,7 +23,7 @@ export const firstOf = (...values: unknown[]): string =>
 /**
  * The endpoints of a device type's settings controller (e.g. OPNsense\
  * Interfaces\Api\VlanSettingsController): its search, a record by uuid and a
- * new one, set, add, delete, and the reconfigure that applies them.
+ * new one, set, add and delete.
  */
 export interface DeviceEndpoints {
   search: PostPath
@@ -32,7 +32,6 @@ export interface DeviceEndpoints {
   set: PostPath
   add: PostPath
   del: PostPath
-  reconfigure: PostPath
 }
 
 /** The firewall's check of a record's `set` / `add` body (`modelCheck`). */
@@ -88,10 +87,9 @@ export interface DeviceRecordsOptions<Row> {
     removed: (name: string) => Message
     created: ParseKeys
     saved: ParseKeys
-    applied: ParseKeys
   }
-  /** The type's source: `apply:<applyId>`. */
-  applyId: string
+  /** The type's apply (`interfaces/sources.ts`). */
+  source: Source
 }
 
 /**
@@ -102,11 +100,7 @@ export interface DeviceRecordsOptions<Row> {
 export function deviceRecords<Row>(options: DeviceRecordsOptions<Row>) {
   const { endpoints: api, messages } = options
 
-  const apply = applySlice({
-    applied: messages.applied,
-    id: `apply:${options.applyId}`,
-    run: () => postJson(api.reconfigure, {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
-  })
+  const apply = applySlice(options.source)
 
   const { check } = options
   const verify =

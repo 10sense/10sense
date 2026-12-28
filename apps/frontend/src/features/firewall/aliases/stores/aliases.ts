@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { getJson, postJson, postSearch, RECONFIGURE_TIMEOUT } from '@/lib/api'
+import { getJson, postJson, postSearch } from '@/lib/api'
 import { downloadFailure, saveText } from '@/lib/download'
 import { schemaFields } from '@/lib/model/schema'
 import { actionSlice, applySlice, dataSlice, modelCheck, recordSlices } from '@/store/slices'
@@ -21,6 +21,7 @@ import {
   refreshedTypes,
   type AliasCounter,
 } from '../models'
+import { aliasesSource } from '../sources'
 
 export interface Alias {
   id: string
@@ -101,12 +102,7 @@ export interface AliasCategory {
  * them that rules use. Each change waits for the apply, which reloads them.
  */
 export const useAliasesStore = defineStore('firewall/aliases', () => {
-  const apply = applySlice({
-    applied: 'firewall.aliases.apply.applied',
-    id: 'apply:aliases',
-    run: () =>
-      postJson('/firewall/alias/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
-  })
+  const apply = applySlice(aliasesSource)
 
   const { list, editor, removal } = recordSlices<Alias>({
     apply: () => apply,

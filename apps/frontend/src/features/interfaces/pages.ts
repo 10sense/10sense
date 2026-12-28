@@ -1,13 +1,27 @@
 import type { ParseKeys } from 'i18next'
-import type { SourceDecl } from '@/features/app/reconfigure/registry'
+import type { Source } from '@/features/app/stores/reconfigureStore'
 import { netstatSections } from './netstat/netstat'
 import { interfacesPaths, netstatPath } from './paths'
+import {
+  bridgeSource,
+  gifSource,
+  greSource,
+  interfacesSource,
+  laggSource,
+  loopbackSource,
+  neighborSource,
+  tapSource,
+  vipSource,
+  vlanSource,
+  vxlanSource,
+  wirelessSource,
+} from './sources'
 
 interface InterfacesPageDef {
   titleKey: ParseKeys
   viewsKey?: ParseKeys
-  /** What a page applies: see `SourceDecl`. A page without any applies on save. */
-  sources?: SourceDecl[]
+  /** What a page applies: see `Source`. A page without any applies on save. */
+  sources?: readonly Source[]
   tabs: { labelKey: ParseKeys; to: string }[]
   /** Where a page without tabs is. */
   to?: string
@@ -16,7 +30,7 @@ interface InterfacesPageDef {
 /** The overview: the list of the interfaces, a page of its own without a frame. */
 export const overviewPage = {
   titleKey: 'interfaces.overview.title',
-  sources: [{ id: 'apply:interfaces' }],
+  sources: [interfacesSource],
   tabs: [],
   to: interfacesPaths.interfaces,
 } satisfies InterfacesPageDef
@@ -28,13 +42,7 @@ export const overviewPage = {
 export const tabbedPages = {
   virtual: {
     titleKey: 'interfaces.devices.title',
-    sources: [
-      { id: 'apply:vlan', labelKey: 'interfaces.devices.tabs.vlan' },
-      { id: 'apply:lagg', labelKey: 'interfaces.devices.tabs.lagg' },
-      { id: 'apply:bridge', labelKey: 'interfaces.devices.tabs.bridge' },
-      { id: 'apply:loopback', labelKey: 'interfaces.devices.tabs.loopback' },
-      { id: 'apply:tap', labelKey: 'interfaces.devices.tabs.tap' },
-    ],
+    sources: [vlanSource, laggSource, bridgeSource, loopbackSource, tapSource],
     viewsKey: 'interfaces.devices.views',
     tabs: [
       { labelKey: 'interfaces.devices.tabs.vlan', to: interfacesPaths.vlan },
@@ -46,7 +54,7 @@ export const tabbedPages = {
   },
   vips: {
     titleKey: 'interfaces.vips.title',
-    sources: [{ id: 'apply:vip' }],
+    sources: [vipSource],
     viewsKey: 'interfaces.vips.views',
     tabs: [
       { labelKey: 'interfaces.vips.tabs.addresses', to: interfacesPaths.vipAddresses },
@@ -56,11 +64,7 @@ export const tabbedPages = {
   },
   tunnels: {
     titleKey: 'interfaces.tunnels.title',
-    sources: [
-      { id: 'apply:gif', labelKey: 'interfaces.tunnels.tabs.gif' },
-      { id: 'apply:gre', labelKey: 'interfaces.tunnels.tabs.gre' },
-      { id: 'apply:vxlan', labelKey: 'interfaces.tunnels.tabs.vxlan' },
-    ],
+    sources: [gifSource, greSource, vxlanSource],
     viewsKey: 'interfaces.tunnels.views',
     tabs: [
       { labelKey: 'interfaces.tunnels.tabs.gif', to: interfacesPaths.gif },
@@ -79,7 +83,7 @@ export const tabbedPages = {
   },
   neighbors: {
     titleKey: 'interfaces.neighbors.title',
-    sources: [{ id: 'apply:neighbor' }],
+    sources: [neighborSource],
     tabs: [],
     to: interfacesPaths.neighbors,
   },
@@ -92,7 +96,7 @@ export const tabbedPages = {
   // The legacy status_wireless.php, and the devices.
   wireless: {
     titleKey: 'interfaces.wireless.title',
-    sources: [{ id: 'apply:wireless' }],
+    sources: [wirelessSource],
     viewsKey: 'interfaces.wireless.views',
     tabs: [
       { labelKey: 'interfaces.wireless.tabs.status', to: interfacesPaths.wirelessStatus },

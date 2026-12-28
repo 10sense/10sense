@@ -10,6 +10,7 @@ import { msg, text, type Message } from '@shared/i18n/message'
 import { SaveResultSchema } from '@shared/zod/common.dto'
 import { WirelessSearchSchema } from '@shared/zod/interfaces/devices.dto'
 import { deviceRecords, firstOf } from '../deviceRecords'
+import { wirelessSource } from '../../sources'
 import { wirelessModel, wirelessValidator } from '../models'
 
 export interface WirelessDevice {
@@ -51,7 +52,6 @@ export const useWirelessStore = defineStore('interfaces/devices/wireless', () =>
       set: '/interfaces/wireless_settings/set_item/{uuid}',
       add: '/interfaces/wireless_settings/add_item',
       del: '/interfaces/wireless_settings/del_item/{uuids}',
-      reconfigure: '/interfaces/wireless_settings/reconfigure',
     },
     node: 'wireless',
     model: wirelessModel,
@@ -79,9 +79,8 @@ export const useWirelessStore = defineStore('interfaces/devices/wireless', () =>
       removed: (name) => msg('interfaces.wireless.devices.notify.removed', { name }),
       created: 'interfaces.wireless.devices.notify.created',
       saved: 'interfaces.wireless.devices.notify.saved',
-      applied: 'interfaces.wireless.devices.applied',
     },
-    applyId: 'wireless',
+    source: wirelessSource,
   })
 
   /** The id of the device `clone` added last. */

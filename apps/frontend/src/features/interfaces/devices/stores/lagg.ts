@@ -3,6 +3,7 @@ import { InterfacesLaggLaggItem } from '@shared/api/generated/rules/interfaces'
 import { msg } from '@shared/i18n/message'
 import { LaggSearchSchema } from '@shared/zod/interfaces/devices.dto'
 import { deviceRecords, firstOf } from '../deviceRecords'
+import { laggSource } from '../../sources'
 import { laggModel } from '../models'
 
 export interface Lagg {
@@ -24,7 +25,6 @@ export const useLaggStore = defineStore('interfaces/devices/lagg', () =>
       set: '/interfaces/lagg_settings/set_item/{uuid}',
       add: '/interfaces/lagg_settings/add_item',
       del: '/interfaces/lagg_settings/del_item/{uuids}',
-      reconfigure: '/interfaces/lagg_settings/reconfigure',
     },
     node: 'lagg',
     model: laggModel,
@@ -48,8 +48,7 @@ export const useLaggStore = defineStore('interfaces/devices/lagg', () =>
       removed: (name) => msg('interfaces.devices.lagg.notify.removed', { name }),
       created: 'interfaces.devices.lagg.notify.created',
       saved: 'interfaces.devices.lagg.notify.saved',
-      applied: 'interfaces.devices.lagg.applied',
     },
-    applyId: 'lagg',
+    source: laggSource,
   })
 )

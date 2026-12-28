@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { FirewallDNatRuleItem } from '@shared/api/generated/rules/firewall'
 import { schemaFields } from '@/lib/model/schema'
 import { ruleListSlices } from '../../ruleList/ruleListSlices'
+import { dNatSource } from '../../ruleList/sources'
 import { dnatModel } from '../models'
 
 /**
@@ -14,7 +15,7 @@ export const useDNatStore = defineStore('firewall/nat/dNat', () =>
     path: 'rule',
     fields: schemaFields(dnatModel),
     rules: FirewallDNatRuleItem,
-    apply: { id: 'apply:d_nat', applied: 'firewall.nat.d_nat.applied' },
+    apply: dNatSource,
     descriptionKey: 'descr',
     exportName: 'd_nat.csv',
   })

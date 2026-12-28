@@ -3,6 +3,7 @@ import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { applySlice, dataSlice, serviceControlSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { StatusResultSchema } from '@shared/zod/common.dto'
+import { monitSource } from '../sources'
 
 /**
  * Monit itself (OPNsense\Monit\Api\ServiceController): one apply for the
@@ -18,11 +19,7 @@ export const useMonitServiceStore = defineStore('services/monit/service', () => 
     },
   })
 
-  const apply = applySlice({
-    applied: 'services.monit.applied',
-    id: 'apply:monit',
-    run: () =>
-      postJson('/monit/service/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
+  const apply = applySlice(monitSource, {
     afterApply: () => status.load(),
   })
 

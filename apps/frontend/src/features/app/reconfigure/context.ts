@@ -80,10 +80,10 @@ export function createReconfigure(): ReconfigureContext {
   }
 
   function view(id: SourceId): SourceView {
-    const { labelKey, pages: on } = sources[id]!
+    const { source, pages: on } = sources[id]!
     return {
       id,
-      labelKey: labelKey ?? pages[on[0]!]!.titleKey,
+      labelKey: source.labelKey ?? pages[on[0]!]!.titleKey,
       pages: on,
       phase: phase(id),
       changes: store.saved[id]?.changes ?? [],
@@ -102,7 +102,7 @@ export function createReconfigure(): ReconfigureContext {
   async function apply(wanted: SourceId | SourceId[]) {
     const results: ApplyResult[] = []
     for (const id of Array.isArray(wanted) ? wanted : [wanted]) {
-      const result = await store.apply(id)
+      const result = await store.apply(sources[id]!.source)
       results.push(result)
       if (!result.ok) break
     }
@@ -112,7 +112,7 @@ export function createReconfigure(): ReconfigureContext {
   function onResult(id: SourceId, wanted: boolean, fn: (result: ApplyResult) => void) {
     // Removed with the scope of the caller, e.g. the view that asked.
     const stop = store.$onAction(({ name, args, after }) => {
-      if (name === 'apply' && args[0] === id) {
+      if (name === 'apply' && args[0].id === id) {
         after((result) => {
           if (result.ok === wanted) fn(result)
         })

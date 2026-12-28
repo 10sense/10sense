@@ -9,6 +9,7 @@ import { msg } from '@shared/i18n/message'
 import type { Option } from '@shared/zod/common.dto'
 import { InspectFlushSchema, RuleInterfaceListSchema } from '@shared/zod/firewall/rule.dto'
 import { ruleListSlices } from '../../ruleList/ruleListSlices'
+import { filterRulesSource } from '../../ruleList/sources'
 import { filterModel } from '../models'
 
 /**
@@ -52,7 +53,7 @@ export const useFilterRulesStore = defineStore('firewall/rules/filterRules', () 
     path: 'rules.rule',
     fields: schemaFields(filterModel),
     rules: FirewallFilterRulesRuleItem,
-    apply: { id: 'apply:filter', applied: 'firewall.rules.applied' },
+    apply: filterRulesSource,
     exportName: 'filter.csv',
     query: () => ({
       // All rules: no interface at all. Floating: an empty one.

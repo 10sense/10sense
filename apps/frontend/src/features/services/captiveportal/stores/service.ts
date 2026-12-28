@@ -3,6 +3,7 @@ import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { applySlice, dataSlice, serviceControlSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { StatusResultSchema } from '@shared/zod/common.dto'
+import { captivePortalSource } from '../sources'
 
 /**
  * The captive portal itself (OPNsense\CaptivePortal\Api\ServiceController):
@@ -18,13 +19,7 @@ export const useCaptivePortalServiceStore = defineStore('services/captive-portal
     },
   })
 
-  const apply = applySlice({
-    applied: 'services.captive_portal.applied',
-    id: 'apply:captive-portal',
-    run: () =>
-      postJson('/captiveportal/service/reconfigure', {}, undefined, {
-        timeout: RECONFIGURE_TIMEOUT,
-      }),
+  const apply = applySlice(captivePortalSource, {
     afterApply: () => status.load(),
   })
 

@@ -3,6 +3,7 @@ import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { applySlice, dataSlice, serviceControlSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { StatusResultSchema } from '@shared/zod/common.dto'
+import { radvdSource } from '../sources'
 
 /**
  * The router advertisement daemon (OPNsense\Radvd\Api\ServiceController): one
@@ -18,11 +19,7 @@ export const useRadvdServiceStore = defineStore('services/radvd/service', () => 
     },
   })
 
-  const apply = applySlice({
-    applied: 'services.router_advertisements.applied',
-    id: 'apply:radvd',
-    run: () =>
-      postJson('/radvd/service/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
+  const apply = applySlice(radvdSource, {
     afterApply: () => status.load(),
   })
 
