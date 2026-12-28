@@ -50,7 +50,11 @@ export async function focusFirstInvalid(root: Element) {
   if (now !== start && now !== document.body) return
   for (const field of root.querySelectorAll<HTMLElement>('[aria-invalid="true"]')) {
     const control = field.querySelector<HTMLElement>(CONTROLS) ?? field
-    control.focus()
-    if (document.activeElement === control) return
+    control.focus({ preventScroll: true })
+    if (document.activeElement !== control) continue
+    // To the middle, with its label: the focus alone may leave it under the top bar.
+    // jsdom has no scrollIntoView.
+    control.scrollIntoView?.({ block: 'center' })
+    return
   }
 }

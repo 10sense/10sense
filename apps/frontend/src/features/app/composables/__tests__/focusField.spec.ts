@@ -108,4 +108,18 @@ describe('focusFirstInvalid', () => {
     await focused
     expect(document.activeElement?.id).toBe('field')
   })
+
+  it('scrolls to the field it focuses, and to no other', async () => {
+    document.body.innerHTML =
+      '<input id="off" aria-invalid="true" disabled /><input id="on" aria-invalid="true" />'
+    const scrolled: string[] = []
+    for (const field of document.querySelectorAll('input')) {
+      field.scrollIntoView = (options) => {
+        expect(options).toEqual({ block: 'center' })
+        scrolled.push(field.id)
+      }
+    }
+    await focusFirstInvalid(document.body)
+    expect(scrolled).toEqual(['on'])
+  })
 })
