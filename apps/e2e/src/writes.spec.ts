@@ -12,7 +12,8 @@ import {
   valuesOf,
   type Place,
 } from './form'
-import { NEW_RECORDS, type NewRecord } from './forms'
+import { edited, recordOf, type Subject } from './edited'
+import { NEW_RECORDS } from './forms'
 import { judgeApply, judgeWrite, type Violation } from './oracles'
 import { settle, shown, TEXT, visit } from './page'
 import { canSave, hasRecording, loadRecording } from './recording'
@@ -21,23 +22,7 @@ import { evidenceOf, open, saveEvidence, withoutNotices } from './session'
 
 const SAVE_FAULTS: FaultKind[] = [...APPLY_FAULTS, 'invalid']
 
-/** A form that saves. */
-interface Subject {
-  /** What the cases are named by. */
-  name: string
-  route: string
-  place: Place
-  /** A new record, and what it is filled in with. */
-  record?: NewRecord
-}
-
 const TYPES = [...new Set(RECORD_ROUTES.map(recordType))]
-
-/** Of every type of record, the first that can be saved. */
-const recordOf = (type: string) =>
-  RECORD_ROUTES.find(
-    (route) => recordType(route) === type && hasRecording(route) && canSave(loadRecording(route))
-  )
 
 const RECORDS: Subject[] = TYPES.flatMap((name) => {
   const route = recordOf(name)
@@ -69,25 +54,6 @@ test('the recordings say which pages save', () => {
   )
   expect(unknown, 'recorded before that was kept: run `pnpm record` for them again').toEqual([])
 })
-
-/** Opens the form and edits it. */
-async function edited(page: Page, { route, place, record }: Subject) {
-  const { api, errors } = await open(page, route, ...(record?.after ? [record.after] : []))
-  api.offer = record?.offers ?? null
-  await visit(page, route)
-  expect(await settle(page, api), 'the replay itself does not settle').toEqual([])
-  const { form, save } = formOf(page, place)
-  await expect(form, 'no form to edit').toBeVisible()
-  if (record) {
-    await fillIn(form, record.fields)
-    expect(await settle(page, api), 'filling in does not settle').toEqual([])
-  }
-  const field = await edit(form, save)
-  expect(field, 'harness: no edit makes Save ready').not.toBeNull()
-  const { alerts: notices } = await shown(page)
-  errors.length = 0
-  return { api, errors, form, save, field: field!, notices }
-}
 
 /** The rules for a write that works, `since` the log's entry when it was started. */
 async function judgeSaved(

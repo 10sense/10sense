@@ -34,8 +34,18 @@ const USED_BY = 'Fuzz - a record {fuzz.records.1}'
 /** What the firewall says of a write that is `refused` or `invalid`. */
 export const FIREWALL_SAYS = 'fuzz: the firewall says no'
 
+/** How requests fail in an outage: no answer, this device is offline, or what a server in between says. */
+export type OutageBy = 'unreachable' | 'offline' | 502 | 503 | 504
+
+/** What the app asks to find out whether the firewall answers (lib/apiOutage). */
+export const PROBE = '/api/diagnostics/system/system_time'
+
 export interface Fault {
   kind: FaultKind
+  /** Of an outage; without one, there is no answer. */
+  by?: OutageBy
+  /** Of an outage: the app's check is not answered before it is over. */
+  hold?: boolean
   /**
    * The request that fails, or every write, or only those that apply what is
    * saved; an outage fails every request, from the first such write on.
@@ -145,8 +155,23 @@ export class ReplayApi {
       const kind = this.#faultFor(sent)
       sent.fault = kind
       if (sent.write && this.writeDelay) await wait(this.writeDelay)
+      if (kind === 'outage' && this.fault?.hold && sent.path === PROBE) {
+        // Not under way as far as `idle` goes: it lasts as long as the outage.
+        this.#inflight--
+        while (this.fault?.hold) await wait(20)
+        this.#inflight++
+        sent.fault = null
+        return await route.fulfill(json(200, '{}'))
+      }
       switch (kind) {
         case 'outage':
+          if (typeof this.fault?.by === 'number')
+            return await route.fulfill({
+              status: this.fault.by,
+              contentType: 'text/html',
+              body: '<h1>fuzz</h1>',
+            })
+          return await route.abort('connectionrefused')
         case 'noAnswer':
           return await route.abort('connectionrefused')
         case 'http500':
@@ -228,7 +253,9 @@ export class ReplayApi {
     if (!answers) return undefined
     const index = this.#served.get(key) ?? 0
     this.#served.set(key, index + 1)
-    return answers[Math.min(index, answers.length - 1)]
+    const last = answers.length - 1
+    const answer = answers[Math.min(index, last)]!
+    return path === COUNTERS && index > last ? later(answer, index - last) : answer
   }
 }
 
@@ -316,6 +343,18 @@ function fieldWith(postData: string | null, marker?: string): string {
     return null
   }
   return find(JSON.parse(postData ?? '{}'), [])?.join('.') ?? 'fuzz.unknown'
+}
+
+/** Counters since the interfaces came up, with the time they were read at. */
+const COUNTERS = '/api/diagnostics/traffic/interface'
+
+/** The last counters once more, `polls` polls later: a rate needs time between two of them. */
+function later(answer: Exchange, polls: number): Exchange {
+  const counters = JSON.parse(answer.body) as { time: number }
+  return {
+    ...answer,
+    body: JSON.stringify({ ...counters, time: counters.time + 2 * polls }),
+  }
 }
 
 const isCheck = (path: string) => /\/validate(_modem)?(\/|$)/.test(path)

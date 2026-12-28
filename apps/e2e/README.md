@@ -65,6 +65,8 @@ What the firewall goes through, and what the app makes of it. `src/firewallModel
 
 **Firmware jobs** (`src/firmware.spec.ts`): each of the 14 actions that start one runs once, from its own button to its end. What can become of a job is played with one audit, as all share a store: it never starts, another client's job is in the way or gets in first, the web GUI restarts or the firewall is away meanwhile, the log cannot be read, is lost or is another job's, the job dies or is silent for long, the page is left or loaded again, and the request for it fails, with the job started or not. The page says how the job stands, shows its output and what went wrong, asks for a job once, and lets nobody start another one meanwhile; afterwards another one works. The firewall answers "ok" whether a job starts or not, so `starts` in `src/firewallModel.ts` says what becomes of it.
 
+**Outages** (`src/outage.spec.ts`): one page of each kind loads during an outage of each cause (no answer, this device offline, 502, 503, 504), while the firewall goes away three times, and while a check is still on its way when it is back; and stands open when the firewall goes away. Three forms have unsaved edits, or are being saved. The overlay says why, nothing under it can be used, the firewall is checked now and then, each read that waited is answered once, nothing is written or sent twice, and the page, its edits and the focus are as before. What a page refreshes by itself is not counted (`REFRESHED`).
+
 ## Files
 
 - `src/inventory.ts`, `src/routes.json`, `src/routes.ts`: the crawl, the routes it found, and which of them are under test.
@@ -81,5 +83,7 @@ What the firewall goes through, and what the app makes of it. `src/firewallModel
 - `src/forms.ts`: what a new record of each type is filled in with.
 - `src/sources.ts`: the pages with a pending changes button, and what they apply.
 - `src/courses.ts`: moves the app's clock, and collects what a course finds.
+- `src/baseline.ts`: a route's page without a fault, to compare with.
+- `src/edited.ts`: opens a form and edits it.
 - `src/cases.ts`: what the cases of failed writes share.
-- `src/matrix.spec.ts`, `src/writes.spec.ts`, `src/pending.spec.ts`, `src/toggles.spec.ts`, `src/removals.spec.ts`, `src/services.spec.ts`, `src/reboot.spec.ts`, `src/firmware.spec.ts`: the cases of failed loads, of failed saves, of pending changes, of toggles, of removals, of service commands, of reboots, and of firmware jobs.
+- `src/matrix.spec.ts`, `src/writes.spec.ts`, `src/pending.spec.ts`, `src/toggles.spec.ts`, `src/removals.spec.ts`, `src/services.spec.ts`, `src/reboot.spec.ts`, `src/firmware.spec.ts`, `src/outage.spec.ts`: the cases of failed loads, of failed saves, of pending changes, of toggles, of removals, of service commands, of reboots, of firmware jobs, and of outages.

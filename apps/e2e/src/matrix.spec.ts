@@ -1,8 +1,9 @@
-import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { DEV_URL, hasBuild } from './app'
+import { baselineOf } from './baseline'
 import type { Fault, FaultKind } from './api'
 import { judge, judgeRecovery, type Violation } from './oracles'
-import { CAUSES, serviceUnknown, settle, settledSnapshot, shown, snapshot, visit } from './page'
+import { serviceUnknown, settle, settledSnapshot, shown, visit } from './page'
 import { known } from './known'
 import { hasRecording, isPolled, loadRecording, ownTargets, type Target } from './recording'
 import { inScope, ROUTES, SHELL_ROUTE } from './routes'
@@ -47,39 +48,6 @@ function cases(): Case[] {
 }
 
 const evidenceDir = (fuzzCase: Case) => evidenceOf(label(fuzzCase))
-
-/** A route's page without a fault: what a case is compared with. */
-interface Baseline {
-  page: string
-  /** Notices the page shows anyway, as that a service is disabled. */
-  notices: string[]
-}
-
-/** Taken once per worker. */
-const baselines = new Map<string, Baseline>()
-async function baselineOf(route: string, context: BrowserContext): Promise<Baseline> {
-  const known = baselines.get(route)
-  if (known !== undefined) return known
-  // A page of its own: its stores hold nothing of the case's.
-  const clean = await context.newPage()
-  const { api, errors } = await open(clean, route)
-  await visit(clean, route)
-  const stuck = await settle(clean, api)
-  const last = api.log.slice(-4).map(({ method, url }) => `${method} ${url}`)
-  expect(stuck, `the replay itself does not settle (last asked: ${last.join(', ')})`).toEqual([])
-  // A notice that stands on the page anyway is no error: one in the error colour is,
-  // and so is one that names a failed load's cause.
-  const { alerts: notices, errors: red } = await shown(clean)
-  const failed = notices.filter(
-    (notice) => red.includes(notice) || CAUSES.some((cause) => notice.includes(cause))
-  )
-  expect(failed, `the replay itself shows an error (${errors.join(' / ')})`).toEqual([])
-  expect([...api.unrecorded], 'the replay has no answer').toEqual([])
-  const baseline = { page: await snapshot(clean), notices }
-  await clean.close()
-  baselines.set(route, baseline)
-  return baseline
-}
 
 test('the app is built', () => {
   expect(!!DEV_URL || hasBuild(), 'run `pnpm build:app` first, or set E2E_BASE_URL').toBe(true)

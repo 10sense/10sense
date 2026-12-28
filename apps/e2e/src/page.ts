@@ -65,7 +65,11 @@ interface Catalog {
   app: {
     service_control: { label: string; errors: Record<'not_running' | 'still_running', string> }
     pending: Record<'title' | 'done', string>
-    connection: { title: string; restarting: string; cause: Record<'unreachable', string> }
+    connection: {
+      title: string
+      restarting: string
+      cause: Record<'gateway' | 'offline' | 'timeout' | 'unreachable', string>
+    }
   }
 }
 
@@ -103,6 +107,7 @@ export const TEXT = {
   outageRestarting: catalog.app.connection.restarting,
   outageTitle: catalog.app.connection.title,
   outageUnreachable: catalog.app.connection.cause.unreachable,
+  outageCause: catalog.app.connection.cause,
 }
 
 /** What a notice of a failed load says of its cause, whatever the status. */
