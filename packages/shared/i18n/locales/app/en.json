@@ -665,6 +665,7 @@
       "failed": "Could not load the choices from the firewall.",
       "title": "{title} options"
     },
+    "paused": "Paused. Resume the dashboard to load this widget.",
     "picture": {
       "alt": "The picture of this system",
       "none": "No picture was supplied for this system.",

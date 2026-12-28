@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { getJson, streamEvents } from '@/lib/api'
 import ChartView from '@/features/app/components/charts/ChartView.vue'
 import type { ChartConfig } from '@/features/app/components/charts/chartjs'
+import { getActivePinia } from 'pinia'
+import { useDashboardStore } from '../../stores/dashboardStore'
 import CpuWidget from '../CpuWidget.vue'
 import FirewallWidget from '../FirewallWidget.vue'
 import HealthGraphWidget from '../HealthGraphWidget.vue'
@@ -75,6 +77,15 @@ describe('chart widgets', () => {
     const [total, sys] = configs(wrapper)
     expect(total?.data.datasets[0]?.data).toEqual([{ x: expect.any(Number), y: 53 }])
     expect(sys?.data.datasets[0]?.data).toEqual([{ x: expect.any(Number), y: 16 }])
+    wrapper.unmount()
+  })
+
+  it('CPU: says that the dashboard is paused, in place of a skeleton', async () => {
+    answer({})
+    useDashboardStore().paused = true
+    const wrapper = await mountWidget(CpuWidget, {}, {}, getActivePinia()!)
+    expect(wrapper.text()).toContain('Paused. Resume the dashboard to load this widget.')
+    expect(streamEvents).not.toHaveBeenCalled()
     wrapper.unmount()
   })
 

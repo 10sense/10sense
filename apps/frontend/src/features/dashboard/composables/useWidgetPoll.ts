@@ -13,29 +13,46 @@ export const DEFAULT_TICK_SECONDS = 10
 /**
  * Runs `tick` at once and then every `seconds` (the widget's upstream
  * tickTimeout) while the dashboard polls: not paused, the page visible and the
- * key accepted. Refresh runs it again at once. `tick` says whether it
- * succeeded, for the page's "Last updated".
+ * key accepted. A widget that opens on a paused dashboard runs it once, to have
+ * something to show. `tick` says whether it succeeded, for the page's "Last
+ * updated". Returns what Refresh does: runs it again at once, after a round
+ * under way, which may have read the options from before.
  */
 export function useWidgetTick(tick: () => Promise<boolean>, seconds = DEFAULT_TICK_SECONDS) {
   const store = useDashboardStore()
-  const { reloads } = storeToRefs(store)
+  const { paused, reloads } = storeToRefs(store)
+  let latest: Promise<void> | null = null
 
-  async function run() {
+  async function round() {
     if (await tick()) store.markUpdated()
   }
+  const run = () => (latest = round())
 
-  const active = useDashboardActive()
+  const readable = useReadable()
+  const active = computed(() => readable.value && !paused.value)
   const poll = useBackgroundPoll(run, seconds * 1000, { enabled: active })
-  // Refresh also works while the dashboard is paused, when `restart` does nothing.
-  watch(reloads, () => (active.value ? poll.restart() : void run()))
+  watch(
+    () => readable.value && paused.value,
+    (waiting) => {
+      if (waiting && !latest) void run()
+    },
+    { immediate: true }
+  )
+
+  function runNow() {
+    if (active.value) poll.restart()
+    // `restart` does nothing while the dashboard is paused.
+    else void (latest ?? Promise.resolve()).finally(run)
+  }
+  watch(reloads, runNow)
+  return runNow
 }
 
-/** Whether widgets may read now: the dashboard is not paused, the page is visible, the key accepted. */
-function useDashboardActive() {
-  const { paused } = storeToRefs(useDashboardStore())
+/** Whether the firewall may be read now: the page is visible, the key accepted. */
+function useReadable() {
   const { unauthorized } = storeToRefs(useAppStore())
   const visibility = useDocumentVisibility()
-  return computed(() => !paused.value && !unauthorized.value && visibility.value === 'visible')
+  return computed(() => !unauthorized.value && visibility.value === 'visible')
 }
 
 /** How long a stream that failed or ended waits before it opens again (ms). */
@@ -49,6 +66,8 @@ export interface StreamOptions {
    * its recent past first (the live log) sends it again each time it opens.
    */
   onOpen?: () => void
+  /** The stream may end without an event (a log with nothing to follow); else that is a failure. */
+  mayBeEmpty?: boolean
 }
 
 /**
@@ -56,17 +75,19 @@ export interface StreamOptions {
  * widgets may read (see `useWidgetTick`) and closed otherwise, and when the
  * widget goes: each open one holds one of the firewall's few stream slots.
  * One that fails or ends opens again after a while; Refresh opens it anew.
- * Returns whether it failed last, for the frame, and whether it ended last
- * (a log with nothing to follow ends at once).
+ * Returns, for the frame, whether it failed last, as when it ended with no
+ * event at all (the firewall has no slot left), whether it ended last (a log
+ * with nothing to follow ends at once), and whether the dashboard is paused.
  */
 export function useWidgetStream(
   path: GetPath,
   onData: (data: string) => void,
-  { request = () => ({}), onOpen }: StreamOptions = {}
+  { request = () => ({}), onOpen, mayBeEmpty = false }: StreamOptions = {}
 ) {
   const store = useDashboardStore()
-  const { reloads } = storeToRefs(store)
-  const active = useDashboardActive()
+  const { paused, reloads } = storeToRefs(store)
+  const readable = useReadable()
+  const active = computed(() => readable.value && !paused.value)
   const failed = ref(false)
   const ended = ref(false)
   let current: AbortController | null = null
@@ -86,9 +107,11 @@ export function useWidgetStream(
     current = controller
     const { params, query } = request()
     onOpen?.()
+    let empty = true
     streamEvents(
       path,
       (data) => {
+        empty = false
         failed.value = false
         ended.value = false
         store.markUpdated()
@@ -101,6 +124,7 @@ export function useWidgetStream(
       () => {
         if (controller !== current) return
         ended.value = true
+        if (empty) failed.value = !mayBeEmpty
         reopen.start()
       },
       (cause: unknown) => {
@@ -123,17 +147,20 @@ export function useWidgetStream(
     { deep: true }
   )
   onScopeDispose(close)
-  return { failed, ended }
+  return { failed, ended, paused }
 }
 
-/** One widget's own data, loaded by `useWidgetTick`. A failed load keeps the last data. */
+/**
+ * One widget's own data, loaded by `useWidgetTick`, and again at once by
+ * `refresh`. A failed load keeps the last data.
+ */
 export function useWidgetPoll<T>(load: () => Promise<T>, seconds = DEFAULT_TICK_SECONDS) {
   const resource = useResource(load)
-  useWidgetTick(async () => {
+  const refresh = useWidgetTick(async () => {
     await resource.refresh()
     return !resource.error.value
   }, seconds)
-  return resource
+  return { data: resource.data, error: resource.error, refresh }
 }
 
 /**

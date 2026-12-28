@@ -42,9 +42,9 @@ async function mounted(at: number, layouts?: Record<string, unknown>) {
   await store.load()
   wrapper = mount(DashboardGrid, { attachTo: document.body })
   await flushPromises()
-  const grid = wrapper.element.querySelector<HTMLElement & { gridstack: GridStack }>(
-    '.grid-stack'
-  )!.gridstack
+  const { gridstack: grid } = wrapper.element.querySelector('.grid-stack') as HTMLElement & {
+    gridstack: GridStack
+  }
   // The first width: GridStack reads it from its element.
   await resize(grid, at)
   return { store, grid }

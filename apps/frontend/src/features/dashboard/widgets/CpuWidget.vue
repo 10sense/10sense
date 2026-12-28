@@ -27,7 +27,7 @@ const DELAY = 1500
 type Sample = Record<CpuGraph, number> & { time: number }
 const samples = shallowRef<Sample[]>([])
 
-const { failed } = useWidgetStream('/diagnostics/cpu_usage/stream', (data) => {
+const { failed, paused } = useWidgetStream('/diagnostics/cpu_usage/stream', (data) => {
   const usage = CpuUsageEventSchema.parse(JSON.parse(data))
   const now = Date.now()
   const kept = samples.value.filter(({ time }) => now - time < (SECONDS + 5) * 1000)
@@ -66,6 +66,7 @@ const charts = computed(() => {
   <WidgetFrame
     :error="failed ? 'failed' : null"
     :loaded="samples.length > 0 || failed"
+    :paused="paused"
   >
     <p
       v-if="model"

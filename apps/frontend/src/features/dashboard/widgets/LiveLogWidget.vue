@@ -43,7 +43,7 @@ let shown = 0
 const answered = shallowRef(false)
 watch([source, severity, lineCount, search], () => (answered.value = false))
 
-const { failed, ended } = useWidgetStream(
+const { failed, ended, paused } = useWidgetStream(
   '/diagnostics/log/{module}/{scope}/{action}',
   (data) => {
     answered.value = true
@@ -62,6 +62,7 @@ const { failed, ended } = useWidgetStream(
         severity: severityFilter(severity.value),
       },
     }),
+    mayBeEmpty: true,
     // The stream sends its recent lines again each time it opens.
     onOpen: () => (entries.value = []),
   }
@@ -75,6 +76,7 @@ const link = computed(() => ('to' in source.value ? source.value.to : null))
   <WidgetFrame
     :error="failed ? 'failed' : null"
     :loaded="answered || ended || failed"
+    :paused="paused"
     :link="link"
   >
     <p class="text-body-small text-medium-emphasis mb-2">

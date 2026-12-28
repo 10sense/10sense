@@ -1,6 +1,6 @@
 import { computed, type Component } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
-import { createPinia } from 'pinia'
+import { createPinia, type Pinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { tileKey, type TileContext } from '../tile'
 
@@ -11,7 +11,8 @@ import { tileKey, type TileContext } from '../tile'
 export async function mountWidget(
   widget: Component,
   config: Record<string, unknown> = {},
-  tile: Partial<TileContext> = {}
+  tile: Partial<TileContext> = {},
+  pinia: Pinia = createPinia()
 ) {
   const router = createRouter({
     history: createMemoryHistory(),
@@ -33,7 +34,7 @@ export async function mountWidget(
   const wrapper = mount(widget, {
     props: { config },
     global: {
-      plugins: [createPinia(), router],
+      plugins: [pinia, router],
       provide: { [tileKey as symbol]: context },
       stubs: { ChartView: true },
     },

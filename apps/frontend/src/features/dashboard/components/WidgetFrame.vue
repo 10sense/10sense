@@ -20,6 +20,8 @@ const props = withDefaults(
     /** The widget's own load, or a feature store's slice (with the firewall's reason). */
     error?: ResourceError | Message[] | null
     loaded?: boolean
+    /** Nothing loads until the dashboard is resumed (a stream does not open while it is paused). */
+    paused?: boolean
     /** In place of the type's title, naming what this one shows (upstream's `updateTitle`). */
     title?: string
     /**
@@ -28,7 +30,7 @@ const props = withDefaults(
      */
     link?: RouteLocationRaw | null
   }>(),
-  { error: null, loaded: true, title: undefined, link: undefined }
+  { error: null, loaded: true, paused: false, title: undefined, link: undefined }
 )
 defineSlots<{ default(): unknown }>()
 
@@ -121,9 +123,15 @@ const errorText = computed(() => {
       <span
         class="d-sr-only"
         role="status"
-        >{{ loaded || error ? '' : $t('dashboard.loading') }}</span
+        >{{ loaded || error || paused ? '' : $t('dashboard.loading') }}</span
       >
       <slot v-if="loaded" />
+      <p
+        v-else-if="paused && !error"
+        class="text-medium-emphasis mb-0"
+      >
+        {{ $t('dashboard.paused') }}
+      </p>
       <v-skeleton-loader
         v-else-if="!error"
         type="paragraph"
