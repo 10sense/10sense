@@ -45,15 +45,15 @@ describe('reportText', () => {
 })
 
 describe('issueUrl', () => {
-  it('fills in the bug report form, whatever the text has in it', () => {
+  it('fills in the new issue, whatever the text has in it', () => {
     const report = 'Line 1\nA & B = "C" #4 + 5% <b>\nÄrger 防火墙'
     const url = new URL(issueUrl(' Rules & more #1 ', report))
     expect(url.origin + url.pathname).toBe('https://github.com/10sense/10sense/issues/new')
     expect(url.hash).toBe('')
     expect(Object.fromEntries(url.searchParams)).toEqual({
-      template: 'bug_report.yml',
+      template: 'bug_report.md',
       title: 'Rules & more #1',
-      report,
+      body: report,
     })
   })
 })

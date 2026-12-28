@@ -16,7 +16,7 @@ import TextField from '../form/TextField.vue'
 /**
  * A bug report, over whatever page the user is on: the shell mounts it while it is
  * open, not a route, so that the page under it stays as it is. It ends in a link to
- * GitHub's form, filled in. The drawer stays open then: the user closes it.
+ * GitHub's new issue, filled in. The drawer stays open then: the user closes it.
  */
 const store = useBugReportStore()
 const route = useRoute()

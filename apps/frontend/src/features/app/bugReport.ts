@@ -54,12 +54,17 @@ export function reportText(context: BugContext, t: TFunction): string {
 }
 
 /**
- * GitHub's new-issue page with the bug report form filled in: `report` is the id of its
- * text area, in .github/ISSUE_TEMPLATE/bug_report.yml. The form adds the labels: a
- * `labels` parameter is only for those who may set labels (404 for others).
+ * GitHub's new-issue page with the title and the report filled in, to go on editing there.
+ * The template (.github/ISSUE_TEMPLATE/bug_report.md) adds the labels: a `labels`
+ * parameter is only for those who may set labels (404 for others). It is not an issue
+ * form: GitHub undoes every edit, screenshots included, in a form's field that a link filled in.
  */
 export function issueUrl(title: string, report: string): string {
-  const query = new URLSearchParams({ template: 'bug_report.yml', title: title.trim(), report })
+  const query = new URLSearchParams({
+    template: 'bug_report.md',
+    title: title.trim(),
+    body: report,
+  })
   return `${REPOSITORY}/issues/new?${query}`
 }
 

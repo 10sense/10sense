@@ -165,7 +165,7 @@ describe('BugReportDrawer', () => {
     expect(control('Cancel')).toBeUndefined()
   })
 
-  it('links to the form in a new tab, and stays open without Cancel', async () => {
+  it('links to the new issue in a new tab, and stays open without Cancel', async () => {
     await openReport()
     await type(title(), 'Broken')
     await type(report(), 'It is')
@@ -174,7 +174,7 @@ describe('BugReportDrawer', () => {
     expect(link.rel).toBe('noopener noreferrer')
     expect(link.querySelector('svg')).not.toBeNull()
     const query = new URL(link.href).searchParams
-    expect([query.get('title'), query.get('report')]).toEqual(['Broken', 'It is'])
+    expect([query.get('title'), query.get('body')]).toEqual(['Broken', 'It is'])
 
     await click(link)
     expect(report().value).toBe('It is')
