@@ -20,7 +20,8 @@ import { useMessage } from '@/lib/useMessage'
 const props = withDefaults(
   defineProps<{
     error: Message[] | null
-    placement?: 'top' | 'bottom' | 'left' | 'right'
+    /** `bottom end` for a control at the end of its row: the popover then grows inwards. */
+    placement?: 'top' | 'bottom' | 'left' | 'right' | 'bottom start' | 'bottom end'
   }>(),
   { placement: 'bottom' }
 )
@@ -73,6 +74,8 @@ function onToggle(open: boolean) {
     <v-alert
       :model-value="true"
       color="error"
+      variant="flat"
+      elevation="4"
       max-width="384"
       closable
       :close-label="$t('common.close')"

@@ -58,6 +58,7 @@ onUnmounted(() => props.control.dismiss?.())
     <ErrorPopover
       v-if="!locked"
       :error="errorOf('start')"
+      placement="bottom end"
       @dismiss="control.dismiss?.()"
     >
       <template #target="{ triggerAttrs }">
@@ -94,6 +95,7 @@ onUnmounted(() => props.control.dismiss?.())
     </ErrorPopover>
     <ErrorPopover
       :error="errorOf('restart')"
+      placement="bottom end"
       @dismiss="control.dismiss?.()"
     >
       <template #target="{ triggerAttrs }">
@@ -123,6 +125,7 @@ onUnmounted(() => props.control.dismiss?.())
     <ErrorPopover
       v-if="!locked"
       :error="errorOf('stop')"
+      placement="bottom end"
       @dismiss="control.dismiss?.()"
     >
       <template #target="{ triggerAttrs }">
