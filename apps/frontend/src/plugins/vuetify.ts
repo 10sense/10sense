@@ -192,7 +192,7 @@ export const vuetifyOptions = (): VuetifyOptions => ({
       },
       VList: { nav: true },
     },
-    RouteDrawer: {
+    DrawerFrame: {
       VNavigationDrawer: {
         location: 'end',
         temporary: true,
