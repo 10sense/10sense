@@ -75,4 +75,23 @@ describe('Services status store', () => {
       'app.service_control.errors.still_running',
     ])
   })
+
+  it.each([
+    ['start', 0],
+    ['stop', 1],
+    ['restart', 0],
+  ] as const)(
+    'reports no outcome of a %s when the list after it did not load',
+    async (name, running) => {
+      api.postSearch.mockResolvedValueOnce({ rows: [row('cron', running)] })
+      const { list, command } = useServicesStatusStore()
+      await list.load()
+      api.postJson.mockResolvedValue({ result: 'ok' })
+      api.postSearch.mockRejectedValue(new Error('down'))
+      await command.run('cron', name, 'Cron')
+      expect(api.postJson).toHaveBeenCalledOnce()
+      expect(command.error).toBeNull()
+      expect(list.error).not.toBeNull()
+    }
+  )
 })

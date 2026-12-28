@@ -32,7 +32,8 @@ export const useServicesStatusStore = defineStore('services/status/services', ()
 
   /**
    * Runs the command, then reads the list again. The firewall answers "ok" to
-   * any command, so the state after it tells whether it worked.
+   * any command, so the state after it tells whether it worked. When the list
+   * does not load, that is not known, and nothing is reported.
    */
   const command = actionSlice<[id: string, command: ServiceCommand, name: string]>({
     failed: (_, command, name) => failed[command](name),
@@ -43,6 +44,7 @@ export const useServicesStatusStore = defineStore('services/status/services', ()
         ? postJson(`/core/service/${command}/{name}/{id}`, {}, { name, id: instance.join('/') })
         : postJson(`/core/service/${command}/{name}`, {}, { name }))
       await list.load()
+      if (list.error) return
       const running = list.rows.find((row) => row.id === id)?.running ?? false
       if (command === 'stop' && running) return [msg('app.service_control.errors.still_running')]
       if (command !== 'stop' && !running) return [msg('app.service_control.errors.not_running')]

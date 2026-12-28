@@ -5,7 +5,8 @@ import { useUnboundServiceStore } from '../stores/service'
 
 /**
  * Says when Unbound is turned off: what the tab configures does nothing until it
- * is enabled in Settings. The tab shows all the same.
+ * is enabled in Settings. The tab shows all the same. Not when the status could
+ * not be read: a "disabled" from before may no longer be true.
  */
 const { status } = useUnboundServiceStore()
 onMounted(() => void status.load())
@@ -13,7 +14,7 @@ onMounted(() => void status.load())
 
 <template>
   <v-service-gate
-    v-if="status.data === 'disabled'"
+    v-if="!status.error && status.data === 'disabled'"
     class="mb-4"
   >
     {{ $t('services.unbound.gate.disabled') }}
