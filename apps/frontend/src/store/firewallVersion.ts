@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson } from '@/lib/api'
-import { failure } from '@/lib/apiErrors'
+import { cause } from '@/lib/apiErrors'
 import { msg, type Message } from '@shared/i18n/message'
 import { SystemInformationSchema } from '@shared/zod/diagnostics/system.dto'
 
@@ -43,8 +43,9 @@ export const useFirewallVersionStore = defineStore('firewallVersion', () => {
       if (found === null) throw new Error('The system information names no OPNsense version')
       version.value = found
       error.value = null
-    } catch (cause) {
-      error.value = failure(cause, msg('app.firewall_version.errors.load'))
+    } catch (failed) {
+      // Not `failure()`: the firewall's own message would not say what failed.
+      error.value = [msg('app.firewall_version.errors.load'), cause(failed)]
       reading = null
     }
   }

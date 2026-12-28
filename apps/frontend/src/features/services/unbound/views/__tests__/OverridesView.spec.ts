@@ -84,6 +84,11 @@ it('disables them on an older firewall, and says why', async () => {
 
 it.each([
   ['an error', async () => Promise.reject(httpError(500)), 'The firewall reported an error'],
+  [
+    "the firewall's own message",
+    async () => Promise.reject(httpError(500, { errorMessage: 'Unexpected error' })),
+    'The firewall reported an error (HTTP 500).',
+  ],
   ['a missing privilege', async () => Promise.reject(httpError(403)), 'lacks the privilege'],
   [
     'an answer without the version',
@@ -102,8 +107,15 @@ it.each([
   }
 
   systemInformation = runs('26.7.8')
-  await wrapper.get('button[aria-label="Refresh"]').trigger('click')
-  await flushPromises()
+  const refresh = async () => {
+    await wrapper.get('button[aria-label="Refresh"]').trigger('click')
+    await flushPromises()
+  }
+  await refresh()
   expect(disabled(wrapper)).toEqual(both(false))
   expect(hints(wrapper)).toEqual(both(undefined))
+
+  // A version that is known is not asked for again.
+  await refresh()
+  expect(vi.mocked(getJson).mock.calls.filter(([path]) => path === versionPath)).toHaveLength(2)
 })
