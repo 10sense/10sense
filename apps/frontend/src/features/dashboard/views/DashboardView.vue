@@ -12,12 +12,12 @@ const store = useDashboardStore()
 const { paused, lastUpdated, editing, dirty, loaded } = storeToRefs(store)
 const adding = ref(false)
 
-if (!loaded.value) void store.load()
+// Also when it is held already: another tab or the upstream GUI may have changed it.
+void store.load()
 
 // A draft left on another page would come back half done.
-onBeforeUnmount(() => {
-  if (editing.value) store.cancelEditing()
-})
+// Also ends one that is about to begin.
+onBeforeUnmount(() => store.cancelEditing())
 </script>
 
 <template>
@@ -27,6 +27,7 @@ onBeforeUnmount(() => {
       <span class="text-medium-emphasis text-body-small">{{ $t('dashboard.edit.hint') }}</span>
       <v-btn
         variant="tonal"
+        :disabled="store.locked"
         @click="adding = true"
       >
         <v-icon
@@ -41,12 +42,14 @@ onBeforeUnmount(() => {
         :title="$t('dashboard.restore.title')"
         :message="$t('dashboard.restore.message')"
         :loading="store.restoreDefaults.busy"
+        :disabled="store.save.busy"
         @confirm="store.restoreDefaults.run()"
       >
         {{ $t('dashboard.actions.restore') }}
       </ConfirmingButton>
       <v-btn
         variant="text"
+        :disabled="store.save.busy"
         @click="store.cancelEditing()"
       >
         {{ $t('common.cancel') }}
@@ -54,7 +57,7 @@ onBeforeUnmount(() => {
       <v-btn
         color="primary"
         variant="flat"
-        :disabled="!dirty"
+        :disabled="!dirty || store.restoreDefaults.busy"
         :loading="store.save.busy"
         @click="store.save.run()"
       >
@@ -82,7 +85,8 @@ onBeforeUnmount(() => {
       <v-btn
         variant="tonal"
         :disabled="!loaded"
-        @click="store.startEditing()"
+        :loading="store.edit.busy"
+        @click="store.edit.run()"
       >
         <v-icon
           :icon="mdiPencil"
@@ -94,7 +98,8 @@ onBeforeUnmount(() => {
       <v-btn
         color="primary"
         variant="flat"
-        @click="loaded ? store.reload() : store.load()"
+        :loading="store.dashboard.loading"
+        @click="store.reload()"
       >
         <v-icon
           :icon="mdiRefresh"

@@ -72,7 +72,7 @@ type Body = {
   layouts: Record<string, Record<string, { x: number; y: number; w: number }>>
 }
 async function saved(store: ReturnType<typeof useDashboardStore>) {
-  store.startEditing()
+  await store.edit.run()
   await store.save.run()
   const { widgets, layouts } = vi.mocked(postJson).mock.lastCall![1] as Body
   return {
@@ -91,7 +91,8 @@ describe('DashboardGrid', () => {
       'ResizeObserver',
       class {
         constructor(call: ResizeObserverCallback) {
-          resized.push(() => call([], this as unknown as ResizeObserver))
+          const entry = { contentRect: { width, height: 0 } } as ResizeObserverEntry
+          resized.push(() => call([entry], this as unknown as ResizeObserver))
         }
         observe() {}
         unobserve() {}
@@ -142,7 +143,7 @@ describe('DashboardGrid', () => {
   it('puts the tiles back as they were when an edit in a narrow window is cancelled', async () => {
     const { store, grid } = await mounted(800)
     const before = shown(grid)
-    store.startEditing()
+    await store.edit.run()
     await flushPromises()
     grid.update(grid.engine.nodes.find(({ id }) => id === 'a')!.el!, { w: 3 })
     store.remove('d')
@@ -158,7 +159,7 @@ describe('DashboardGrid', () => {
 
   it('adds a widget in a narrow window without moving the others in the wide layout', async () => {
     const { store, grid } = await mounted(400)
-    store.startEditing()
+    await store.edit.run()
     store.add('a')
     await flushPromises()
     expect(held(store)).toEqual(shown(grid))

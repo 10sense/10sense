@@ -121,8 +121,8 @@ watch([() => store.revision, ids], ([revision], [before]) =>
 )
 
 watch(
-  () => store.editing,
-  (editing) => grid()?.setStatic(!editing)
+  () => store.editing && !store.locked,
+  (movable) => grid()?.setStatic(!movable)
 )
 
 // As upstream's _syncResponsiveLayout: a new column count takes its saved places, if any.

@@ -40,6 +40,11 @@ function normalize({ options, widgets, layouts }: DashboardLayout): Layout {
   }
 }
 
+/** As upstream: over plain HTTP the browser has no `randomUUID`. */
+const uniqueSuffix = () =>
+  (crypto as Partial<Crypto>).randomUUID?.() ??
+  `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+
 /** The place alone, without the keys it does not set. */
 function placeOf(layout: WidgetLayout): WidgetLayout {
   const place: WidgetLayout = {}
@@ -80,21 +85,39 @@ export const useDashboardStore = defineStore('dashboard', () => {
     shown.value = {}
   }
 
-  function apply(response: unknown) {
-    const { modules: types, dashboard } = DashboardResponseSchema.parse(response)
-    modules.value = new Map(types.map((type) => [type.id, type]))
-    const layout = normalize(dashboard)
+  /** The firewall's layout is held. */
+  const loaded = ref(false)
+
+  /** Counts the edits begun and ended: an answer asked for before is of another state. */
+  let edits = 0
+
+  function replace(layout: Layout) {
+    // Options that are the same stay the same object, so their widgets do not load again.
+    const held = new Map(instances.value.map(({ id, widget }) => [id, widget]))
     options.value = layout.options
-    instances.value = layout.instances
+    instances.value = layout.instances.map((instance) => {
+      const widget = held.get(instance.id)
+      const same = widget && JSON.stringify(widget) === JSON.stringify(instance.widget)
+      return same ? { ...instance, widget } : instance
+    })
     layouts.value = layout.layouts
     shown.value = {}
     revision.value++
   }
 
+  function apply(response: unknown) {
+    const { modules: types, dashboard } = DashboardResponseSchema.parse(response)
+    modules.value = new Map(types.map((type) => [type.id, type]))
+    replace(normalize(dashboard))
+    loaded.value = true
+  }
+
   const dashboard = dataSlice({
     loadFailed: msg('dashboard.errors.layout'),
     async fetch() {
-      apply(await getJson('/core/dashboard/get_dashboard'))
+      const before = edits
+      const response = await getJson('/core/dashboard/get_dashboard')
+      if (edits === before) apply(response)
       return true
     },
   })
@@ -117,7 +140,23 @@ export const useDashboardStore = defineStore('dashboard', () => {
   const dirty = ref(false)
   let saved: string | null = null
 
+  /**
+   * Begins an edit, of the layout as the firewall has it now: Save writes the
+   * whole layout, and another tab or the upstream GUI may have changed it.
+   */
+  const edit = actionSlice<[]>({
+    failed: msg('dashboard.errors.layout'),
+    async run() {
+      const before = edits
+      const response = await getJson('/core/dashboard/get_dashboard')
+      if (edits !== before) return
+      apply(response)
+      startEditing()
+    },
+  })
+
   function startEditing() {
+    edits++
     saved = JSON.stringify({
       options: options.value,
       instances: instances.value,
@@ -128,6 +167,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
   }
 
   function stopEditing() {
+    edits++
     configuring.value = null
     editing.value = false
     dirty.value = false
@@ -136,12 +176,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
 
   function cancelEditing() {
     if (saved) {
-      const layout = JSON.parse(saved) as Layout
-      options.value = layout.options
-      instances.value = layout.instances
-      layouts.value = layout.layouts
-      shown.value = {}
-      revision.value++
+      replace(JSON.parse(saved) as Layout)
     }
     stopEditing()
   }
@@ -169,9 +204,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
 
   /** As upstream: the type's id while it is free, else the id with a random suffix. */
   function newId(type: string) {
-    return instances.value.some((item) => item.id === type)
-      ? `${type}-${crypto.randomUUID()}`
-      : type
+    return instances.value.some((item) => item.id === type) ? `${type}-${uniqueSuffix()}` : type
   }
 
   /** Placed where there is room; the grid reports the place. */
@@ -209,7 +242,11 @@ export const useDashboardStore = defineStore('dashboard', () => {
   const restoreDefaults = actionSlice<[]>({
     failed: msg('dashboard.errors.defaults'),
     async run() {
-      apply(await getJson('/core/dashboard/get_defaults'))
+      const before = edits
+      const response = await getJson('/core/dashboard/get_defaults')
+      // The edit was cancelled meanwhile.
+      if (edits !== before) return
+      apply(response)
       dirty.value = true
     },
   })
@@ -238,15 +275,21 @@ export const useDashboardStore = defineStore('dashboard', () => {
     failed: msg('dashboard.errors.save'),
     done: msg('dashboard.saved'),
     async run() {
+      const before = edits
       const body = serialize()
       const { result } = DashboardSaveResultSchema.parse(
         await postJson('/core/dashboard/save_widgets', body)
       )
       if (result !== 'saved') return []
+      // The page was left meanwhile, which put the old layout back: it loads anew.
+      if (edits !== before) return
       layouts.value = body.layouts
       stopEditing()
     },
   })
+
+  /** The draft is being stored or replaced: a change made now would be lost. */
+  const locked = computed(() => save.busy || restoreDefaults.busy)
 
   // Polling, for every widget.
 
@@ -259,10 +302,11 @@ export const useDashboardStore = defineStore('dashboard', () => {
     lastUpdated.value = new Date()
   }
 
-  /** The Refresh button: also retries after a rejected key. */
+  /** The Refresh button: the layout and every widget; also retries after a rejected key. */
   function reload() {
     appStore.clearUnauthorized()
     reloads.value++
+    return dashboard.load()
   }
 
   return {
@@ -275,10 +319,11 @@ export const useDashboardStore = defineStore('dashboard', () => {
     placement,
     hasLayout,
     load: () => dashboard.load(),
-    loaded: computed(() => dashboard.data !== null),
+    loaded,
     editing,
     dirty,
-    startEditing,
+    edit,
+    locked,
     cancelEditing,
     place,
     add,

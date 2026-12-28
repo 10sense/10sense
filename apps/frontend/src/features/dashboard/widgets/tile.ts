@@ -1,4 +1,4 @@
-import { inject, type ComputedRef, type InjectionKey } from 'vue'
+import { inject, type Ref, type ComputedRef, type InjectionKey } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 
 /** What a tile tells the frame of the widget in it (see `DashboardTile`, `WidgetFrame`). */
@@ -9,8 +9,12 @@ export interface TileContext {
   /** The 10sense page of the widget, when the user may open upstream's. */
   link: ComputedRef<RouteLocationRaw | undefined>
   editing: ComputedRef<boolean>
+  /** The draft is being saved or replaced: no change now. */
+  locked: ComputedRef<boolean>
   /** The tile's width, in columns of the grid (upstream's `gs-w`). */
   columns: ComputedRef<number>
+  /** The tile's width on the screen, in pixels. */
+  width: Readonly<Ref<number>>
   /** The type may be placed more than once. */
   multiple: ComputedRef<boolean>
   /** The type has options to set. */
@@ -34,8 +38,8 @@ export interface WidgetProps {
 }
 
 /**
- * From how many columns a widget shows its tables rather than a chart:
- * upstream switches at 700 pixels (InterfaceStatistics.js, Firewall.js),
- * about half of a full-width dashboard.
+ * From how many pixels a widget shows its tables rather than a chart, as
+ * upstream (InterfaceStatistics.js, Firewall.js). Not in columns: a tile over
+ * all three columns of a narrower grid is wide too.
  */
-export const WIDE_COLUMNS = 6
+export const WIDE_PIXELS = 700

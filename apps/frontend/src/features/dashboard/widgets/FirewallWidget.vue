@@ -10,7 +10,7 @@ import { actionColor, hostPort } from '@/features/firewall/logFiles/liveFilter'
 import { useLiveLogStore } from '@/features/firewall/logFiles/stores/liveLog'
 import WidgetFrame from '../components/WidgetFrame.vue'
 import { useWidgetTick } from '../composables/useWidgetPoll'
-import { useTile, WIDE_COLUMNS, type WidgetProps } from './tile'
+import { useTile, WIDE_PIXELS, type WidgetProps } from './tile'
 import { readOption } from './options'
 import { firewallOptions } from './schemas'
 
@@ -35,8 +35,8 @@ useWidgetTick(async () => {
 }, POLL_SECONDS)
 onMounted(() => void store.interfaces.load())
 
-const { columns } = useTile()
-const wide = computed(() => columns.value >= WIDE_COLUMNS)
+const { width } = useTile()
+const wide = computed(() => width.value >= WIDE_PIXELS)
 
 const interfaceName = (device = '') => store.interfaces.data?.[device] ?? device
 const clock = computed(() => new Intl.DateTimeFormat(i18next.language, { timeStyle: 'short' }))

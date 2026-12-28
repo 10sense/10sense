@@ -129,7 +129,7 @@ describe('chart widgets', () => {
       const wrapper = await mountWidget(
         InterfaceStatisticsWidget,
         {},
-        { columns: computed(() => 6) }
+        { width: computed(() => 700) }
       )
 
       expect(wrapper.findComponent(ChartView).exists()).toBe(false)
@@ -185,6 +185,15 @@ describe('chart widgets', () => {
     wrapper.unmount()
   })
 
+  it('Health graph: says when the reports could not be read', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.mocked(getJson).mockRejectedValue(new Error('no'))
+    const wrapper = await mountWidget(HealthGraphWidget)
+    expect(wrapper.text()).toContain('Could not load data from the firewall.')
+    expect(wrapper.text()).not.toContain('No health reports are collected.')
+    wrapper.unmount()
+  })
+
   describe('Firewall', () => {
     const entry = (id: string, rid: string, label: string, action: string) => ({
       __digest__: id,
@@ -222,7 +231,7 @@ describe('chart widgets', () => {
         '/diagnostics/firewall/log': log,
         '/diagnostics/interface/get_interface_names': { vtnet0: 'WAN' },
       })
-      const wrapper = await mountWidget(FirewallWidget, {}, { columns: computed(() => 6) })
+      const wrapper = await mountWidget(FirewallWidget, {}, { width: computed(() => 700) })
 
       const [entries, rules] = wrapper.findAll('tbody')
       expect(entries!.findAll('tr')).toHaveLength(3)

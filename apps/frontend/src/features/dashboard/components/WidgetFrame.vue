@@ -39,6 +39,7 @@ const {
   link: typeLink,
   linked,
   editing,
+  locked,
   multiple,
   configurable,
   configure,
@@ -91,6 +92,7 @@ const errorText = computed(() => {
           :aria-label="$t('dashboard.actions.options', { title })"
           variant="text"
           size="small"
+          :disabled="locked"
           @click="configure"
         />
         <v-btn
@@ -99,6 +101,7 @@ const errorText = computed(() => {
           :aria-label="$t('dashboard.actions.duplicate', { title })"
           variant="text"
           size="small"
+          :disabled="locked"
           @click="duplicate"
         />
         <v-btn
@@ -106,6 +109,7 @@ const errorText = computed(() => {
           :aria-label="$t('dashboard.actions.remove', { title })"
           variant="text"
           size="small"
+          :disabled="locked"
           @click="remove"
         />
       </template>

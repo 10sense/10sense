@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
+import { useAppStore } from '@/features/app/stores/appStore'
 import { useDashboardStore } from '../dashboardStore'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
@@ -86,7 +87,7 @@ describe('dashboardStore', () => {
 
   it('saves what it read unchanged, plus the places for the current column count', async () => {
     const store = await loaded()
-    store.startEditing()
+    await store.edit.run()
     store.place('healthgraph', { x: 4, y: 1, w: 4, h: 450 })
 
     expect(await store.save.run()).toBe(true)
@@ -122,7 +123,7 @@ describe('dashboardStore', () => {
 
   it('drops removed instances from every saved layout', async () => {
     const store = await loaded()
-    store.startEditing()
+    await store.edit.run()
     store.remove('systeminformation')
 
     await store.save.run()
@@ -134,7 +135,7 @@ describe('dashboardStore', () => {
 
   it('stays in the draft when the firewall does not answer "saved"', async () => {
     const store = await loaded()
-    store.startEditing()
+    await store.edit.run()
     store.remove('plugin')
     vi.mocked(postJson).mockResolvedValue({ result: 'failed' })
 
@@ -144,7 +145,7 @@ describe('dashboardStore', () => {
 
   it('names a new instance after its type, unless that is taken', async () => {
     const store = await loaded()
-    store.startEditing()
+    await store.edit.run()
 
     store.duplicate('healthgraph')
     store.duplicate('systeminformation')
@@ -162,8 +163,8 @@ describe('dashboardStore', () => {
 
   it('cancelling an edit puts back the layout as it was', async () => {
     const store = await loaded()
+    await store.edit.run()
     const revision = store.revision
-    store.startEditing()
     store.remove('healthgraph')
     store.place('systeminformation', { x: 5, y: 5, w: 5, h: 5 })
 
@@ -177,7 +178,7 @@ describe('dashboardStore', () => {
 
   it('restores the defaults into the draft, storing nothing until saved', async () => {
     const store = await loaded()
-    store.startEditing()
+    await store.edit.run()
 
     expect(await store.restoreDefaults.run()).toBe(true)
 
@@ -197,7 +198,7 @@ describe('dashboardStore', () => {
   it('moves an instance in the saved layout of the current column count too', async () => {
     const store = await loaded()
     store.setColumns(3)
-    store.startEditing()
+    await store.edit.run()
     store.place('systeminformation', { x: 0, y: 4, w: 2, h: 300 })
 
     expect(store.placement(store.instances[0]!)).toEqual({ x: 0, y: 4, w: 2, h: 300 })
@@ -208,7 +209,7 @@ describe('dashboardStore', () => {
     it('saves its places for that column count only, keeping the wide layout', async () => {
       const store = await loaded()
       store.setColumns(1)
-      store.startEditing()
+      await store.edit.run()
       store.instances.forEach(({ id }, y) => store.place(id, { x: 0, y, w: 1, h: 300 }))
 
       await store.save.run()
@@ -228,7 +229,7 @@ describe('dashboardStore', () => {
     it('saves a layout it did not touch as it was', async () => {
       const store = await loaded()
       store.setColumns(3)
-      store.startEditing()
+      await store.edit.run()
       store.setWidgetOptions('healthgraph', { category: 'traffic' })
 
       await store.save.run()
@@ -246,8 +247,120 @@ describe('dashboardStore', () => {
 
   it('takes no move of the grid itself for a change', async () => {
     const store = await loaded()
-    store.startEditing()
+    await store.edit.run()
     store.place('systeminformation', { x: 1, y: 0, w: 2, h: 300 }, false)
     expect(store.dirty).toBe(false)
+  })
+
+  it('names a second instance also where the browser has no randomUUID (plain HTTP)', async () => {
+    const store = await loaded()
+    await store.edit.run()
+    vi.stubGlobal('crypto', {})
+    store.duplicate('healthgraph')
+    vi.unstubAllGlobals()
+    expect(store.instances.at(-1)?.id).toMatch(/^healthgraph-[0-9a-z]+-[0-9a-z]+$/)
+  })
+
+  describe('while the firewall answers', () => {
+    /** Answers the next GET when told to. */
+    function held() {
+      let answer: (value: unknown) => void = () => {}
+      vi.mocked(getJson).mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
+      return (value: unknown) => answer(value)
+    }
+    const other = { ...saved, dashboard: { widgets: [{ id: 'plugin', x: 0, y: 0, w: 5 }] } }
+
+    it('edits the layout as the firewall has it now', async () => {
+      const store = await loaded()
+      vi.mocked(getJson).mockResolvedValue(other)
+      expect(await store.edit.run()).toBe(true)
+      expect(store.instances.map(({ id }) => id)).toEqual(['plugin'])
+      expect(store.editing).toBe(true)
+      expect(store.dirty).toBe(false)
+    })
+
+    it('begins no edit when the layout cannot be read', async () => {
+      const store = await loaded()
+      vi.mocked(getJson).mockRejectedValue(new Error('no'))
+      expect(await store.edit.run()).toBe(false)
+      expect(store.editing).toBe(false)
+      expect(store.instances).toHaveLength(3)
+    })
+
+    it('a load that ends during an edit leaves the draft alone', async () => {
+      const store = await loaded()
+      const answer = held()
+      const load = store.load()
+      await store.edit.run()
+      store.remove('plugin')
+      answer(other)
+      await load
+      expect(store.instances.map(({ id }) => id)).toEqual(['systeminformation', 'healthgraph'])
+    })
+
+    it('begins no edit after the page was left', async () => {
+      const store = await loaded()
+      const answer = held()
+      const edit = store.edit.run()
+      store.cancelEditing()
+      answer(saved)
+      await edit
+      expect(store.editing).toBe(false)
+    })
+
+    it('a save that ends after the page was left keeps no stale draft', async () => {
+      const store = await loaded()
+      await store.edit.run()
+      store.remove('plugin')
+      let answer: (value: unknown) => void = () => {}
+      vi.mocked(postJson).mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
+      const save = store.save.run()
+      store.cancelEditing()
+      answer({ result: 'saved' })
+      expect(await save).toBe(true)
+      expect(store.editing).toBe(false)
+      await store.load()
+      expect(store.instances).toHaveLength(3)
+    })
+
+    it('is not loaded by an answer that was dropped', async () => {
+      const store = useDashboardStore()
+      const answer = held()
+      const load = store.load()
+      store.cancelEditing()
+      answer(saved)
+      await load
+      expect(store.loaded).toBe(false)
+    })
+
+    it('defaults that come after Cancel are dropped', async () => {
+      const store = await loaded()
+      await store.edit.run()
+      const answer = held()
+      const restore = store.restoreDefaults.run()
+      expect(store.locked).toBe(true)
+      store.cancelEditing()
+      answer(defaults)
+      await restore
+      expect(store.instances).toHaveLength(3)
+      expect(store.dirty).toBe(false)
+    })
+  })
+
+  it('keeps the options of a widget as they are when they did not change', async () => {
+    const store = await loaded()
+    const { widget } = store.instances[1]!
+    await store.load()
+    expect(store.instances[1]!.widget).toBe(widget)
+  })
+
+  it('Refresh reads the layout and clears a rejected key', async () => {
+    const store = useDashboardStore()
+    vi.mocked(getJson).mockResolvedValue(saved)
+    const app = useAppStore()
+    app.unauthorized = true
+    await store.reload()
+    expect(app.unauthorized).toBe(false)
+    expect(store.loaded).toBe(true)
   })
 })

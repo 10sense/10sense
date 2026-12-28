@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, provide } from 'vue'
+import { computed, provide, useTemplateRef } from 'vue'
+import { useElementSize } from '@vueuse/core'
 import { useTranslation } from 'i18next-vue'
 import { useDashboardStore } from '../stores/dashboardStore'
 import { MIN_W, widgetTypes } from '../widgets/registry'
@@ -20,6 +21,11 @@ const instance = computed(() => store.instances.find((item) => item.id === props
 const type = computed(() => (instance.value ? widgetTypes[instance.value.type] : undefined))
 const module = computed(() => (instance.value ? store.modules.get(instance.value.type) : undefined))
 
+const { width } = useElementSize(useTemplateRef<HTMLElement>('root'))
+
+/** One object, so a widget without options does not see new ones at each render. */
+const NO_OPTIONS = {}
+
 provide(tileKey, {
   title: computed(() =>
     type.value
@@ -29,6 +35,8 @@ provide(tileKey, {
   linked: computed(() => !!module.value?.link),
   link: computed(() => (module.value?.link ? type.value?.route : undefined)),
   editing: computed(() => store.editing),
+  locked: computed(() => store.locked),
+  width,
   columns: computed(
     () => (instance.value ? store.placement(instance.value).w : undefined) ?? MIN_W
   ),
@@ -42,11 +50,14 @@ provide(tileKey, {
 
 <template>
   <!-- Fills the tile, whose height is set in rows. -->
-  <div class="h-100">
+  <div
+    ref="root"
+    class="h-100"
+  >
     <component
       :is="type.component"
       v-if="instance && type"
-      :config="instance.widget ?? {}"
+      :config="instance.widget ?? NO_OPTIONS"
     />
     <DashboardWidgetPlaceholder
       v-else-if="instance && module"

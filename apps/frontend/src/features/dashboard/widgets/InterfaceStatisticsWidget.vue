@@ -7,7 +7,7 @@ import { pie } from '@/features/app/components/charts/presets/pie'
 import { useTranslation } from 'i18next-vue'
 import WidgetFrame from '../components/WidgetFrame.vue'
 import { useWidgetPoll } from '../composables/useWidgetPoll'
-import { useTile, WIDE_COLUMNS, type WidgetProps } from './tile'
+import { useTile, WIDE_PIXELS, type WidgetProps } from './tile'
 import { loadInterfaceCounters } from './data'
 
 /**
@@ -18,8 +18,8 @@ defineProps<WidgetProps>()
 
 const { t } = useTranslation()
 const { data, error } = useWidgetPoll(loadInterfaceCounters)
-const { columns } = useTile()
-const wide = computed(() => columns.value >= WIDE_COLUMNS)
+const { width } = useTile()
+const wide = computed(() => width.value >= WIDE_PIXELS)
 
 const config = computed(() =>
   pie(
