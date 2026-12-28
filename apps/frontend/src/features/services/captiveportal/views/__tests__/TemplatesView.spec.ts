@@ -24,6 +24,7 @@ const zone = {
   authservers: '',
   template: 't1',
 }
+const zonesNotLoaded = [expect.stringContaining('Could not load the zones.')]
 let zonesFail: boolean
 
 beforeEach(() => {
@@ -56,9 +57,8 @@ it('lists the templates with the zones that use them', async () => {
 
 it('says why in place of the templates when the zones did not load, and asks again', async () => {
   zonesFail = true
-  const failed = [expect.stringContaining('Could not load the zones.')]
   const first = await open()
-  expect(shownErrors(first)).toEqual(failed)
+  expect(shownErrors(first)).toEqual(zonesNotLoaded)
   expect(first.get('table').isVisible()).toBe(false)
   first.unmount()
 
@@ -66,13 +66,16 @@ it('says why in place of the templates when the zones did not load, and asks aga
   const second = await open()
   expect(shownErrors(second)).toEqual([])
   expect(second.get('tbody tr').text()).toContain('Guests')
+})
 
-  // Also when the zones had loaded before.
+it('does so too when the zones had loaded before', async () => {
+  const first = await open()
   zonesFail = true
   await useCaptivePortalZonesStore().list.load()
   await flushPromises()
-  expect(shownErrors(second)).toEqual(failed)
-  second.unmount()
+  expect(shownErrors(first)).toEqual(zonesNotLoaded)
+  first.unmount()
+
   zonesFail = false
   expect(shownErrors(await open())).toEqual([])
 })

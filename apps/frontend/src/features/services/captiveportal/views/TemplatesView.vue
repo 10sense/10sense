@@ -17,12 +17,12 @@ const store = useCaptivePortalTemplatesStore()
 const zones = useCaptivePortalZonesStore()
 onMounted(() => {
   void store.list.load()
-  if ((!zones.list.loaded || zones.list.error) && !zones.list.loading) void zones.list.load()
+  void zones.list.load()
 })
-/** Without the zones, a template in use would show as unused. */
+/** The list also says which zones use a template, so it needs both. */
 const error = computed(() => store.list.error ?? zones.list.error)
 
-const usedBy = (id: string) => store.usedBy.get(id) ?? []
+const usedBy = (id: string) => store.usedBy?.get(id) ?? []
 </script>
 
 <template>
@@ -55,7 +55,7 @@ const usedBy = (id: string) => store.usedBy.get(id) ?? []
           <td>
             <template v-if="usedBy(row.id).length">{{ formatList(usedBy(row.id)) }}</template>
             <span
-              v-else
+              v-else-if="store.usedBy"
               class="text-disabled"
               >–</span
             >
