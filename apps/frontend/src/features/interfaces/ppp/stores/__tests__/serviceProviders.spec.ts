@@ -50,14 +50,14 @@ describe('planSettings', () => {
 describe('service providers store', () => {
   it('reads the plans once, from the plugin', async () => {
     const store = useServiceProvidersStore()
-    await store.load()
-    await store.load()
+    await store.file.ensureLoaded()
+    await store.file.ensureLoaded()
     expect(getJson).toHaveBeenCalledExactlyOnceWith('/tensense/ppps/service_providers')
   })
 
   it('lists the countries by their names, in alphabetical order', async () => {
     const store = useServiceProvidersStore()
-    await store.load()
+    await store.file.ensureLoaded()
     expect(store.countries).toEqual([
       { code: 'DE', name: 'Germany' },
       { code: 'US', name: 'United States' },
@@ -66,7 +66,7 @@ describe('service providers store', () => {
 
   it("gives a country's providers in alphabetical order, and a provider's plans", async () => {
     const store = useServiceProvidersStore()
-    await store.load()
+    await store.file.ensureLoaded()
     expect(store.providers('DE')).toEqual(['Aldi', 'Telekom'])
     expect(store.plans('DE', 'Telekom').map(({ apn }) => apn)).toEqual([
       'internet.telekom',
@@ -78,7 +78,7 @@ describe('service providers store', () => {
   it('says when the plans could not be read', async () => {
     vi.mocked(getJson).mockRejectedValue(new Error('offline'))
     const store = useServiceProvidersStore()
-    await store.load()
+    await store.file.ensureLoaded()
     expect(store.file.error).not.toBeNull()
     expect(store.countries).toEqual([])
   })

@@ -12,6 +12,14 @@ export interface LoaderOptions<Answer, Args extends unknown[]> {
   describeError(error: unknown): Message[]
 }
 
+/**
+ * Loads what is missing: before the first answer, or after a load that failed.
+ * While a load runs it waits for that one. It ends once the newest load has,
+ * with an answer or an error, and does not reject. Only where `load` takes no
+ * arguments: an answer for others is not the one asked for.
+ */
+export type EnsureLoaded<Args extends unknown[]> = Args extends [] ? () => Promise<void> : never
+
 export interface Loader<Args extends unknown[]> {
   /** Only the newest call writes state. */
   load(...args: Args): Promise<void>
@@ -20,6 +28,7 @@ export interface Loader<Args extends unknown[]> {
    * or a load has failed, and it stands back while another load runs.
    */
   loadQuietly(...args: Args): Promise<void>
+  ensureLoaded: EnsureLoaded<Args>
   /** Drops a load still running, and what the last one left in `loading` and `error`. */
   reset(): void
 }
@@ -31,6 +40,12 @@ export function createLoader<Answer, Args extends unknown[]>(
   let latest = 0
   /** The newest call while it runs, else 0. */
   let running = 0
+  /** Ends with the newest call. */
+  let newest = Promise.resolve()
+
+  function start(quiet: boolean, args: Args) {
+    return (newest = run(quiet, args))
+  }
 
   async function run(quiet: boolean, args: Args) {
     const state = options.state()
@@ -52,11 +67,19 @@ export function createLoader<Answer, Args extends unknown[]>(
     }
   }
 
+  async function ensureLoaded(...args: Args) {
+    if (options.hasAnswer() && !options.state().error) return
+    if (!running) void start(false, args)
+    // Another load may replace the one waited for, which then ends without an answer.
+    while (running) await newest
+  }
+
   return {
-    load: (...args) => run(false, args),
+    load: (...args) => start(false, args),
     async loadQuietly(...args) {
-      if (!running) await run(true, args)
+      if (!running) await start(true, args)
     },
+    ensureLoaded: ensureLoaded as EnsureLoaded<Args>,
     reset() {
       latest++
       running = 0

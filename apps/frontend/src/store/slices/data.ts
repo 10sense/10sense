@@ -1,7 +1,7 @@
 import { reactive } from 'vue'
 import type { Message } from '@shared/i18n/message'
 import { failure } from '@/lib/apiErrors'
-import { createLoader, type Loader } from './loader'
+import { createLoader, type EnsureLoaded, type Loader } from './loader'
 
 export interface DataSlice<Data, Args extends unknown[]> {
   /** null until the first load; what was loaded last stays during and after a failed one. */
@@ -15,6 +15,8 @@ export interface DataSlice<Data, Args extends unknown[]> {
    * load has failed, and it stands back while another load runs.
    */
   loadQuietly(...args: Args): Promise<void>
+  /** Loads the data unless it is there and no load has failed since. Not on a slice whose `load` takes arguments. */
+  ensureLoaded: EnsureLoaded<Args>
   /** Back to before the first load; a load still running is dropped. */
   clear(): void
 }
@@ -22,6 +24,7 @@ export interface DataSlice<Data, Args extends unknown[]> {
 export interface DataOptions<Data, Args extends unknown[]> {
   /** The sentence for a failed load. */
   loadFailed: Message
+  /** Declares the arguments it takes: a slice whose `fetch` has any gets no `ensureLoaded`. */
   fetch(...args: Args): Promise<Data>
   /** Words a failed load; by default `loadFailed` and the firewall's reason. */
   describeError?(error: unknown, what: Message): Message[]
@@ -44,6 +47,7 @@ export function dataSlice<Data, Args extends unknown[] = []>(
     error: null as Message[] | null,
     load: loader.load,
     loadQuietly: loader.loadQuietly,
+    ...(options.fetch.length === 0 && { ensureLoaded: loader.ensureLoaded }),
     clear() {
       loader.reset()
       state.data = null

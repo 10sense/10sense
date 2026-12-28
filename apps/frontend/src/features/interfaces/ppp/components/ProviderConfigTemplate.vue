@@ -58,7 +58,7 @@ watch(provider, () => {
   plan.value = ''
 })
 watch(open, (isOpen) => {
-  if (isOpen) void providers.load()
+  if (isOpen) void providers.file.ensureLoaded()
 })
 
 function onOpened() {

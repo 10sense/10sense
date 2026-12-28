@@ -44,11 +44,6 @@ export const useServiceProvidersStore = defineStore('interfaces/ppp/serviceProvi
     },
   })
 
-  /** Loads the file, unless it has been. */
-  async function load(): Promise<void> {
-    if (file.data === null && !file.loading) await file.load()
-  }
-
   /** The countries by their names in the language, in its order. */
   const countries = computed(() => {
     const collator = new Intl.Collator(i18next.language)
@@ -70,5 +65,5 @@ export const useServiceProvidersStore = defineStore('interfaces/ppp/serviceProvi
     return country(code)?.providers.find(({ name }) => name === provider)?.plans ?? []
   }
 
-  return { file, load, countries, providers, plans }
+  return { file, countries, providers, plans }
 })

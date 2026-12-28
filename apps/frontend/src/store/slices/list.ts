@@ -25,6 +25,8 @@ export interface ListSlice<Row> {
    * answered or a load has failed, and it stands back while another load runs.
    */
   loadQuietly(): Promise<void>
+  /** Loads the list unless the firewall has answered and no load has failed since; see `EnsureLoaded`. */
+  ensureLoaded(): Promise<void>
   /** Back to before the first answer, e.g. for another list in its place; a load still running is dropped. */
   clear(): void
 }
@@ -66,6 +68,7 @@ export function listSlice<Row>(options: ListOptions<Row>): ListSlice<Row> {
     },
     load: () => loader.load(),
     loadQuietly: () => loader.loadQuietly(),
+    ensureLoaded: () => loader.ensureLoaded(),
     clear() {
       loader.reset()
       state.rows = []
