@@ -90,6 +90,13 @@ const KNOWN: Known[] = [
       "Only tells which address fields the subnet takes: without it all show, and the firewall's messages say which (refusedFields in stores/reservations.ts).",
   },
   {
+    oracle: 'a failed load is shown in place',
+    path: /^\/firewall\/alias\/list_(countries|user_groups|network_aliases)$/,
+    route: /^\/firewall\/aliases\/list\/create$/,
+    reason:
+      'Each fills the content of one type of alias, and says so once that type is chosen (contentLookup in AliasEditor.vue). The form opens with another.',
+  },
+  {
     oracle: "the firewall's message is at its field",
     route: /^\/services\/intrusion-detection\/rulesets$/,
     reason:

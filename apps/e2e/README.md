@@ -11,7 +11,8 @@ The app runs in Chromium from a build. Its API requests are answered from record
 3. `pnpm record` reads each route once from the dev firewall and saves its answers, redacted, to `.recordings/`. `E2E_RECORD_MISSING=1` records only the routes that have none yet. Of an event stream, which has no end, it keeps the first three seconds. The answers hold the firewall's configuration: the directory is gitignored and stays local.
 4. `pnpm fuzz` runs the matrix (about 45 minutes for all of it). `pnpm fuzz -g "traffic"` runs the cases whose name matches.
 5. `pnpm fuzz:writes` runs the failed saves and applies (about 15 minutes), see "Saves".
-6. `pnpm summary` prints the last run's violations by rule; each run keeps its own file in `report/runs/`, which it also takes as an argument. A case that fails leaves a screenshot and the page's ARIA snapshot in `report/cases/<case>/`.
+6. `pnpm fuzz:courses` runs what happens over time, such as a reboot (under a minute), see "Courses".
+7. `pnpm summary` prints the last run's violations by rule; each run keeps its own file in `report/runs/`, which it also takes as an argument. A case that fails leaves a screenshot and the page's ARIA snapshot in `report/cases/<case>/`.
 
 `inventory` and `record` talk to the dev firewall through the dev server: `pnpm exec vite --host localhost --port 5174` in `apps/frontend` (`E2E_BASE_URL` names another address). Both are read-only: `src/firewall.ts` sends GETs and the POSTs known to read, refuses the rest, and the run fails if anything was refused.
 
@@ -48,7 +49,13 @@ Pages whose submit button saves nothing are in `NOT_SAVED`, such drawers in `NO_
 
 **`remove` cases** (`src/removals.spec.ts`): the removal in the drawer of every type of record that is recorded, of chosen rows, and of an entry of a table (alias tables, routing table, states). Besides the faults above there is `inUse`: the firewall lists what still refers to the record. The record stays where it was, the failure is told once with its cause, nothing more waits to be applied, and it can be tried again.
 
-**`start`, `stop` and `restart` cases** (`src/services.spec.ts`): each service on one page that has its buttons, and the list of all services. The answer to a command says nothing of the service, so the app reads the status next. The replay therefore keeps a state of its own (`ReplayApi.service`), which a command changes; with `dead` the command is accepted and the service does not follow.
+**`start`, `stop` and `restart` cases** (`src/services.spec.ts`): each service on one page that has its buttons, and the list of all services. The answer to a command says nothing of the service, so the app reads the status next. The replay therefore keeps a state of its own (`service` in `src/firewallModel.ts`), which a command changes; with `dead` the command is accepted and the service does not follow.
+
+## Courses
+
+What the firewall goes through, and what the app makes of it. `src/firewallModel.ts` says what state the firewall is in: up, down, or booting. The app's clock is the test's (`page.clock`), so minutes of a reboot take seconds; only the browser's own request timeouts stay real. The course of a reboot is taken from upstream's code, not measured on a firewall.
+
+**Reboots** (`src/reboot.spec.ts`): Restart and Shut down on the Power page. The firewall restarts as usual, is never seen down, takes long, goes down again while it boots, or never comes back; the user may not read the system status, or it is unreadable. The progress shows all the while and no outage covers it; once the firewall is back nothing locks the app and the user is on the dashboard. The user presses Back or reloads the browser meanwhile. The request itself fails as in "Saves", or its answer is lost and the firewall restarts all the same.
 
 ## Files
 
@@ -57,6 +64,7 @@ Pages whose submit button saves nothing are in `NOT_SAVED`, such drawers in `NO_
 - `src/app.ts`: the built app, served from disk.
 - `src/record.ts`, `src/recording.ts`: the recorder and its files.
 - `src/api.ts`: the replay and the faults.
+- `src/firewallModel.ts`: the state of the firewall that the replay plays.
 - `src/page.ts`: what the page shows, when it has settled, navigation inside the app.
 - `src/oracles.ts`: the rules.
 - `src/known.ts`: the violations the design accepts, each with its reason. They are reported and fail no case.
@@ -65,4 +73,4 @@ Pages whose submit button saves nothing are in `NOT_SAVED`, such drawers in `NO_
 - `src/forms.ts`: what a new record of each type is filled in with.
 - `src/sources.ts`: the pages with a pending changes button, and what they apply.
 - `src/cases.ts`: what the cases of failed writes share.
-- `src/matrix.spec.ts`, `src/writes.spec.ts`, `src/pending.spec.ts`, `src/toggles.spec.ts`, `src/removals.spec.ts`, `src/services.spec.ts`: the cases of failed loads, of failed saves, of pending changes, of toggles, of removals, and of service commands.
+- `src/matrix.spec.ts`, `src/writes.spec.ts`, `src/pending.spec.ts`, `src/toggles.spec.ts`, `src/removals.spec.ts`, `src/services.spec.ts`, `src/reboot.spec.ts`: the cases of failed loads, of failed saves, of pending changes, of toggles, of removals, of service commands, and of reboots.

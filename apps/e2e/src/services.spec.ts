@@ -59,7 +59,7 @@ async function stateOf(page: Page): Promise<string> {
 
 async function ready(page: Page, route: string, command: Command) {
   const { api, errors } = await open(page, route)
-  api.service = { running: command !== 'start', dead: false }
+  api.firewall.service = { running: command !== 'start', dead: false }
   await visit(page, route)
   expect(await settle(page, api), 'the replay itself does not settle').toEqual([])
   await expect(buttonOf(page, command), 'harness: no such command').toBeEnabled()
@@ -124,7 +124,7 @@ for (const route of PAGES)
         const before = await stateOf(page)
         const pending = await pendingOf(page)
         let mark = api.log.length
-        if (kind === 'dead') api.service!.dead = true
+        if (kind === 'dead') api.firewall.service!.dead = true
         else api.fault = { kind, target: 'writes' }
         await buttonOf(page, command).click()
 
@@ -155,7 +155,7 @@ for (const route of PAGES)
 
         // The fault goes, and the user tries again: a service that is down is started.
         api.fault = null
-        api.service!.dead = false
+        api.firewall.service!.dead = false
         const again = kind === 'dead' && command === 'restart' ? 'start' : command
         mark = api.log.length
         await buttonOf(page, again).click({ timeout: 5000 })

@@ -11,10 +11,11 @@ interface Catalog {
     >
   }
   settings: { common: { not_applied: Record<'text' | 'apply', string> } }
+  power: Record<'halt' | 'reboot', Record<'button' | 'title' | 'progress' | 'error', string>>
   app: {
     service_control: { label: string; errors: Record<'not_running' | 'still_running', string> }
     pending: Record<'title' | 'done', string>
-    connection: { title: string; cause: Record<'unreachable', string> }
+    connection: { title: string; restarting: string; cause: Record<'unreachable', string> }
   }
 }
 
@@ -44,6 +45,8 @@ export const TEXT = {
   /** The pending changes button, and what it says once they are applied. */
   pending: catalog.app.pending.title,
   applied: catalog.app.pending.done,
+  power: catalog.power,
+  outageRestarting: catalog.app.connection.restarting,
   outageTitle: catalog.app.connection.title,
   outageUnreachable: catalog.app.connection.cause.unreachable,
 }
@@ -85,7 +88,8 @@ export function shown(page: Page): Promise<Shown> {
     const dialog = all('.connection-dialog [role=alert]')[0]
     const busy = [
       ...all('[aria-busy=true]').map(() => 'aria-busy'),
-      ...all('.v-skeleton-loader').map(() => 'skeleton'),
+      // Without the boilerplate of a load that failed (BarChart): it stands still.
+      ...all('.v-skeleton-loader:not(.v-skeleton-loader--boilerplate)').map(() => 'skeleton'),
       ...all('.v-btn--loading').map((button) => `button: ${text(button)}`),
       ...all('[role=status] .v-progress-circular').map(() => 'loading notice'),
       // A table that loads, and any other progress bar but the outage dialog's. One
@@ -179,6 +183,20 @@ export async function visit(page: Page, path: string) {
   await page.waitForFunction((was) => document.querySelector('main')?.textContent !== was, before, {
     timeout: 10_000,
   })
+}
+
+/**
+ * The page's snapshot, once it is `expected` or has had time for it: with many
+ * cases at once a button that fades out (the log's "new entries") can be in it.
+ */
+export async function settledSnapshot(page: Page, expected: string): Promise<string> {
+  const until = Date.now() + 3000
+  let is = await snapshot(page)
+  while (is !== expected && Date.now() < until) {
+    await page.waitForTimeout(250)
+    is = await snapshot(page)
+  }
+  return is
 }
 
 /**

@@ -9,6 +9,7 @@
     "record": "playwright test --project record",
     "fuzz": "playwright test --project fuzz",
     "fuzz:writes": "playwright test --project writes",
+    "fuzz:courses": "playwright test --project courses",
     "summary": "node src/summary.ts",
     "type-check": "tsc --noEmit"
   },

@@ -2,7 +2,7 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { DEV_URL, hasBuild } from './app'
 import type { Fault, FaultKind } from './api'
 import { judge, judgeRecovery, type Violation } from './oracles'
-import { CAUSES, serviceUnknown, settle, shown, snapshot, visit } from './page'
+import { CAUSES, serviceUnknown, settle, settledSnapshot, shown, snapshot, visit } from './page'
 import { known } from './known'
 import { hasRecording, isPolled, loadRecording, ownTargets, type Target } from './recording'
 import { inScope, ROUTES, SHELL_ROUTE } from './routes'
@@ -145,7 +145,7 @@ for (const fuzzCase of cases()) {
       ...judgeRecovery(
         { ...after, alerts: withoutNotices(after.alerts, baseline.notices) },
         stuckAfter,
-        await snapshot(page),
+        await settledSnapshot(page, baseline.page),
         baseline.page
       )
     )

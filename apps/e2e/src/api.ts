@@ -1,5 +1,6 @@
 import type { Page, Route } from '@playwright/test'
 import { isRead } from './firewall'
+import { COMMAND, FirewallModel } from './firewallModel'
 import { pathOf, targetKey, type Exchange, type Recording, type Target } from './recording'
 
 /**
@@ -69,12 +70,8 @@ export class ReplayApi {
   writeDelay = 0
   /** An option added to what the firewall offers (`NewRecord.offers`). */
   offer: { request: string; at: string } | null = null
-  /**
-   * Whether the services run, in place of what was recorded. A command that is
-   * accepted changes it; when `dead`, it does not do what it was asked: nothing
-   * comes up, and nothing stops.
-   */
-  service: { running: boolean; dead: boolean } | null = null
+  /** What state the firewall is in. */
+  readonly firewall = new FirewallModel()
   /** The first apply under the fault was sent. */
   #applied = false
   #inflight = 0
@@ -177,9 +174,7 @@ export class ReplayApi {
         }
       }
       if (sent.write) {
-        const command = COMMAND.exec(sent.path)?.[1]
-        if (command && this.service)
-          this.service.running = this.service.dead === (command === 'stop')
+        this.firewall.wrote(sent.path)
         return await route.fulfill(json(200, accepted(sent.path)))
       }
       const answer = this.#answer(sent, request.postData())
@@ -191,6 +186,7 @@ export class ReplayApi {
         status: answer.status,
         contentType: answer.contentType,
         body: this.#bodyOf(answer, sent, request.postData()),
+        ...this.firewall.answer(sent.path, answer),
       })
     } catch {
       // The page went away with the request under way.
@@ -201,6 +197,7 @@ export class ReplayApi {
   }
 
   #faultFor(sent: Sent): FaultKind | null {
+    if (this.firewall.phase === 'down') return 'outage'
     const { fault } = this
     if (!fault) return null
     if (fault.target === 'applies') {
@@ -216,21 +213,6 @@ export class ReplayApi {
   #bodyOf(answer: Exchange, { path }: Sent, postData: string | null): string {
     if (this.offer && path.endsWith(`/${this.offer.request}`))
       return withOption(answer.body, this.offer.at)
-    if (this.service) {
-      const { running } = this.service
-      if (/\/service\/status$/.test(path))
-        return JSON.stringify({
-          ...JSON.parse(answer.body),
-          status: running ? 'running' : 'stopped',
-        })
-      if (path === '/api/core/service/search') {
-        const list = JSON.parse(answer.body) as { rows: object[] }
-        return JSON.stringify({
-          ...list,
-          rows: list.rows.map((row) => ({ ...row, running: running ? 1 : 0 })),
-        })
-      }
-    }
     return isCheck(path) ? stillWrong(answer, postData) : answer.body
   }
 
@@ -257,6 +239,9 @@ function push<K, V>(map: Map<K, V[]>, key: K, value: V) {
 /** The firmware settings' own controller answers with a status, not a model's result. */
 const FIRMWARE_SET = '/api/core/firmware/set'
 
+/** Shutting down and restarting. */
+const POWER = /^\/api\/core\/system\/(halt|reboot)$/
+
 /** Snapshots answer with a status as well, and with validations when they refuse. */
 const SNAPSHOT = /^\/api\/core\/snapshots\/(add|set)(\/|$)/
 
@@ -274,9 +259,6 @@ const VOUCHER = {
 const APPLY = /\/(reconfigure|apply|reload)[\w-]*(\/|$)|^\/api\/unbound\/service\/dnsbl$/
 /** A write that applies what is saved. */
 export const isApply = ({ write, path }: Pick<Sent, 'write' | 'path'>) => write && APPLY.test(path)
-
-/** A service's command. Its answer does not say whether the service came up. */
-const COMMAND = /\/service\/(start|stop|restart)(?:\/|$)/
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -307,7 +289,7 @@ function accepted(path: string): string {
     const result = toggled[2] === '1' ? 'Enabled' : 'Disabled'
     return JSON.stringify({ status: 'ok', result, changed: true })
   }
-  if (path === FIRMWARE_SET || SNAPSHOT.test(path)) return '{"status":"ok"}'
+  if (POWER.test(path) || path === FIRMWARE_SET || SNAPSHOT.test(path)) return '{"status":"ok"}'
   if (VOUCHERS.test(path)) return JSON.stringify([VOUCHER])
   if (APPLY.test(path)) return '{"status":"ok"}'
   return '{"result":"saved"}'
