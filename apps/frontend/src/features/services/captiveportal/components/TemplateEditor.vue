@@ -52,7 +52,7 @@ const { dirty } = useFormChecks({
   validations: ref({}),
 })
 
-const usedBy = computed(() => (props.id ? (store.usedBy.get(props.id) ?? []) : []))
+const usedBy = computed(() => (props.id ? (store.usedBy?.get(props.id) ?? []) : []))
 /** A new template needs its file; a saved one keeps its own unless another is chosen. */
 const ready = computed(() => name.value.trim() !== '' && (!!props.id || file.value !== null))
 
@@ -142,7 +142,7 @@ function remove() {
         </div>
       </div>
       <dl
-        v-if="id"
+        v-if="id && store.usedBy"
         class="mb-0"
       >
         <dt class="text-body-small font-weight-regular text-medium-emphasis">
