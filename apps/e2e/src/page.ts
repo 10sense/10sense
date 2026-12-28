@@ -12,7 +12,7 @@ interface Catalog {
   }
   settings: { common: { not_applied: Record<'text' | 'apply', string> } }
   app: {
-    service_control: { errors: Record<'not_running' | 'still_running', string> }
+    service_control: { label: string; errors: Record<'not_running' | 'still_running', string> }
     pending: Record<'title' | 'done', string>
     connection: { title: string; cause: Record<'unreachable', string> }
   }
@@ -123,6 +123,19 @@ export function shown(page: Page): Promise<Shown> {
     }
   })
 }
+
+/**
+ * A service's buttons by the page's title are there, and all are disabled: how
+ * they tell that its status could not be read (ServiceControls, on purpose
+ * without a notice).
+ */
+export const serviceUnknown = (page: Page) =>
+  page.evaluate((label) => {
+    const buttons = [
+      ...document.querySelectorAll<HTMLButtonElement>(`[role=group][aria-label="${label}"] button`),
+    ]
+    return buttons.length > 0 && buttons.every((button) => button.disabled)
+  }, catalog.app.service_control.label)
 
 /** How long no request may run for the page to count as settled (ms). */
 const QUIET = 500

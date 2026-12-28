@@ -8,7 +8,7 @@ The app runs in Chromium from a build. Its API requests are answered from record
 
 1. `pnpm inventory` finds the app's pages by following its links on the dev firewall, and writes them to `src/routes.json` (committed). Run it again when pages were added, and look at the diff: the crawl has missed 39 drawers for a new record that the lists link to, which were added by hand. Links to single records go to `.recordings/records.json`: `pnpm record` takes up to three edit drawers of each type from there.
 2. `pnpm build:app` builds the frontend into `.app/`. The cases load it from disk, without a server. Build again after a change to the frontend.
-3. `pnpm record` reads each route once from the dev firewall and saves its answers, redacted, to `.recordings/`. `E2E_RECORD_MISSING=1` records only the routes that have none yet. The answers hold the firewall's configuration: the directory is gitignored and stays local.
+3. `pnpm record` reads each route once from the dev firewall and saves its answers, redacted, to `.recordings/`. `E2E_RECORD_MISSING=1` records only the routes that have none yet. Of an event stream, which has no end, it keeps the first three seconds. The answers hold the firewall's configuration: the directory is gitignored and stays local.
 4. `pnpm fuzz` runs the matrix (about 45 minutes for all of it). `pnpm fuzz -g "traffic"` runs the cases whose name matches.
 5. `pnpm fuzz:writes` runs the failed saves and applies (about 15 minutes), see "Saves".
 6. `pnpm summary` prints the last run's violations by rule; each run keeps its own file in `report/runs/`, which it also takes as an argument. A case that fails leaves a screenshot and the page's ARIA snapshot in `report/cases/<case>/`.

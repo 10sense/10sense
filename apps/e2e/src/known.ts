@@ -102,6 +102,12 @@ const KNOWN: Known[] = [
       'The firewall never answers so: generating vouchers has no validations (VoucherController.php).',
   },
   {
+    oracle: 'no error logged by a failed save',
+    route: /^\/services\/captive-portal\/vouchers\/create$/,
+    reason:
+      'Nor a refusal: the app takes it for an answer it cannot read, which it logs (VoucherController.php).',
+  },
+  {
     oracle: 'action: nothing more waits to be applied',
     route: /^\/services\/intrusion-detection\/rulesets$/,
     reason:

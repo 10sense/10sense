@@ -2,7 +2,7 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { DEV_URL, hasBuild } from './app'
 import type { Fault, FaultKind } from './api'
 import { judge, judgeRecovery, type Violation } from './oracles'
-import { CAUSES, settle, shown, snapshot, visit } from './page'
+import { CAUSES, serviceUnknown, settle, shown, snapshot, visit } from './page'
 import { known } from './known'
 import { hasRecording, isPolled, loadRecording, ownTargets, type Target } from './recording'
 import { inScope, ROUTES, SHELL_ROUTE } from './routes'
@@ -10,6 +10,9 @@ import { evidenceOf, open, overlay, saveEvidence, withoutNotices } from './sessi
 
 /** Faults that aim at one request. */
 const REQUEST_FAULTS: FaultKind[] = ['http500', 'denied', 'payload', 'noAnswer']
+
+/** What the buttons by a service's page title show the state from. */
+const SERVICE_STATUS = /\/service\/status$|^\/api\/core\/service\/search$/
 
 /**
  * When the fault strikes: on the route's `first` load in this page, or on a
@@ -110,7 +113,7 @@ for (const fuzzCase of cases()) {
     test.skip(!!target && sent === 0, 'the request is not sent on this visit')
 
     const under = await shown(page)
-    const violations: Violation[] = judge({
+    let violations: Violation[] = judge({
       kind,
       shown: { ...under, alerts: withoutNotices(under.alerts, baseline.notices) },
       stuck,
@@ -118,6 +121,9 @@ for (const fuzzCase of cases()) {
       sent,
       polled: !!target && isPolled(loadRecording(route), target),
     })
+
+    if (target && SERVICE_STATUS.test(target.path) && (await serviceUnknown(page)))
+      violations = violations.filter(({ oracle }) => oracle !== 'a failed load is shown in place')
 
     // What the page looked like under the fault, for whoever judges the finding.
     if (violations.length) await saveEvidence(page, evidenceDir(fuzzCase))
