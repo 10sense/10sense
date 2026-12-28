@@ -8,10 +8,17 @@ import {
   GatewaySearchSchema,
   type GatewaySearchRow,
 } from '@shared/zod/routing/gateway.dto'
-import { actionSlice, modelCheck, notifyBatch, recordSlices, type Batch } from '@/store/slices'
+import {
+  actionSlice,
+  applySlice,
+  modelCheck,
+  notifyBatch,
+  recordSlices,
+  type Batch,
+} from '@/store/slices'
 import { gatewaySeverity, type Severity } from '../gatewayStatus'
 import { gatewayModel } from '../models'
-import { useGatewayApplyStore } from './gatewayApply'
+import { gatewaysSource } from '../sources'
 
 // Gateways (OPNsense\Routing\Api\SettingsController).
 //
@@ -83,8 +90,11 @@ function toRow(row: GatewaySearchRow): GatewayRow {
 const check = modelCheck({ module: 'routing', controller: 'settings', path: 'gateway_item' })
 
 export const useGatewaysStore = defineStore('routing/gateways', () => {
-  // Marked after a saved change that still needs to be applied.
-  const { apply } = useGatewayApplyStore()
+  // Saved but not applied: one apply with the gateway groups.
+  const apply = applySlice(gatewaysSource, {
+    // Applying changes which gateway is active, and their status.
+    afterApply: () => (list.attempted ? list.load() : undefined),
+  })
 
   const { list, editor, removal } = recordSlices<GatewayRow>({
     apply: () => apply,
@@ -206,5 +216,5 @@ export const useGatewaysStore = defineStore('routing/gateways', () => {
       ),
   })
 
-  return { list, editor, toggle, removeMany, removal }
+  return { list, apply, editor, toggle, removeMany, removal }
 })

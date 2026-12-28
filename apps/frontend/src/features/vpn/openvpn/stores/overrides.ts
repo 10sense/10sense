@@ -1,12 +1,12 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/model/schema'
-import { modelCheck, recordSlices } from '@/store/slices'
+import { applySlice, modelCheck, recordSlices } from '@/store/slices'
 import { OpenVPNOpenVPNOverwritesOverwriteItem } from '@shared/api/generated/rules/openvpn'
 import { msg } from '@shared/i18n/message'
 import { OverrideSearchSchema, type OverrideSearchRow } from '@shared/zod/vpn/openvpn.dto'
 import { overrideModel } from '../models'
-import { useOpenvpnServiceStore } from './service'
+import { openvpnSource } from '../../sources'
 
 export interface Override {
   id: string
@@ -29,8 +29,11 @@ function toOverride(row: OverrideSearchRow): Override {
 
 /** Client specific overrides (ClientOverwritesController): settings pushed to one client. */
 export const useOverridesStore = defineStore('vpn/openvpn/overrides', () => {
+  // Saved but not applied: one apply for the instances, overrides and static keys.
+  const apply = applySlice(openvpnSource)
+
   const { list, editor, removal } = recordSlices<Override>({
-    apply: () => useOpenvpnServiceStore().apply,
+    apply: () => apply,
     list: {
       loadFailed: msg('vpn.openvpn_override.errors.load'),
       async fetch() {
@@ -73,5 +76,5 @@ export const useOverridesStore = defineStore('vpn/openvpn/overrides', () => {
     removed: (name) => msg('vpn.openvpn_override.notify.removed', { name }),
   })
 
-  return { list, editor, removal }
+  return { list, apply, editor, removal }
 })

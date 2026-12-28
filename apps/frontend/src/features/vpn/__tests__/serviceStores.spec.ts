@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { useIpsecServiceStore } from '../ipsec/stores/service'
-import { useOpenvpnServiceStore } from '../openvpn/stores/service'
+import { useInstancesStore } from '../openvpn/stores/instances'
 import { useWireguardServiceStore } from '../wireguard/stores/service'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), RECONFIGURE_TIMEOUT: 120_000 }))
@@ -15,9 +15,9 @@ beforeEach(() => {
   vi.mocked(postJson).mockReset()
 })
 
-describe('the VPN service stores', () => {
+describe('the VPN applies and switches', () => {
   it('reads OpenVPN’s { result } answer as the apply’s status', async () => {
-    const { apply } = useOpenvpnServiceStore()
+    const { apply } = useInstancesStore()
     apply.mark()
     vi.mocked(postJson).mockResolvedValueOnce({ result: 'failed' })
     await apply.apply()

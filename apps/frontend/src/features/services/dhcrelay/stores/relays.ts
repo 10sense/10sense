@@ -1,13 +1,13 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
-import { modelCheck, recordSlices, toggleSlice } from '@/store/slices'
+import { applySlice, modelCheck, recordSlices, toggleSlice } from '@/store/slices'
 import { DHCRelayDHCRelayRelaysItem } from '@shared/api/generated/rules/dhcrelay'
 import { msg } from '@shared/i18n/message'
 import { RelaySearchSchema, type RelaySearchRow } from '@shared/zod/services/dhcrelay.dto'
 import type { ModelValues } from '@/lib/model/wire'
 import { schemaFields } from '@/lib/model/schema'
 import { relayModel } from '../models'
-import { useDhcRelayServiceStore } from './service'
+import { dhcRelaySource } from '../sources'
 
 /** The relay's daemon: running, not running, or not started (e.g. disabled). */
 export type RelayState = 'running' | 'stopped' | 'off'
@@ -39,7 +39,12 @@ function toRelay(row: RelaySearchRow): Relay {
 
 /** Relays (`*Relay`): an interface whose DHCP requests go to a destination. */
 export const useDhcRelayRelaysStore = defineStore('services/dhcrelay/relays', () => {
-  const { apply } = useDhcRelayServiceStore()
+  // Saved but not applied: one apply with the destinations, as upstream's Apply.
+  const apply = applySlice(dhcRelaySource, {
+    // The relays' daemons have started or stopped.
+    afterApply: () => (list.attempted ? list.load() : undefined),
+  })
+
   const { list, editor, removal, reload } = recordSlices<Relay>({
     apply: () => apply,
     list: {
@@ -102,5 +107,5 @@ export const useDhcRelayRelaysStore = defineStore('services/dhcrelay/relays', ()
     reload,
   })
 
-  return { list, editor, removal, toggle, relayName }
+  return { list, apply, editor, removal, toggle, relayName }
 })

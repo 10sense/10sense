@@ -1,14 +1,14 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/model/schema'
-import { modelCheck, recordSlices } from '@/store/slices'
+import { applySlice, modelCheck, recordSlices } from '@/store/slices'
 import { OpenVPNOpenVPNStaticKeysStaticKeyItem } from '@shared/api/generated/rules/openvpn'
 import { msg } from '@shared/i18n/message'
 import { StaticKeySearchSchema } from '@shared/zod/vpn/openvpn.dto'
 import { OpenvpnKeySchema } from '@shared/zod/vpn/record.dto'
 import { keySlice } from '../../keySlice'
 import { staticKeyModel } from '../models'
-import { useOpenvpnServiceStore } from './service'
+import { openvpnSource } from '../../sources'
 
 export interface StaticKey {
   id: string
@@ -26,8 +26,11 @@ const keyTypes: Record<string, string> = {
 
 /** Static keys (InstancesController `*StaticKey`): tls-auth and tls-crypt keys. */
 export const useStaticKeysStore = defineStore('vpn/openvpn/staticKeys', () => {
+  // Saved but not applied: one apply for the instances, overrides and static keys.
+  const apply = applySlice(openvpnSource)
+
   const { list, editor, removal } = recordSlices<StaticKey>({
-    apply: () => useOpenvpnServiceStore().apply,
+    apply: () => apply,
     list: {
       loadFailed: msg('vpn.openvpn_static_key.errors.load'),
       async fetch() {
@@ -83,5 +86,5 @@ export const useStaticKeysStore = defineStore('vpn/openvpn/staticKeys', () => {
     )
   )
 
-  return { list, editor, removal, key }
+  return { list, apply, editor, removal, key }
 })

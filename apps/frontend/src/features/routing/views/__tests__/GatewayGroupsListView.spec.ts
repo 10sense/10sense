@@ -11,11 +11,6 @@ const store = vi.hoisted(() => ({ current: null as unknown }))
 vi.mock('../../stores/gatewayGroups', () => ({
   useGatewayGroupsStore: () => (store.current as ReturnType<typeof makeStore>).groups,
 }))
-vi.mock('../../stores/gatewayApply', () => ({
-  useGatewayApplyStore: () => ({
-    apply: (store.current as ReturnType<typeof makeStore>).gatewayApply,
-  }),
-}))
 
 const group = {
   id: 'g1',
@@ -51,7 +46,6 @@ function makeStore() {
         load: vi.fn(async () => {}),
       }),
     },
-    gatewayApply: reactive({ pending: false, applying: false, error: null, apply: vi.fn() }),
   }
 }
 
