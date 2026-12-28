@@ -70,3 +70,14 @@ const NOT_SAVED: { path: RegExp; reason: string }[] = [
 
 /** Whether a page that has a submit button is a settings form that saves. */
 export const savesSettings = (route: string) => !NOT_SAVED.some(({ path }) => path.test(route))
+
+/** Drawers for something new that save no record: sample data, and a capture that starts. */
+const NO_RECORD = /^\/(firewall\/schedules|interfaces\/packet-capture)\/create$/
+
+/** Drawers for a new record of a type the firewall has no record of, so that no edit drawer covers it. */
+export const NEW_ROUTES = ROUTES.filter(
+  (route) =>
+    route.endsWith('/create') &&
+    !NO_RECORD.test(route) &&
+    !RECORD_ROUTES.some((edit) => recordType(edit) === route.replace(/create$/, 'edit/:id'))
+)

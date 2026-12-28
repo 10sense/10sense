@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
+import type { Fill } from './forms'
 
 /** What an edit types: valid in a name, and found again in what is posted. */
 export const MARKER = 'fuzz1'
@@ -45,6 +46,49 @@ export async function becomesReady(save: Locator, timeout = 2500): Promise<boole
   return false
 }
 
+/** The fields' labels, without the mark of a required one. */
+const labelsOf = async (fields: Locator) =>
+  (
+    await fields.evaluateAll((all) =>
+      all.map((field) => {
+        const { labels, id } = field as HTMLInputElement
+        return labels?.[0]?.textContent?.trim() || field.getAttribute('aria-label') || id
+      })
+    )
+  ).map((label) => label.replace(/\s*\*\s*\(required\)$/, ''))
+
+/** Fills in the open form (`NewRecord.fields`). Throws when it has no such field or option. */
+export async function fillIn(form: Locator, values: Record<string, Fill>) {
+  for (const [label, value] of Object.entries(values)) {
+    const inputs = form.locator('input:visible:enabled, textarea:visible:enabled')
+    const index = (await labelsOf(inputs)).indexOf(label)
+    if (index < 0) throw new Error(`harness: no field "${label}" in the form`)
+    const field = inputs.nth(index)
+    if (typeof value === 'string') {
+      await field.fill(value)
+      continue
+    }
+    if ('tick' in value) {
+      await field.check()
+      continue
+    }
+    if ('enter' in value) {
+      await field.fill(value.enter)
+      await field.press('Enter')
+    } else {
+      await field.click()
+      const options = form.page().locator('[role=option]:visible:not([aria-selected=true])')
+      await (
+        value.pick === true
+          ? options.first()
+          : options.getByText(value.pick, { exact: true }).first()
+      ).click()
+    }
+    // Leaves the field, which closes the list of one that takes several.
+    await field.press('Tab')
+  }
+}
+
 /** The fields by which a record is edited: a description first, which no check minds. */
 const DESCRIPTION = /descr|comment|full name/i
 
@@ -57,12 +101,7 @@ export async function edit(form: Locator, save: Locator): Promise<string | null>
   const texts = form.locator(
     'input[type=text]:visible:enabled:not([readonly]):not([role=combobox]), textarea:visible:enabled:not([readonly])'
   )
-  const labels = await texts.evaluateAll((fields) =>
-    fields.map((field) => {
-      const { labels, id } = field as HTMLInputElement
-      return labels?.[0]?.textContent?.trim() || field.getAttribute('aria-label') || id
-    })
-  )
+  const labels = await labelsOf(texts)
   const order = labels
     .map((label, index) => ({ label, index }))
     .sort((a, b) => Number(DESCRIPTION.test(b.label)) - Number(DESCRIPTION.test(a.label)))

@@ -4,17 +4,19 @@ import {
   becomesReady,
   edit,
   fieldMessagesOf,
+  fillIn,
   formOf,
   MARKER,
   pendingOf,
   valuesOf,
   type Place,
 } from './form'
+import { NEW_RECORDS, type NewRecord } from './forms'
 import { known } from './known'
 import { judgeApply, judgeWrite, type Violation } from './oracles'
 import { settle, shown, TEXT, visit } from './page'
 import { canSave, hasRecording, loadRecording } from './recording'
-import { RECORD_ROUTES, recordType, ROUTES, savesSettings } from './routes'
+import { NEW_ROUTES, RECORD_ROUTES, recordType, ROUTES, savesSettings } from './routes'
 import { evidenceOf, open, overlay, saveEvidence, withoutNotices } from './session'
 
 /** How a write fails. */
@@ -35,6 +37,8 @@ interface Subject {
   name: string
   route: string
   place: Place
+  /** A new record, and what it is filled in with. */
+  record?: NewRecord
 }
 
 const TYPES = [...new Set(RECORD_ROUTES.map(recordType))]
@@ -49,6 +53,12 @@ const RECORDS: Subject[] = TYPES.flatMap((name) => {
   const route = recordOf(name)
   return route ? [{ name, route, place: 'drawer' as const }] : []
 })
+const NEW: Subject[] = NEW_ROUTES.flatMap((route) => {
+  const record = NEW_RECORDS[route]
+  return record && hasRecording(route)
+    ? [{ name: route, route, place: 'drawer' as const, record }]
+    : []
+})
 const SETTINGS: Subject[] = ROUTES.filter(
   (route) => savesSettings(route) && hasRecording(route) && loadRecording(route).saves
 ).map((route) => ({ name: route, route, place: 'page' }))
@@ -56,6 +66,11 @@ const SETTINGS: Subject[] = ROUTES.filter(
 test('every type of record has one that can be saved', () => {
   const missing = TYPES.filter((type) => !recordOf(type))
   expect(missing, 'add such a record on the dev firewall, then `pnpm record`').toEqual([])
+})
+
+test('every other type has a new record to fill in', () => {
+  const missing = NEW_ROUTES.filter((route) => !NEW_RECORDS[route] || !hasRecording(route))
+  expect(missing, 'add its fields to forms.ts').toEqual([])
 })
 
 test('the recordings say which pages save', () => {
@@ -66,12 +81,17 @@ test('the recordings say which pages save', () => {
 })
 
 /** Opens the form and edits it. */
-async function edited(page: Page, { route, place }: Subject) {
+async function edited(page: Page, { route, place, record }: Subject) {
   const { api, errors } = await open(page, route)
+  api.offer = record?.offers ?? null
   await visit(page, route)
   expect(await settle(page, api), 'the replay itself does not settle').toEqual([])
   const { form, save } = formOf(page, place)
   await expect(form, 'no form to edit').toBeVisible()
+  if (record) {
+    await fillIn(form, record.fields)
+    expect(await settle(page, api), 'filling in does not settle').toEqual([])
+  }
   const field = await edit(form, save)
   expect(field, 'harness: no edit makes Save ready').not.toBeNull()
   const { alerts: notices } = await shown(page)
@@ -151,7 +171,7 @@ async function report(testInfo: TestInfo, about: Report, found: Violation[]) {
   expect(violations).toEqual([])
 }
 
-for (const subject of [...RECORDS, ...SETTINGS]) {
+for (const subject of [...RECORDS, ...NEW, ...SETTINGS]) {
   const { name, place } = subject
 
   // `control` works, and `double` is pressed twice at once.

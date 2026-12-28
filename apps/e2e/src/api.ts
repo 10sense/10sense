@@ -62,6 +62,8 @@ export class ReplayApi {
   fault: Fault | null = null
   /** How long a write takes to be answered (ms). */
   writeDelay = 0
+  /** An option added to what the firewall offers (`NewRecord.offers`). */
+  offer: { request: string; at: string } | null = null
   /** The first apply under the fault was sent. */
   #applied = false
   #inflight = 0
@@ -168,7 +170,7 @@ export class ReplayApi {
       await route.fulfill({
         status: answer.status,
         contentType: answer.contentType,
-        body: answer.body,
+        body: this.#bodyOf(answer, sent, request.postData()),
       })
     } catch {
       // The page went away with the request under way.
@@ -188,6 +190,13 @@ export class ReplayApi {
     if (fault.kind === 'outage') return 'outage'
     if (fault.target === 'writes') return sent.write ? fault.kind : null
     return fault.target && targetKey(fault.target) === targetKey(sent) ? fault.kind : null
+  }
+
+  /** The recorded body, as far as it still holds for what is asked now. */
+  #bodyOf(answer: Exchange, { path }: Sent, postData: string | null): string {
+    if (this.offer && path.endsWith(`/${this.offer.request}`))
+      return withOption(answer.body, this.offer.at)
+    return isCheck(path) ? stillWrong(answer, postData) : answer.body
   }
 
   /** The recorded answers in their order; the last one repeats, as for a poll. */
@@ -242,4 +251,40 @@ function fieldWith(postData: string | null, marker?: string): string {
     return null
   }
   return find(JSON.parse(postData ?? '{}'), [])?.join('.') ?? 'fuzz.unknown'
+}
+
+const isCheck = (path: string) => /\/validate(_modem)?(\/|$)/.test(path)
+
+/** The value at a model path, `host.server`. */
+const at = (value: unknown, path: string): unknown =>
+  path
+    .split('.')
+    .reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key], value)
+
+/**
+ * The answer to a live check, without the messages on fields that hold
+ * something else than when it was recorded. A required field that is still
+ * empty keeps its message, and so holds Save.
+ */
+function stillWrong({ body, postData: judged }: Exchange, postData: string | null): string {
+  const answer = JSON.parse(body) as { validations?: Record<string, unknown> }
+  if (!answer.validations || !judged || !postData || judged === postData) return body
+  const [then, now] = [JSON.parse(judged), JSON.parse(postData)] as unknown[]
+  const left = Object.entries(answer.validations).filter(
+    // A field the form does not have stays: only the firewall knows what it is about.
+    ([field]) => JSON.stringify(at(then, field)) === JSON.stringify(at(now, field))
+  )
+  return JSON.stringify(
+    left.length ? { ...answer, validations: Object.fromEntries(left) } : { result: 'ok' }
+  )
+}
+
+/** `body` with one option more in the list at `path`; an empty list is `[]` in PHP's JSON. */
+function withOption(body: string, path: string): string {
+  const answer = JSON.parse(body) as Record<string, unknown>
+  const keys = path.split('.')
+  const last = keys.pop()!
+  const node = at(answer, keys.join('.')) as Record<string, unknown>
+  node[last] = { ...(node[last] as object), fuzz: { value: 'fuzz', selected: 0 } }
+  return JSON.stringify(answer)
 }
