@@ -89,4 +89,23 @@ describe('focusFirstInvalid', () => {
     await focused
     expect(document.activeElement?.id).toBe('field')
   })
+
+  it('leaves the focus where the user puts it meanwhile', async () => {
+    document.body.innerHTML =
+      '<input id="start" /><input id="other" /><input id="field" aria-invalid="true" />'
+    document.getElementById('start')!.focus()
+    const focused = focusFirstInvalid(document.body)
+    document.getElementById('other')!.focus()
+    await focused
+    expect(document.activeElement?.id).toBe('other')
+  })
+
+  it('goes to the field when what had the focus is gone', async () => {
+    document.body.innerHTML = '<input id="start" /><input id="field" aria-invalid="true" />'
+    document.getElementById('start')!.focus()
+    const focused = focusFirstInvalid(document.body)
+    document.getElementById('start')!.remove()
+    await focused
+    expect(document.activeElement?.id).toBe('field')
+  })
 })

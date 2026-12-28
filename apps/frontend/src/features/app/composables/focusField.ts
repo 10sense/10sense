@@ -40,10 +40,14 @@ async function settled(root: Element) {
  * `aria-invalid`: its control, or of a group the first one in it, or else the
  * group. One that cannot take the focus, as it is out of sight, is passed over.
  * It waits for what the caller just changed, so that the focus scrolls to where
- * the field comes to rest (`settled`).
+ * the field comes to rest (`settled`). It stays where the user puts it meanwhile.
  */
 export async function focusFirstInvalid(root: Element) {
+  const start = document.activeElement
   await settled(root)
+  // On the page itself: what had the focus went, such as with its tab.
+  const now = document.activeElement
+  if (now !== start && now !== document.body) return
   for (const field of root.querySelectorAll<HTMLElement>('[aria-invalid="true"]')) {
     const control = field.querySelector<HTMLElement>(CONTROLS) ?? field
     control.focus()
