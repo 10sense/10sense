@@ -41,6 +41,12 @@ const schedule = computed(() =>
   settings.updateCron ? settingsEditPath(settingsPaths.scheduledTasks, settings.updateCron) : null
 )
 
+function refresh() {
+  void list.load()
+  // Only what failed: a load replaces what is typed there and not saved yet.
+  if (rulesets.properties.error) void rulesets.properties.load()
+}
+
 async function download() {
   if (await updateRules.run()) await list.load()
 }
@@ -104,7 +110,7 @@ const busy = computed(() => toggle.busy || toggleAll.busy || updateRules.busy)
         <TableToolbar
           refreshable
           :loading="list.loading"
-          @refresh="list.load()"
+          @refresh="refresh"
         >
           <SearchField v-model="search" />
         </TableToolbar>

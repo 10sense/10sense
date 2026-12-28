@@ -80,10 +80,10 @@ export const useCertificatesStore = defineStore('settings/certificates', () => {
       async fetch() {
         const [{ rows }, issuers] = await Promise.all([
           postSearch('/trust/cert/search').then((answer) => CertificateSearchSchema.parse(answer)),
-          // Only for the issuer's name: the rows are as usable without.
-          getJson('/trust/cert/ca_list')
-            .then((answer) => CertificateIssuersSchema.parse(answer).rows)
-            .catch(() => []),
+          // Without them, an authority of the firewall would show as one it does not have.
+          getJson('/trust/cert/ca_list').then(
+            (answer) => CertificateIssuersSchema.parse(answer).rows
+          ),
         ])
         const names = new Map(issuers.map((issuer) => [issuer.caref, issuer.descr]))
         return rows.map((row): Certificate => {

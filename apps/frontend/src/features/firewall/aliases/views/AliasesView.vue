@@ -6,6 +6,7 @@ import ActionError from '@/features/app/components/ActionError.vue'
 import { leaveUnasked } from '@/features/app/leaveGuard'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import BulkSelectionActions from '@/features/app/components/BulkSelectionActions.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import OptionsSelect from '@/features/app/components/form/OptionsSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
@@ -66,7 +67,10 @@ const typeOptions = computed(() =>
 const categoryOptions = computed(() =>
   (categories.data ?? []).map(({ id, name }) => ({ value: id, label: name }))
 )
-const categoryOf = computed(() => new Map((categories.data ?? []).map((c) => [c.id, c])))
+/** None while the categories did not load: the notice at the filter says why. */
+const categoryOf = computed(
+  () => new Map((categories.error ? [] : (categories.data ?? [])).map((c) => [c.id, c]))
+)
 /** The row's categories that have a color, as dots after its name. */
 const dots = (row: Alias) =>
   row.categories.flatMap((id) => {
@@ -169,7 +173,7 @@ async function removeSelected() {
           :table="table"
           refreshable
           :loading="list.loading"
-          @refresh="list.load()"
+          @refresh="store.reload()"
         >
           <SearchField v-model="search" />
           <label
@@ -183,7 +187,10 @@ async function removeSelected() {
             :options="typeOptions"
             :placeholder="$t('firewall.aliases.filter.all_types')"
           />
-          <template v-if="categoryOptions.length > 0">
+          <LoadErrorNotice
+            v-if="categories.error || categoryOptions.length > 0"
+            :error="categories.error"
+          >
             <label
               for="firewall-aliases-categories"
               class="d-sr-only"
@@ -195,7 +202,7 @@ async function removeSelected() {
               :options="categoryOptions"
               :placeholder="$t('firewall.aliases.filter.all_categories')"
             />
-          </template>
+          </LoadErrorNotice>
           <template #tools>
             <ImportExport
               format="json"

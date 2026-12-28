@@ -46,11 +46,6 @@ onMounted(() => {
   if (store.interfaces.data === null) void store.interfaces.load()
 })
 
-// Upstream polls every second; every two still reads as live, at half the load.
-// The first poll loads the log, as the page opens with Auto-refresh on.
-const autoRefresh = ref(true)
-useBackgroundPoll(() => store.poll(), 2000, { enabled: autoRefresh })
-
 const list = (value: LocationQueryValue | LocationQueryValue[] | undefined) =>
   (Array.isArray(value) ? value : [value]).filter((v): v is string => typeof v === 'string')
 const filters = computed<LiveFilter[]>({
@@ -83,14 +78,28 @@ const rows = computed(() =>
 // Names for the addresses of the newest rows that could show, each looked up
 // once: not only those shown, or a filter on a name would never pass any.
 const LOOKUP_ROWS = 200
-watch(
-  () =>
-    lookup.value
-      ? lookupCandidates(store.entries, filters.value, any.value).slice(0, LOOKUP_ROWS)
-      : [],
-  (shown) =>
-    void store.hosts.lookUp(shown.flatMap(({ fields }) => [fields.src ?? '', fields.dst ?? '']))
+const candidates = computed(() =>
+  lookup.value
+    ? lookupCandidates(store.entries, filters.value, any.value).slice(0, LOOKUP_ROWS)
+    : []
 )
+const lookUpHosts = () =>
+  void store.hosts.lookUp(
+    candidates.value.flatMap(({ fields }) => [fields.src ?? '', fields.dst ?? ''])
+  )
+watch(candidates, lookUpHosts)
+
+/** One round of Auto-refresh, and the Refresh button. */
+function refresh() {
+  // Also when nothing new comes: a lookup that failed a while ago is due again.
+  lookUpHosts()
+  return store.poll()
+}
+
+// Upstream polls every second; every two still reads as live, at half the load.
+// The first poll loads the log, as the page opens with Auto-refresh on.
+const autoRefresh = ref(true)
+useBackgroundPoll(refresh, 2000, { enabled: autoRefresh })
 
 /** An address as shown: its host name with the lookup on, once there is one. */
 const address = (entry: LiveEntry, side: 'src' | 'dst') => {
@@ -174,6 +183,7 @@ const to = (row: LiveEntry) => ({
       v-model:filters="filters"
       v-model:any="any"
       :interfaces="interfaces"
+      :interfaces-error="store.interfaces.error"
     >
       <template #end>
         <LiveTemplates
@@ -193,7 +203,7 @@ const to = (row: LiveEntry) => ({
           :table="table"
           refreshable
           :loading="store.loading"
-          @refresh="store.poll()"
+          @refresh="refresh"
         >
           <SearchField v-model="search" />
           <!-- The toggles, centred in the space between search and tools. -->
