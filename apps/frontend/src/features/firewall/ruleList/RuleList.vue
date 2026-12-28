@@ -62,6 +62,8 @@ const props = defineProps<{
   /** Only the firewall's own rules can be listed (Source NAT's automatic mode): nothing to add or choose. */
   readonly?: boolean
 }>()
+/** The toolbar's Refresh, which loads the rules: for what else the page shows. */
+const emit = defineEmits<{ refresh: [] }>()
 
 const { t } = useTranslation()
 /** The page's cell slots, passed on to the table. */
@@ -175,9 +177,10 @@ async function removeChosen() {
   }
 }
 
-function reload() {
+function refresh() {
   void list.load()
   void categories.load()
+  emit('refresh')
 }
 </script>
 
@@ -192,7 +195,7 @@ function reload() {
         :table="table"
         refreshable
         :loading="list.loading"
-        @refresh="reload"
+        @refresh="refresh"
       >
         <slot name="filters" />
         <SearchField v-model="search" />
