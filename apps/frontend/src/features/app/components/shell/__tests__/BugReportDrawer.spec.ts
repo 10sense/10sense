@@ -1,12 +1,18 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
+import { settingsPaths } from '@/features/settings/paths'
 import { useBugReportStore } from '../../../stores/bugReportStore'
 import { useUpdateAvailabilityStore } from '../../../stores/updateAvailabilityStore'
 import BugReportButton from '../BugReportButton.vue'
 import BugReportDrawer from '../BugReportDrawer.vue'
+
+const access = vi.hoisted(() => ({ opens: true }))
+vi.mock('../../../composables/useAccess', () => ({
+  useAccess: () => ({ allows: () => true, opens: () => access.opens, opensTab: () => true }),
+}))
 
 enableAutoUnmount(afterEach)
 
@@ -23,6 +29,7 @@ const Shell = defineComponent({
 })
 
 beforeEach(async () => {
+  access.opens = true
   const pinia = createPinia()
   setActivePinia(pinia)
   router = createRouter({
@@ -30,6 +37,10 @@ beforeEach(async () => {
     routes: [
       { path: '/rules/:id', component: { template: '<h1 tabindex="-1">Rule</h1>' } },
       { path: '/other', component: { template: '<h1 tabindex="-1">Other</h1>' } },
+      {
+        path: settingsPaths.crashReports,
+        component: { template: '<h1 tabindex="-1">Crash reports</h1>' },
+      },
     ],
   })
   await router.push('/rules/secret-id?search=10.0.0.1')
@@ -71,7 +82,9 @@ describe('BugReportDrawer', () => {
     await openReport()
     expect(router.currentRoute.value.path).toBe('/rules/secret-id')
     expect(drawer()!.querySelector('h2')!.textContent).toBe('Report a bug')
-    expect([...drawer()!.querySelectorAll('p')].map((p) => p.textContent)).toEqual([
+    expect([...drawer()!.querySelectorAll('p')].map((p) => p.textContent?.trim())).toEqual([
+      'This bug report goes to the developers of the 10sense plugin, not to the OPNsense team. ' +
+        'To file an OPNsense crash report, go to Crash reports.',
       'Please describe the issue and attach screenshots.',
       'Your help is much appreciated. Thank you for submitting a bug report.',
       'Your report will be public. You can add screenshots on GitHub, in the next step.',
@@ -195,6 +208,28 @@ describe('BugReportDrawer', () => {
     await click(control('Cancel')!)
     await openReport()
     expect(title().value).toBe('')
+  })
+
+  it('leads to the crash reports of OPNsense, also from that page, and keeps the draft', async () => {
+    for (const from of ['/other', settingsPaths.crashReports]) {
+      await router.push(from)
+      await openReport()
+      await type(title(), 'Broken')
+      control('Crash reports')!.click()
+      await flushPromises()
+      expect(router.currentRoute.value.path).toBe(settingsPaths.crashReports)
+      expect(drawer()).toBeNull()
+    }
+    await openReport()
+    expect(title().value).toBe('Broken')
+  })
+
+  it('does not offer the crash reports to who cannot open them', async () => {
+    access.opens = false
+    await openReport()
+    expect(drawer()!.querySelector('[role=note]')!.textContent).toContain('10sense plugin')
+    expect(drawer()!.textContent).not.toContain('Crash reports')
+    expect(control('Crash reports')).toBeUndefined()
   })
 
   it('closes when the page under it changes, and keeps the draft', async () => {

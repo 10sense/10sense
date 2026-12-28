@@ -2,7 +2,7 @@
 # Installed versions keep that link: do not rename this file or the `report` id.
 name: Bug report
 description: Something in 10sense does not work as it should
-labels: [bug]
+labels: [bug, 'bug:user-report']
 body:
   - type: markdown
     attributes:

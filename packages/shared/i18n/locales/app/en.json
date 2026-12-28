@@ -38,6 +38,10 @@
         "theme": "Theme: {value}",
         "window": "Window: {value}"
       },
+      "crash_reports": {
+        "hint": "To file an OPNsense crash report, go to Crash reports.",
+        "link": "Crash reports"
+      },
       "create": "Create issue on GitHub",
       "fields": {
         "report": {
@@ -55,6 +59,7 @@
       },
       "intro": "Please describe the issue and attach screenshots.",
       "public": "Your report will be public. You can add screenshots on GitHub, in the next step.",
+      "recipient": "This bug report goes to the developers of the 10sense plugin, not to the OPNsense team.",
       "report_missing": "Describe the issue first.",
       "thanks": "Your help is much appreciated. Thank you for submitting a bug report.",
       "title": "Report a bug",

@@ -2,11 +2,14 @@
 import { computed, onBeforeUnmount, useId, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import { mdiGithub } from '@mdi/js'
+import { mdiArrowRight, mdiGithub } from '@mdi/js'
+import { settingsPaths } from '@/features/settings/paths'
 import { MAX_TITLE } from '../../bugReport'
+import { useAccess } from '../../composables/useAccess'
 import { useBugReportStore } from '../../stores/bugReportStore'
 import DisabledHint from '../DisabledHint.vue'
 import DrawerFrame from '../DrawerFrame.vue'
+import Notice from '../Notice.vue'
 import TextAreaField from '../form/TextAreaField.vue'
 import TextField from '../form/TextField.vue'
 
@@ -19,6 +22,9 @@ const store = useBugReportStore()
 const route = useRoute()
 const { t } = useTranslation()
 const id = useId()
+const { opens } = useAccess()
+/** OPNsense's own reports, for who can open that page. */
+const hasCrashReports = computed(() => opens(settingsPaths.crashReports))
 
 const titleTooLong = computed(() =>
   store.title.trim().length > MAX_TITLE
@@ -46,6 +52,24 @@ onBeforeUnmount(store.close)
     :title="$t('app.bug_report.title')"
     @close="store.close"
   >
+    <Notice variant="warning">
+      {{ $t('app.bug_report.recipient') }}
+      <template v-if="hasCrashReports">{{ $t('app.bug_report.crash_reports.hint') }}</template>
+      <template
+        v-if="hasCrashReports"
+        #actions
+      >
+        <!-- Closes by itself too: the user may be on that page already. -->
+        <v-btn
+          :to="settingsPaths.crashReports"
+          :prepend-icon="mdiArrowRight"
+          size="small"
+          @click="store.close"
+        >
+          {{ $t('app.bug_report.crash_reports.link') }}
+        </v-btn>
+      </template>
+    </Notice>
     <p class="mb-3">{{ $t('app.bug_report.intro') }}</p>
     <p class="mb-4">{{ $t('app.bug_report.thanks') }}</p>
     <TextField
@@ -60,7 +84,7 @@ onBeforeUnmount(store.close)
       v-model="store.report"
       :label="$t('app.bug_report.fields.report.label')"
       :error="tooLong"
-      :rows="14"
+      :rows="12"
       :note-id="`${id}-public`"
       required
     />

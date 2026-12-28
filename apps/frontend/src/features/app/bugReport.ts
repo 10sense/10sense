@@ -55,7 +55,7 @@ export function reportText(context: BugContext, t: TFunction): string {
 
 /**
  * GitHub's new-issue page with the bug report form filled in: `report` is the id of its
- * text area, in .github/ISSUE_TEMPLATE/bug_report.yml. The form adds the label: a
+ * text area, in .github/ISSUE_TEMPLATE/bug_report.yml. The form adds the labels: a
  * `labels` parameter is only for those who may set labels (404 for others).
  */
 export function issueUrl(title: string, report: string): string {
