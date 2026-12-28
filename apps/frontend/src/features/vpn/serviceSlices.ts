@@ -1,29 +1,7 @@
-import { actionSlice, applySlice, dataSlice, type ApplySlice } from '@/store/slices'
-import type { ParseKeys } from 'i18next'
+import { actionSlice, dataSlice, type ApplySlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
-import { ApplyResultSchema } from '@shared/zod/vpn/record.dto'
 
 export type Protocol = 'wireguard' | 'openvpn' | 'ipsec'
-
-/**
- * A protocol's apply (`/<protocol>/service/reconfigure`). WireGuard and
- * OpenVPN answer `{ result }`, IPsec `{ status }` (ApiMutableServiceControllerBase):
- * both read as the status `applySlice` expects.
- */
-export function vpnApplySlice(
-  protocol: Protocol,
-  applied: ParseKeys,
-  reconfigure: () => Promise<unknown>
-): ApplySlice {
-  return applySlice({
-    applied,
-    id: `apply:${protocol}`,
-    async run() {
-      const answer = ApplyResultSchema.parse(await reconfigure())
-      return { ...answer, status: answer.status ?? answer.result ?? '' }
-    },
-  })
-}
 
 export interface EnableSwitchOptions {
   read(): Promise<boolean>

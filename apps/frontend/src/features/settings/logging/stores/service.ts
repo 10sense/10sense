@@ -1,8 +1,9 @@
 import { defineStore } from 'pinia'
-import { postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
+import { postJson } from '@/lib/api'
 import { actionSlice, applySlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { StatusResultSchema } from '@shared/zod/common.dto'
+import { reconfigureSyslog, syslogSource } from '../sources'
 import { useSyslogSettingsStore } from './settings'
 
 /**
@@ -10,39 +11,23 @@ import { useSyslogSettingsStore } from './settings'
  * are applied by the same reconfigure, which activates what either has saved.
  */
 export const useSyslogServiceStore = defineStore('settings/logging/service', () => {
-  async function post(): Promise<unknown> {
-    const settleDestinations = apply.checkpoint()
+  /** The changes to the destinations. */
+  const apply = applySlice(syslogSource, {
+    // Only its own failed reconfigure makes the settings pending, which was before this one.
     // Not at the top of this store: the settings store uses this one.
-    const { settings } = useSyslogSettingsStore()
-    const response = await postJson('/syslog/service/reconfigure', {}, undefined, {
-      timeout: RECONFIGURE_TIMEOUT,
-    })
-    if (StatusResultSchema.parse(response).status === 'ok') {
-      settleDestinations()
-      // Only its own failed reconfigure makes these pending, which was before this one.
-      settings.settle()
-    }
+    afterApply: () => useSyslogSettingsStore().settings.settle(),
+  })
+
+  /**
+   * The reconfigure of the settings, as they are saved. When it succeeds, the
+   * destinations saved before it started are settled too.
+   */
+  async function reconfigure(): Promise<unknown> {
+    let settleDestinations = () => {}
+    const response = await reconfigureSyslog(() => (settleDestinations = apply.checkpoint()))
+    if (StatusResultSchema.parse(response).status === 'ok') settleDestinations()
     return response
   }
-
-  /** The last reconfigure, which never rejects here. */
-  let last: Promise<unknown> = Promise.resolve()
-  /**
-   * Posts the reconfigure after any that still runs, as that can miss what was
-   * just saved. When it succeeds, what either tab saved before it is settled.
-   */
-  function reconfigure(): Promise<unknown> {
-    const call = last.then(post)
-    last = call.catch(() => undefined)
-    return call
-  }
-
-  /** The changes to the destinations. */
-  const apply = applySlice({
-    applied: 'settings.logging.remote.notify.applied',
-    id: 'apply:syslog',
-    run: reconfigure,
-  })
 
   const reset = actionSlice<[]>({
     failed: msg('settings.logging.local.reset.failed'),

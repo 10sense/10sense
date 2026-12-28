@@ -8,6 +8,7 @@ import { msg } from '@shared/i18n/message'
 import { optionsOf, selectedOf, type Option } from '@shared/zod/common.dto'
 import { SourceNatModeSchema } from '@shared/zod/firewall/nat.dto'
 import { ruleListSlices } from '../../ruleList/ruleListSlices'
+import { sourceNatSource } from '../../ruleList/sources'
 import { sourceNatModel } from '../models'
 
 export interface SourceNatModeForm {
@@ -27,7 +28,7 @@ export const useSourceNatStore = defineStore('firewall/nat/sourceNat', () => {
     path: 'snatrules.rule',
     fields: schemaFields(sourceNatModel),
     rules: FirewallFilterSnatrulesRuleItem,
-    apply: { id: 'apply:source_nat', applied: 'firewall.nat.source_nat.applied' },
+    apply: sourceNatSource,
     exportName: 'source_nat.csv',
   })
 

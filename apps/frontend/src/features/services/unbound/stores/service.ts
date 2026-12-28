@@ -4,6 +4,7 @@ import { applySlice, dataSlice, serviceControlSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { StatusResultSchema } from '@shared/zod/common.dto'
 import { ServiceStatusSchema } from '@shared/zod/services/unbound.dto'
+import { unboundBlocklistsSource, unboundSource } from '../sources'
 
 /**
  * Unbound itself (OPNsense\Unbound\Api\ServiceController): whether it runs, and
@@ -19,25 +20,11 @@ export const useUnboundServiceStore = defineStore('services/unbound/service', ()
     },
   })
 
-  const apply = applySlice({
-    applied: 'services.unbound.applied',
-    id: 'apply:unbound',
-    run: () =>
-      postJson('/unbound/service/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
+  const apply = applySlice(unboundSource, {
     afterApply: () => status.load(),
   })
 
-  const blocklists = applySlice({
-    applied: 'services.unbound.blocklists.applied',
-    id: 'apply:unbound-dnsbl',
-    async run() {
-      // The answer is configd's output, e.g. "OK"; upstream shows nothing but a failure.
-      const { status: output } = StatusResultSchema.parse(
-        await postJson('/unbound/service/dnsbl', {}, undefined, { timeout: RECONFIGURE_TIMEOUT })
-      )
-      return { status: output.trim().toLowerCase() === 'failed' ? output.trim() : 'ok' }
-    },
-  })
+  const blocklists = applySlice(unboundBlocklistsSource)
 
   /**
    * Applies everything, as a settings form does after a save: what was pending

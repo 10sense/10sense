@@ -6,7 +6,7 @@ import { text } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
 import { registerActionFailures } from '@/features/app/actionFailures'
 import { httpError } from '@/tests/apiErrors'
-import { applySlice, listSlice, settingsFormSlice, type SaveOutcome } from '@/store/slices'
+import { listSlice, settingsFormSlice, type SaveOutcome } from '@/store/slices'
 import TextField from '@/features/app/components/form/TextField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import TabPage from '../TabPage.vue'
@@ -15,6 +15,7 @@ import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ReconfigureOrchestrator from '@/features/app/reconfigure/ReconfigureOrchestrator.vue'
+import { stubbedSlice } from '@/tests/reconfigureShell'
 import { INVALID_HINT, isHeld, saveButton, saveHint } from '@/tests/saveButton'
 
 enableAutoUnmount(afterEach)
@@ -216,8 +217,7 @@ describe('TabPage frame', () => {
 
 describe('TabPage list and apply', () => {
   const template = `<TabPage :apply="apply">Rows</TabPage>`
-  const newApply = (run: () => Promise<unknown>) =>
-    applySlice({ applied: 'common.apply', id: 'apply:syslog', run })
+  const newApply = (run: () => Promise<unknown>) => stubbedSlice('apply:syslog', run)
 
   it.each([
     [403, 'The API key lacks the privilege for this action.'],
@@ -296,11 +296,7 @@ describe('TabPage list and apply', () => {
 describe('TabPage focus', () => {
   async function mountPending() {
     const running = deferred<unknown>()
-    const apply = applySlice({
-      applied: 'common.apply',
-      id: 'apply:syslog',
-      run: () => running.promise,
-    })
+    const apply = stubbedSlice('apply:syslog', () => running.promise)
     apply.mark()
     mountTemplate(`<TabPage :apply="apply">Rows</TabPage>`, { apply })
     await flushPromises() // The frame's button shows what the tab offers.

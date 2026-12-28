@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { i18next } from '@shared/i18n'
-import { getJson, postJson, postSearch, RECONFIGURE_TIMEOUT } from '@/lib/api'
+import { getJson, postJson, postSearch } from '@/lib/api'
 import { schemaFields } from '@/lib/model/schema'
 import { applySlice, modelCheck, recordSlices } from '@/store/slices'
 import { CronCronJobsJobItem } from '@shared/api/generated/rules/cron'
@@ -8,6 +8,7 @@ import { msg } from '@shared/i18n/message'
 import { selectedOf } from '@shared/zod/common.dto'
 import { JobItemSchema, JobSearchSchema } from '@shared/zod/settings/scheduled-tasks/jobs.dto'
 import { jobModel } from '../models'
+import { jobsSource } from '../sources'
 
 export interface Job {
   id: string
@@ -35,12 +36,7 @@ const search = async () =>
  *   "*-*", which end up in the crontab.
  */
 export const useJobsStore = defineStore('settings/jobs', () => {
-  const apply = applySlice({
-    applied: 'settings.scheduled_tasks.apply.applied',
-    id: 'apply:jobs',
-    run: () =>
-      postJson('/cron/service/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
-  })
+  const apply = applySlice(jobsSource)
 
   /** The commands that the firewall no longer has, by job: what `readJob` found. */
   const missing = new Map<string, string>()

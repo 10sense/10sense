@@ -1,16 +1,26 @@
 import type { ParseKeys } from 'i18next'
-import type { SourceDecl } from '@/features/app/reconfigure/registry'
+import type { Source } from '@/features/app/stores/reconfigureStore'
 import { statisticsSections } from './diagnostics/statistics'
 import { migrationKinds } from './migration/migration'
 import { firewallPaths, migrationPath, statisticsPath } from './paths'
+import { aliasesSource } from './aliases/sources'
+import { groupsSource } from './groups/sources'
+import {
+  dNatSource,
+  filterRulesSource,
+  nptSource,
+  oneToOneSource,
+  sourceNatSource,
+} from './ruleList/sources'
+import { shaperSource } from './shaper/sources'
 
 export interface FirewallPageDef {
   /** The page's heading, the same on each of its tabs. */
   titleKey: ParseKeys
   /** Accessible name of the tab bar. */
   viewsKey?: ParseKeys
-  /** What a page applies: see `SourceDecl`. A page without any applies on save. */
-  sources?: SourceDecl[]
+  /** What a page applies: see `Source`. A page without any applies on save. */
+  sources?: readonly Source[]
   tabs: { labelKey: ParseKeys; to: string }[]
   /** Where a page without tabs is. */
   to?: string
@@ -31,7 +41,7 @@ export const firewallPages = {
   aliases: {
     titleKey: 'firewall.aliases.title',
     viewsKey: 'firewall.aliases.views',
-    sources: [{ id: 'apply:aliases' }],
+    sources: [aliasesSource],
     tabs: [
       { labelKey: 'firewall.aliases.tabs.aliases', to: firewallPaths.aliasesList },
       { labelKey: 'firewall.aliases.tabs.geoip', to: firewallPaths.aliasesGeoip },
@@ -45,7 +55,7 @@ export const firewallPages = {
   },
   groups: {
     titleKey: 'firewall.groups.title',
-    sources: [{ id: 'apply:groups' }],
+    sources: [groupsSource],
     tabs: [],
     to: firewallPaths.groups,
   },
@@ -53,12 +63,7 @@ export const firewallPages = {
   nat: {
     titleKey: 'firewall.nat.title',
     viewsKey: 'firewall.nat.views',
-    sources: [
-      { id: 'apply:source_nat', labelKey: 'firewall.nat.tabs.source_nat' },
-      { id: 'apply:d_nat', labelKey: 'firewall.nat.tabs.d_nat' },
-      { id: 'apply:one_to_one', labelKey: 'firewall.nat.tabs.one_to_one' },
-      { id: 'apply:npt', labelKey: 'firewall.nat.tabs.npt' },
-    ],
+    sources: [sourceNatSource, dNatSource, oneToOneSource, nptSource],
     tabs: [
       { labelKey: 'firewall.nat.tabs.source_nat', to: firewallPaths.natSourceNat },
       { labelKey: 'firewall.nat.tabs.d_nat', to: firewallPaths.natDNat },
@@ -69,7 +74,7 @@ export const firewallPages = {
   // Upstream's Firewall › Rules: one page, its interfaces a selector in it.
   rules: {
     titleKey: 'firewall.rules.title',
-    sources: [{ id: 'apply:filter' }],
+    sources: [filterRulesSource],
     tabs: [],
     to: firewallPaths.rules,
   },
@@ -77,7 +82,7 @@ export const firewallPages = {
   shaper: {
     titleKey: 'firewall.shaper.title',
     viewsKey: 'firewall.shaper.views',
-    sources: [{ id: 'apply:shaper' }],
+    sources: [shaperSource],
     tabs: [
       { labelKey: 'firewall.shaper.tabs.pipes', to: firewallPaths.shaperPipes },
       { labelKey: 'firewall.shaper.tabs.queues', to: firewallPaths.shaperQueues },
@@ -136,7 +141,7 @@ export const firewallPages = {
   // session's rule can be edited here, so the rules' apply is here too.
   diagnosticsSessions: {
     titleKey: 'firewall.diagnostics.sessions.title',
-    sources: [{ id: 'apply:filter' }],
+    sources: [filterRulesSource],
     tabs: [],
     to: firewallPaths.diagnosticsSessions,
   },

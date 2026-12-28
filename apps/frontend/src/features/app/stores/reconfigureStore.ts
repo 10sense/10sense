@@ -8,8 +8,8 @@ import { bus, type Notification } from '@/lib/bus'
 import { StatusResultSchema } from '@shared/zod/common.dto'
 
 /**
- * One apply: the id of its `applySlice` (e.g. `apply:unbound`). The registry
- * narrows it to the sources the pages declare.
+ * The id of a `Source`, e.g. `apply:unbound`. Not every one is declared by a
+ * page: a settings form that applies as it saves has a source of its own.
  */
 export type SourceId = string
 
@@ -23,15 +23,24 @@ export interface Saved {
 /** How an apply went. */
 export type ApplyResult = { ok: true; message: Message } | { ok: false; error: Message[] }
 
-/** What the store needs to apply a source; registered by its `applySlice`. */
-export interface Runner {
+/**
+ * One apply: what it is called, and how it is done. Static, and needs no
+ * feature store: after a reload it is applied from any tab of its page. The
+ * features keep theirs in `sources.ts`, which import no store.
+ */
+export interface Source {
+  /** Also the key of what is pending in localStorage, e.g. `apply:routes`. */
+  id: SourceId
+  /** What it is called where a page has more than one. Without it, the page's title. */
+  labelKey?: ParseKeys
   /** The "applied" notification, e.g. "Route changes applied." */
   applied: ParseKeys
-  /** Posts the reconfigure and returns the raw response. */
-  run(): Promise<unknown>
-  /** Runs after a successful apply, e.g. reload the lists. */
-  afterApply?(): void | Promise<void>
+  /** Posts the reconfigure and returns the raw response. `changes` is what is pending. */
+  run(changes: Notification[]): Promise<unknown>
 }
+
+/** Runs after a source applied, e.g. reloads a list. */
+export type AfterApply = () => void | Promise<void>
 
 const STORAGE_KEY = '10sense.reconfigure'
 const NOTHING: Saved = { pending: false, changes: [] }
@@ -67,7 +76,7 @@ export const useReconfigureStore = defineStore('app/reconfigure', () => {
   >({})
   /** The calls of `mark`, per source. */
   const marks = new Map<SourceId, number>()
-  const runners = new Map<SourceId, Runner>()
+  const listeners = new Map<SourceId, AfterApply[]>()
   const inflight = new Map<SourceId, Promise<ApplyResult>>()
 
   const of = (id: SourceId): Saved => saved.value[id] ?? NOTHING
@@ -131,11 +140,16 @@ export const useReconfigureStore = defineStore('app/reconfigure', () => {
     if (live[id]) live[id].result = null
   }
 
-  function register(id: SourceId, runner: Runner) {
-    runners.set(id, runner)
+  /**
+   * Calls `fn` whenever the source applied, before the result shows. For a store,
+   * which lives as long as this one: it is never removed.
+   */
+  function after(id: SourceId, fn: AfterApply) {
+    listeners.set(id, [...(listeners.get(id) ?? []), fn])
   }
 
-  async function run(id: SourceId, runner: Runner): Promise<ApplyResult> {
+  async function run(source: Source): Promise<ApplyResult> {
+    const { id } = source
     // Through the reactive record: what `??=` returns is the object itself.
     live[id] ??= { applying: false, error: null, result: null }
     const mine = live[id]
@@ -148,7 +162,7 @@ export const useReconfigureStore = defineStore('app/reconfigure', () => {
       return { ok: false, error: why }
     }
     try {
-      const result = StatusResultSchema.parse(await runner.run())
+      const result = StatusResultSchema.parse(await source.run(of(id).changes))
       if (result.status !== 'ok') {
         // Stay pending: nothing was applied. The firewall may say why, e.g.
         // 'Service "unbound" failed to start.'
@@ -160,14 +174,11 @@ export const useReconfigureStore = defineStore('app/reconfigure', () => {
       }
       settled()
       bus.emit('system:changed')
-      // The apply worked: a failing refresh of what the page shows is not a failed apply.
-      try {
-        await runner.afterApply?.()
-      } catch {
-        // Nothing to do: the lists show what they had until they are loaded again.
-      }
+      // The apply worked: a failing refresh of what the page shows is not a failed
+      // apply. The lists show what they had until they are loaded again.
+      await Promise.allSettled((listeners.get(id) ?? []).map(async (fn) => fn()))
       // Before `applying` ends: no moment when nothing says how it went.
-      const message = msg(runner.applied)
+      const message = msg(source.applied)
       mine.result = message
       return { ok: true, message }
     } catch (cause) {
@@ -182,18 +193,11 @@ export const useReconfigureStore = defineStore('app/reconfigure', () => {
    * meanwhile stays pending. Applying a source that applies already is the
    * same apply.
    */
-  function apply(id: SourceId): Promise<ApplyResult> {
+  function apply(source: Source): Promise<ApplyResult> {
+    const { id } = source
     const running = inflight.get(id)
     if (running) return running
-    const runner = runners.get(id)
-    // Its store has not been created: nothing knows how to apply it.
-    if (!runner) {
-      const error = [msg('errors.apply')]
-      live[id] ??= { applying: false, error: null, result: null }
-      live[id].error = error
-      return Promise.resolve({ ok: false, error })
-    }
-    const started = run(id, runner).finally(() => inflight.delete(id))
+    const started = run(source).finally(() => inflight.delete(id))
     inflight.set(id, started)
     return started
   }
@@ -207,7 +211,7 @@ export const useReconfigureStore = defineStore('app/reconfigure', () => {
     settle,
     checkpoint,
     dismiss,
-    register,
+    after,
     apply,
   }
 })

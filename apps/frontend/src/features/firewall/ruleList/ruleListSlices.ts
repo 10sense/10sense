@@ -1,9 +1,7 @@
-import type { ParseKeys } from 'i18next'
 import type { ModelRules } from '@shared/api/modelRules'
-import { getJson, postJson, postSearch, RECONFIGURE_TIMEOUT, type SearchParams } from '@/lib/api'
-import { StatusResultSchema } from '@shared/zod/common.dto'
+import { getJson, postJson, postSearch, type SearchParams } from '@/lib/api'
 import type { ModelField } from '@/lib/model/wire'
-import type { SourceId } from '@/features/app/stores/reconfigureStore'
+import type { Source } from '@/features/app/stores/reconfigureStore'
 import {
   actionSlice,
   applySlice,
@@ -148,7 +146,8 @@ export interface RuleListOptions {
   fields: readonly ModelField[]
   /** What the firewall validates in a rule (`@shared/api/generated/rules/firewall`). */
   rules: ModelRules
-  apply: { id: SourceId; applied: ParseKeys }
+  /** The page's apply (`./sources`). */
+  apply: Source
   /** The field that describes a rule. */
   descriptionKey?: string
   /** Where the CSV export saves to, e.g. `one_to_one.csv`. */
@@ -169,18 +168,7 @@ export function ruleListSlices(options: RuleListOptions) {
   const flag: RuleToggle = endpoint === 'd_nat' ? 'disabled' : 'enabled'
   const base = `/firewall/${endpoint}` as const
 
-  const apply = applySlice({
-    applied: options.apply.applied,
-    id: options.apply.id,
-    // `filter reload` answers as configd does, "OK\n" (FilterBaseController
-    // `apply`): the apply's own "ok" once trimmed, else what the firewall said.
-    async run() {
-      const { status } = StatusResultSchema.parse(
-        await postJson(`${base}/apply`, {}, undefined, { timeout: RECONFIGURE_TIMEOUT })
-      )
-      return { status: status.trim().toLowerCase() === 'ok' ? 'ok' : status.trim() }
-    },
-  })
+  const apply = applySlice(options.apply)
 
   const categories = dataSlice<RuleCategoryUsage[]>({
     loadFailed: msg('firewall.rule_list.errors.categories'),

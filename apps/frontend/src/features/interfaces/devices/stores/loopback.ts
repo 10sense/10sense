@@ -3,6 +3,7 @@ import { InterfacesLoopbackLoopbackItem } from '@shared/api/generated/rules/inte
 import { msg } from '@shared/i18n/message'
 import { LoopbackSearchSchema } from '@shared/zod/interfaces/devices.dto'
 import { deviceRecords } from '../deviceRecords'
+import { loopbackSource } from '../../sources'
 import { loopbackModel } from '../models'
 
 export interface Loopback {
@@ -22,7 +23,6 @@ export const useLoopbackStore = defineStore('interfaces/devices/loopback', () =>
       set: '/interfaces/loopback_settings/set_item/{uuid}',
       add: '/interfaces/loopback_settings/add_item',
       del: '/interfaces/loopback_settings/del_item/{uuid}',
-      reconfigure: '/interfaces/loopback_settings/reconfigure',
     },
     node: 'loopback',
     model: loopbackModel,
@@ -44,8 +44,7 @@ export const useLoopbackStore = defineStore('interfaces/devices/loopback', () =>
       removed: (name) => msg('interfaces.devices.loopback.notify.removed', { name }),
       created: 'interfaces.devices.loopback.notify.created',
       saved: 'interfaces.devices.loopback.notify.saved',
-      applied: 'interfaces.devices.loopback.applied',
     },
-    applyId: 'loopback',
+    source: loopbackSource,
   })
 )

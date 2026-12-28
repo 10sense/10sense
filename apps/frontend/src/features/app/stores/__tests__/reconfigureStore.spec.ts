@@ -4,13 +4,13 @@ import { createPinia, setActivePinia } from 'pinia'
 import { text } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
 import { rendered } from '@/tests/messages'
-import { useReconfigureStore, type ApplyResult, type Runner } from '../reconfigureStore'
+import { useReconfigureStore, type ApplyResult, type Source } from '../reconfigureStore'
 
 const ok = async () => ({ status: 'ok' })
-const runner = (run: Runner['run'] = ok, afterApply?: Runner['afterApply']): Runner => ({
+const source = (run: Source['run'] = ok): Source => ({
+  id: 'apply:a',
   applied: 'routing.routes.apply.applied',
   run,
-  afterApply,
 })
 const saved = (what: string) => ({ severity: 'success' as const, message: text(what) })
 
@@ -85,20 +85,23 @@ describe('checkpoint', () => {
 })
 
 describe('apply', () => {
-  it('applies, settles, tells the system and runs afterApply', async () => {
+  it('applies, settles, and tells the system and its own listeners', async () => {
     const store = useReconfigureStore()
     const afterApply = vi.fn()
+    const other = vi.fn()
+    store.after('apply:b', other)
     const emit = vi.spyOn(bus, 'emit')
-    store.register('apply:a', runner(ok, afterApply))
+    store.after('apply:a', afterApply)
     store.mark('apply:a', saved('Saved a.'))
 
-    const result = await store.apply('apply:a')
+    const result = await store.apply(source())
 
     expect(result.ok).toBe(true)
     expect(result.ok && rendered(result.message)).toBe('Route changes applied.')
     expect(store.saved['apply:a']).toBeUndefined()
     expect(store.live['apply:a']).toMatchObject({ applying: false, error: null })
     expect(afterApply).toHaveBeenCalledOnce()
+    expect(other).not.toHaveBeenCalled()
     expect(rendered(store.live['apply:a']?.result)).toBe('Route changes applied.')
     store.dismiss('apply:a')
     expect(store.live['apply:a']?.result).toBeNull()
@@ -108,13 +111,13 @@ describe('apply', () => {
 
   it('stays pending when the status is not ok, with the reason the firewall gives', async () => {
     const store = useReconfigureStore()
-    store.register(
-      'apply:a',
-      runner(async () => ({ status: 'failed', status_msg: 'Service "unbound" failed to start.' }))
-    )
+    const a = source(async () => ({
+      status: 'failed',
+      status_msg: 'Service "unbound" failed to start.',
+    }))
     store.mark('apply:a')
 
-    const result = await store.apply('apply:a')
+    const result = await store.apply(a)
 
     expect(result.ok).toBe(false)
     expect(rendered(!result.ok ? result.error : null)).toMatch(
@@ -128,19 +131,16 @@ describe('apply', () => {
   it('stays pending when the request fails, and forgets the error at the next apply', async () => {
     const store = useReconfigureStore()
     let fails = true
-    store.register(
-      'apply:a',
-      runner(async () => {
-        if (fails) throw new Error('down')
-        return { status: 'ok' }
-      })
-    )
+    const a = source(async () => {
+      if (fails) throw new Error('down')
+      return { status: 'ok' }
+    })
     store.mark('apply:a')
-    const failed = await store.apply('apply:a')
+    const failed = await store.apply(a)
     expect(rendered(!failed.ok ? failed.error : null)).toContain('Could not apply the changes.')
 
     fails = false
-    const applying = store.apply('apply:a')
+    const applying = store.apply(a)
     expect(store.live['apply:a']).toMatchObject({ applying: true, error: null })
     await applying
     expect(store.saved['apply:a']).toBeUndefined()
@@ -149,12 +149,9 @@ describe('apply', () => {
   it('keeps what is marked while it applies', async () => {
     const store = useReconfigureStore()
     const held = deferred<unknown>()
-    store.register(
-      'apply:a',
-      runner(() => held.promise)
-    )
+    const a = source(() => held.promise)
     store.mark('apply:a')
-    const applying = store.apply('apply:a')
+    const applying = store.apply(a)
     store.mark('apply:a')
     held.resolve({ status: 'ok' })
     await applying
@@ -165,9 +162,9 @@ describe('apply', () => {
     const store = useReconfigureStore()
     const held = deferred<unknown>()
     const run = vi.fn(() => held.promise)
-    store.register('apply:a', runner(run))
-    const first = store.apply('apply:a')
-    const second = store.apply('apply:a')
+    const a = source(run)
+    const first = store.apply(a)
+    const second = store.apply(a)
     held.resolve({ status: 'ok' })
     expect(await second).toBe(await first)
     expect(run).toHaveBeenCalledOnce()
@@ -176,53 +173,81 @@ describe('apply', () => {
   it('is reactive while it applies and after it failed', async () => {
     const store = useReconfigureStore()
     const held = deferred<unknown>()
-    store.register(
-      'apply:a',
-      runner(() => held.promise)
-    )
+    const a = source(() => held.promise)
     const seen: string[] = []
     watch(
       () => [store.live['apply:a']?.applying, store.live['apply:a']?.error ? 'error' : ''],
       (now) => seen.push(now.join()),
       { flush: 'sync' }
     )
-    const applying = store.apply('apply:a')
+    const applying = store.apply(a)
     held.resolve({ status: 'failed' })
     await applying
     expect(seen).toContain('true,')
     expect(seen.at(-1)).toBe('false,error')
   })
 
-  it('fails for a source nothing has registered', async () => {
+  it('hands the source what is pending', async () => {
     const store = useReconfigureStore()
-    const result = await store.apply('apply:unknown')
-    expect(result.ok).toBe(false)
-    expect(store.live['apply:unknown']?.error).not.toBeNull()
+    const run = vi.fn(ok)
+    store.mark('apply:a', saved('Saved lan.'))
+    store.mark('apply:a', saved('Saved wan.'))
+    await store.apply(source(run))
+    expect(run).toHaveBeenCalledExactlyOnceWith([saved('Saved lan.'), saved('Saved wan.')])
   })
 
-  it('is applied when only the refresh after it fails', async () => {
+  it('waits for every listener before it shows the result', async () => {
     const store = useReconfigureStore()
-    store.register(
-      'apply:a',
-      runner(ok, () => Promise.reject(new Error('reload failed')))
-    )
+    const lists = [deferred<void>(), deferred<void>()]
+    for (const { promise } of lists) store.after('apply:a', () => promise)
+    const applying = store.apply(source())
+    lists[0]!.resolve()
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(store.live['apply:a']).toMatchObject({ applying: true, result: null })
+    lists[1]!.resolve()
+    expect((await applying).ok).toBe(true)
+    expect(store.live['apply:a']?.applying).toBe(false)
+  })
+
+  it('does not tell the listeners when it failed', async () => {
+    const store = useReconfigureStore()
+    const listener = vi.fn()
+    store.after('apply:a', listener)
+    await store.apply(source(async () => ({ status: 'failed' })))
+    expect(listener).not.toHaveBeenCalled()
+  })
+
+  it.each<[string, () => Promise<void>]>([
+    ['rejects', () => Promise.reject(new Error('reload failed'))],
+    [
+      'throws',
+      () => {
+        throw new Error('reload failed')
+      },
+    ],
+  ])('is applied when a listener %s, and the others still run', async (_, fails) => {
+    const store = useReconfigureStore()
+    const other = vi.fn()
+    store.after('apply:a', fails)
+    store.after('apply:a', other)
     store.mark('apply:a', saved('Saved a.'))
 
-    const result = await store.apply('apply:a')
+    const result = await store.apply(source())
 
     expect(result.ok).toBe(true)
+    expect(other).toHaveBeenCalledOnce()
     expect(store.live['apply:a']?.error).toBeNull()
     expect(store.saved['apply:a']).toBeUndefined()
   })
 
   it('tells a subscriber how it went, in a setup store', async () => {
     const store = useReconfigureStore()
-    store.register('apply:a', runner())
+    const a = source()
     const results: [string, ApplyResult][] = []
     store.$onAction(({ name, args, after }) => {
-      if (name === 'apply') after((result) => results.push([args[0] as string, result]))
+      if (name === 'apply') after((result) => results.push([args[0].id, result]))
     })
-    await store.apply('apply:a')
+    await store.apply(a)
     expect(results).toHaveLength(1)
     expect(results[0]![0]).toBe('apply:a')
     expect(results[0]![1].ok).toBe(true)
@@ -240,20 +265,16 @@ describe('persistence', () => {
     const after = useReconfigureStore()
     expect(after.saved['apply:a']).toEqual({ pending: true, changes: [saved('Saved a.')] })
 
-    after.register('apply:a', runner())
-    await after.apply('apply:a')
+    await after.apply(source())
     await nextTick()
     expect(localStorage.length).toBe(0)
   })
 
   it('keeps the changes when applying fails', async () => {
     const store = useReconfigureStore()
-    store.register(
-      'apply:a',
-      runner(async () => ({ status: 'failed' }))
-    )
+    const a = source(async () => ({ status: 'failed' }))
     store.mark('apply:a', saved('Saved a.'))
-    await store.apply('apply:a')
+    await store.apply(a)
     await nextTick()
 
     setActivePinia(createPinia())
@@ -262,12 +283,9 @@ describe('persistence', () => {
 
   it('does not keep how applying went', async () => {
     const store = useReconfigureStore()
-    store.register(
-      'apply:a',
-      runner(async () => ({ status: 'failed' }))
-    )
+    const a = source(async () => ({ status: 'failed' }))
     store.mark('apply:a')
-    await store.apply('apply:a')
+    await store.apply(a)
 
     setActivePinia(createPinia())
     expect(useReconfigureStore().live['apply:a']).toBeUndefined()

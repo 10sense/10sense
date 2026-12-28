@@ -4,12 +4,18 @@ import { defineComponent, h, nextTick, type SetupContext } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { text } from '@shared/i18n/message'
+import { postJson } from '@/lib/api'
 import { bus, type Notification } from '@/lib/bus'
-import { applySlice } from '@/store/slices'
+import { stubbedSlice } from '@/tests/reconfigureShell'
 import { useReconfigureStore } from '@/features/app/stores/reconfigureStore'
 import ReconfigureOrchestrator from '../../reconfigure/ReconfigureOrchestrator.vue'
 import type { PageKey } from '../../reconfigure/registry'
 import PendingChangesButton from '../PendingChangesButton.vue'
+
+vi.mock('@/lib/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api')>()),
+  postJson: vi.fn(),
+}))
 
 enableAutoUnmount(afterEach)
 
@@ -25,10 +31,6 @@ const stubs = {
 }
 
 const saved = (what: string): Notification => ({ severity: 'success', message: text(what) })
-
-/** The apply slice of a source, as a store makes it; `run` is what the test drives. */
-const slice = (id: string, run: () => Promise<unknown> = async () => ({ status: 'ok' })) =>
-  applySlice({ applied: 'routing.routes.apply.applied', id, run })
 
 /** The page on screen as the app shell has it: the button under the orchestrator. */
 async function mountPage(page: PageKey | undefined) {
@@ -86,14 +88,14 @@ describe('PendingChangesButton', () => {
   })
 
   it('shows nothing while nothing is pending', async () => {
-    slice('apply:dnsmasq')
+    stubbedSlice('apply:dnsmasq')
     await mountPage('services/dnsmasq')
     expect(buttonOf('Apply changes')).toBeUndefined()
   })
 
   it('offers to apply what is pending, in the warning colour', async () => {
     const run = vi.fn(async () => ({ status: 'ok' }))
-    slice('apply:dnsmasq', run).mark()
+    stubbedSlice('apply:dnsmasq', run).mark()
     await mountPage('services/dnsmasq')
     const button = buttonOf('Apply changes')!
     expect(button.classList).toContain('bg-warning')
@@ -103,7 +105,7 @@ describe('PendingChangesButton', () => {
   })
 
   it('shows nothing of what is pending on another page, or on a page without sources', async () => {
-    slice('apply:kea').mark()
+    stubbedSlice('apply:kea').mark()
     await mountPage('services/dnsmasq')
     expect(buttonOf('Apply changes')).toBeUndefined()
     document.body.innerHTML = ''
@@ -112,7 +114,7 @@ describe('PendingChangesButton', () => {
   })
 
   it('lists every change saved until an apply succeeds', async () => {
-    const dnsmasq = slice('apply:dnsmasq')
+    const dnsmasq = stubbedSlice('apply:dnsmasq')
     dnsmasq.mark(saved('Saved lan.'))
     dnsmasq.mark(saved('Saved wan.'))
     await mountPage('services/dnsmasq')
@@ -128,7 +130,7 @@ describe('PendingChangesButton', () => {
   })
 
   it('lists the changes under the title of the source, the page title for one without a label', async () => {
-    slice('apply:dnsmasq').mark(saved('Saved lan.'))
+    stubbedSlice('apply:dnsmasq').mark(saved('Saved lan.'))
     await mountPage('services/dnsmasq')
     await openMenu()
     expect(headings()).toEqual(['Dnsmasq DNS & DHCP'])
@@ -136,7 +138,7 @@ describe('PendingChangesButton', () => {
 
   it('keeps the changes when applying fails, and says why until the next apply', async () => {
     const ids = { fails: true }
-    const dnsmasq = slice('apply:dnsmasq', async () => {
+    const dnsmasq = stubbedSlice('apply:dnsmasq', async () => {
       if (ids.fails) throw new Error('down')
       return { status: 'ok' }
     })
@@ -161,14 +163,14 @@ describe('PendingChangesButton', () => {
   })
 
   it('turns green with how applying went, then goes after 5s', async () => {
-    slice('apply:dnsmasq').mark(saved('Saved lan.'))
+    stubbedSlice('apply:dnsmasq').mark(saved('Saved lan.'))
     await mountPage('services/dnsmasq')
     buttonOf('Apply changes')!.click()
     await flushPromises()
     expect(buttonOf('Applied')!.classList).toContain('bg-success')
     // Only the button says it: the menu stays shut, for screen readers the status.
     expect(menu()).toBeNull()
-    expect(status()).toBe('Route changes applied.')
+    expect(status()).toBe('Dnsmasq changes applied.')
 
     vi.advanceTimersByTime(5000)
     await nextTick()
@@ -177,7 +179,7 @@ describe('PendingChangesButton', () => {
   })
 
   it('starts the 5s again with the next success', async () => {
-    const dnsmasq = slice('apply:dnsmasq')
+    const dnsmasq = stubbedSlice('apply:dnsmasq')
     dnsmasq.mark(saved('Saved lan.'))
     await mountPage('services/dnsmasq')
     buttonOf('Apply changes')!.click()
@@ -196,7 +198,7 @@ describe('PendingChangesButton', () => {
   })
 
   it('does not keep a success on show once the page is left', async () => {
-    const dnsmasq = slice('apply:dnsmasq')
+    const dnsmasq = stubbedSlice('apply:dnsmasq')
     dnsmasq.mark(saved('Saved lan.'))
     const wrapper = await mountPage('services/dnsmasq')
     buttonOf('Apply changes')!.click()
@@ -210,7 +212,7 @@ describe('PendingChangesButton', () => {
 
   it('asks again, not "Applied", when something was saved after the apply started', async () => {
     let finish!: () => void
-    const dnsmasq = slice(
+    const dnsmasq = stubbedSlice(
       'apply:dnsmasq',
       () => new Promise((r) => (finish = () => r({ status: 'ok' })))
     )
@@ -227,7 +229,7 @@ describe('PendingChangesButton', () => {
   })
 
   it('leaves the announcement of a save to its toast', async () => {
-    const dnsmasq = slice('apply:dnsmasq')
+    const dnsmasq = stubbedSlice('apply:dnsmasq')
     dnsmasq.mark(saved('Saved lan.'))
     await mountPage('services/dnsmasq')
     dnsmasq.mark(saved('Saved wan.'))
@@ -236,13 +238,35 @@ describe('PendingChangesButton', () => {
   })
 
   it('lists the changes again after a reload', async () => {
-    slice('apply:dnsmasq').mark(saved('Saved lan.'))
+    stubbedSlice('apply:dnsmasq').mark(saved('Saved lan.'))
     await nextTick()
     setActivePinia(createPinia())
-    slice('apply:dnsmasq')
+    stubbedSlice('apply:dnsmasq')
     await mountPage('services/dnsmasq')
     await openMenu()
     expect(items()).toEqual(['Saved lan.'])
+  })
+
+  it('applies what was pending before a reload, on a tab without the store of what changed', async () => {
+    // As an earlier visit left it. No spec here creates the store of the static routes.
+    localStorage.setItem(
+      '10sense.reconfigure',
+      '{"apply:routes":{"pending":true,"changes":[{"severity":"success","message":{"text":"Saved lan."}}]}}'
+    )
+    vi.mocked(postJson).mockResolvedValue({ status: 'ok' })
+    await mountPage('routing/routes')
+    await openMenu()
+    expect(items()).toEqual(['Saved lan.'])
+
+    buttonOf('Apply changes')!.click()
+    await flushPromises()
+
+    expect(vi.mocked(postJson).mock.calls.map(([path]) => path)).toEqual([
+      '/routes/routes/reconfigure',
+    ])
+    expect(buttonOf('Applied')).toBeDefined()
+    expect(status()).toBe('Route changes applied.')
+    expect(localStorage.getItem('10sense.reconfigure')).toBeNull()
   })
 
   describe('a page with two sources', () => {
@@ -255,8 +279,8 @@ describe('PendingChangesButton', () => {
     })
     function slices() {
       return {
-        records: slice('apply:unbound', run.records),
-        blocklists: slice('apply:unbound-dnsbl', run.blocklists),
+        records: stubbedSlice('apply:unbound', run.records),
+        blocklists: stubbedSlice('apply:unbound-dnsbl', run.blocklists),
       }
     }
 

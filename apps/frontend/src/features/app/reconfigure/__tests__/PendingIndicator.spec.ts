@@ -3,15 +3,13 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { applySlice } from '@/store/slices'
+import { stubbedSlice } from '@/tests/reconfigureShell'
 import { resizeWindow } from '@/tests/windowSize'
 import PendingIndicator from '../PendingIndicator.vue'
 import ReconfigureOrchestrator from '../ReconfigureOrchestrator.vue'
 
 enableAutoUnmount(afterEach)
 
-const slice = (id: string, run: () => Promise<unknown> = async () => ({ status: 'ok' })) =>
-  applySlice({ applied: 'routing.routes.apply.applied', id, run })
 const notice = (what: string) => ({ severity: 'success' as const, message: { key: what } as never })
 
 async function mountBar() {
@@ -38,15 +36,15 @@ afterEach(() => (document.body.innerHTML = ''))
 
 describe('PendingIndicator', () => {
   it('shows nothing while nothing is pending', async () => {
-    slice('apply:unbound')
+    stubbedSlice('apply:unbound')
     await mountBar()
     expect(indicator()).toBeUndefined()
   })
 
   it('counts the sources pending on any page', async () => {
-    slice('apply:unbound').mark()
-    slice('apply:kea').mark()
-    slice('apply:routes').mark()
+    stubbedSlice('apply:unbound').mark()
+    stubbedSlice('apply:kea').mark()
+    stubbedSlice('apply:routes').mark()
     await mountBar()
     expect(indicator()!.getAttribute('title')).toBe('3 areas have changes to apply')
     expect(indicator()!.textContent?.trim()).toBe('3 Pending changes')
@@ -54,7 +52,7 @@ describe('PendingIndicator', () => {
 
   it('shows only the number on a phone, and still says what it counts', async () => {
     resizeWindow(390)
-    slice('apply:kea').mark()
+    stubbedSlice('apply:kea').mark()
     await mountBar()
     expect(indicator()!.textContent?.trim()).toBe('1 Pending changes')
     expect(indicator()!.querySelector('.d-sr-only')?.textContent).toBe('Pending changes')
@@ -62,15 +60,15 @@ describe('PendingIndicator', () => {
   })
 
   it('says one area in the singular', async () => {
-    slice('apply:kea').mark()
+    stubbedSlice('apply:kea').mark()
     await mountBar()
     expect(indicator()!.getAttribute('title')).toBe('1 area has changes to apply')
   })
 
   it('lists the pages, each a link; a page of several sources has a subheading per source', async () => {
-    slice('apply:unbound').mark(notice('a'))
-    slice('apply:unbound-dnsbl').mark()
-    slice('apply:routes').mark()
+    stubbedSlice('apply:unbound').mark(notice('a'))
+    stubbedSlice('apply:unbound-dnsbl').mark()
+    stubbedSlice('apply:routes').mark()
     await mountBar()
     indicator()!.click()
     await flushPromises()
@@ -89,7 +87,7 @@ describe('PendingIndicator', () => {
   })
 
   it('marks a source whose apply failed', async () => {
-    const kea = slice('apply:kea', async () => ({ status: 'failed' }))
+    const kea = stubbedSlice('apply:kea', async () => ({ status: 'failed' }))
     kea.mark()
     await mountBar()
     await kea.apply()

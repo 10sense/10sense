@@ -5,6 +5,7 @@ import { msg } from '@shared/i18n/message'
 import { SaveResultSchema } from '@shared/zod/common.dto'
 import { UnusedVhidSchema, VipSearchSchema } from '@shared/zod/interfaces/vip.dto'
 import { deviceRecords, firstOf, type RecordCheck } from '../../devices/deviceRecords'
+import { vipSource } from '../../sources'
 import { vipModel } from '../models'
 
 export interface Vip {
@@ -50,7 +51,6 @@ export const useVipStore = defineStore('interfaces/vip', () => {
       set: '/interfaces/vip_settings/set_item/{uuid}',
       add: '/interfaces/vip_settings/add_item',
       del: '/interfaces/vip_settings/del_item/{uuids}',
-      reconfigure: '/interfaces/vip_settings/reconfigure',
     },
     node: 'vip',
     model: vipModel,
@@ -73,9 +73,8 @@ export const useVipStore = defineStore('interfaces/vip', () => {
       removed: (name) => msg('interfaces.vips.addresses.notify.removed', { name }),
       created: 'interfaces.vips.addresses.notify.created',
       saved: 'interfaces.vips.addresses.notify.saved',
-      applied: 'interfaces.vips.addresses.applied',
     },
-    applyId: 'vip',
+    source: vipSource,
   })
 
   /** The first VHID no address uses, or null when all 255 are taken. */

@@ -3,6 +3,7 @@ import { InterfacesTapTapItem } from '@shared/api/generated/rules/interfaces'
 import { msg } from '@shared/i18n/message'
 import { TapSearchSchema } from '@shared/zod/interfaces/devices.dto'
 import { deviceRecords } from '../deviceRecords'
+import { tapSource } from '../../sources'
 import { tapModel } from '../models'
 
 export interface Tap {
@@ -22,7 +23,6 @@ export const useTapStore = defineStore('interfaces/devices/tap', () =>
       set: '/interfaces/tap_settings/set_item/{uuid}',
       add: '/interfaces/tap_settings/add_item',
       del: '/interfaces/tap_settings/del_item/{uuid}',
-      reconfigure: '/interfaces/tap_settings/reconfigure',
     },
     node: 'tap',
     model: tapModel,
@@ -44,8 +44,7 @@ export const useTapStore = defineStore('interfaces/devices/tap', () =>
       removed: (name) => msg('interfaces.devices.tap.notify.removed', { name }),
       created: 'interfaces.devices.tap.notify.created',
       saved: 'interfaces.devices.tap.notify.saved',
-      applied: 'interfaces.devices.tap.applied',
     },
-    applyId: 'tap',
+    source: tapSource,
   })
 )

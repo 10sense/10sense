@@ -3,6 +3,7 @@ import { InterfacesNeighborNeighborItem } from '@shared/api/generated/rules/inte
 import { msg } from '@shared/i18n/message'
 import { NeighborSearchSchema } from '@shared/zod/interfaces/neighbor.dto'
 import { deviceRecords, firstOf } from '../../devices/deviceRecords'
+import { neighborSource } from '../../sources'
 import { neighborModel } from '../models'
 
 export interface Neighbor {
@@ -26,7 +27,6 @@ export const useNeighborStore = defineStore('interfaces/neighbor', () =>
       set: '/interfaces/neighbor_settings/set_item/{uuid}',
       add: '/interfaces/neighbor_settings/add_item',
       del: '/interfaces/neighbor_settings/del_item/{uuid}',
-      reconfigure: '/interfaces/neighbor_settings/reconfigure',
     },
     node: 'neighbor',
     model: neighborModel,
@@ -51,8 +51,7 @@ export const useNeighborStore = defineStore('interfaces/neighbor', () =>
       removed: (name) => msg('interfaces.neighbors.notify.removed', { name }),
       created: 'interfaces.neighbors.notify.created',
       saved: 'interfaces.neighbors.notify.saved',
-      applied: 'interfaces.neighbors.applied',
     },
-    applyId: 'neighbor',
+    source: neighborSource,
   })
 )

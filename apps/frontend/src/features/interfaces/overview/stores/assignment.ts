@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
+import { getJson, postJson } from '@/lib/api'
 import {
   actionSlice,
   applySlice,
@@ -18,6 +18,7 @@ import { nodeOf, readModel, type ModelValues } from '@/lib/model/wire'
 import { schemaFields } from '@/lib/model/schema'
 import { assignmentModel } from '../models'
 import { useInterfacesOverviewStore } from './overview'
+import { interfacesSource } from '../../sources'
 
 export interface UnassignedDevice {
   /** The device, e.g. `vtnet2`. */
@@ -40,13 +41,7 @@ function detailsOf(device: string, label: string): string {
 export const useInterfacesAssignmentStore = defineStore('interfaces/assignment', () => {
   const overview = useInterfacesOverviewStore()
 
-  const apply = applySlice({
-    applied: 'interfaces.assignment.applied',
-    id: 'apply:interfaces',
-    run: () =>
-      postJson('/interfaces/assignment/reconfigure', {}, undefined, {
-        timeout: RECONFIGURE_TIMEOUT,
-      }),
+  const apply = applySlice(interfacesSource, {
     afterApply: async () => {
       await Promise.all([overview.list.load(), devices.load()])
       // Other pages name the interfaces from this store.
