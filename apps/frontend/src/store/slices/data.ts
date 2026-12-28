@@ -23,6 +23,8 @@ export interface DataOptions<Data, Args extends unknown[]> {
   /** The sentence for a failed load. */
   loadFailed: Message
   fetch(...args: Args): Promise<Data>
+  /** Words a failed load; by default `loadFailed` and the firewall's reason. */
+  describeError?(error: unknown, what: Message): Message[]
 }
 
 /** Something read as a whole, such as what a chart shows. `listSlice` is for rows. */
@@ -34,7 +36,7 @@ export function dataSlice<Data, Args extends unknown[] = []>(
     hasAnswer: () => state.data !== null,
     fetch: options.fetch,
     receive: (data: Data) => void (state.data = data),
-    describeError: (error) => failure(error, options.loadFailed),
+    describeError: (error) => (options.describeError ?? failure)(error, options.loadFailed),
   })
   const state: DataSlice<Data, Args> = reactive({
     data: null as Data | null,

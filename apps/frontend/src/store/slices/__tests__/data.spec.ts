@@ -141,4 +141,15 @@ describe('dataSlice', () => {
     await slice.loadQuietly()
     expect(slice.error).toBeNull()
   })
+
+  it('words a failed load as told', async () => {
+    const what = msg('app.interfaces.load_failed')
+    const slice = dataSlice({
+      loadFailed: what,
+      fetch: () => Promise.reject(httpError(500, { errorMessage: 'Unexpected error' })),
+      describeError: (_, sentence) => [sentence],
+    })
+    await slice.load()
+    expect(slice.error).toEqual([what])
+  })
 })

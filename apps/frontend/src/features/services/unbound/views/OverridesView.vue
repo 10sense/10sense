@@ -23,7 +23,7 @@ import {
 import { mdiSubdirectoryArrowRight } from '@mdi/js'
 import { msg } from '@shared/i18n/message'
 import { useMessage } from '@/lib/useMessage'
-import { useFirewallVersionStore } from '@/store/firewallVersion'
+import { useSystemInformationStore } from '@/store/systemInformation'
 
 /**
  * Host overrides, each followed by its aliases (as upstream's tree since 26.7):
@@ -33,29 +33,29 @@ const store = useUnboundOverridesStore()
 const { list } = store
 const { t } = useTranslation()
 const { render } = useMessage()
-const version = useFirewallVersionStore()
+const system = useSystemInformationStore()
 
 /** CSV import and export came with this version. */
 const csvSince = '26.7.8'
-const hasCsv = computed(() => version.atLeast(csvSince) === true)
+const hasCsv = computed(() => system.atLeast(csvSince) === true)
 /** Why there is no CSV; nothing while the version is being read for the first time. */
 const csvHint = computed(() => {
-  if (version.version) {
+  if (system.version) {
     return t('services.unbound.overrides.csv.too_old', {
       minimum: csvSince,
-      version: version.version,
+      version: system.version,
     })
   }
-  if (!version.error) return undefined
+  if (!system.information.error) return undefined
   return render([
     msg('services.unbound.overrides.csv.needs_version', { minimum: csvSince }),
-    ...version.error,
+    ...system.information.error,
   ])
 })
 
 function refresh() {
   void list.load()
-  void version.load()
+  void system.ensure()
 }
 onMounted(refresh)
 
