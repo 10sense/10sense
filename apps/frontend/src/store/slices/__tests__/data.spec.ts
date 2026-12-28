@@ -10,6 +10,25 @@ function deferred<T>() {
 }
 
 describe('dataSlice', () => {
+  it('loads only what it lacks, when asked to ensure it is loaded', async () => {
+    const fetch = vi.fn(async () => 'loaded')
+    const slice = dataSlice({ loadFailed: msg('app.interfaces.load_failed'), fetch })
+    await Promise.all([slice.ensureLoaded(), slice.ensureLoaded()])
+    await slice.ensureLoaded()
+    expect(slice.data).toBe('loaded')
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('offers that only where load takes no arguments', () => {
+    const slice = dataSlice<string, [id: string]>({
+      loadFailed: msg('app.interfaces.load_failed'),
+      fetch: async (id) => id,
+    })
+    // @ts-expect-error data loaded for another id is not what was asked for
+    void slice.ensureLoaded()
+    expect(slice.data).toBeNull()
+  })
+
   it('clears back to before the first load', async () => {
     const slice = dataSlice({
       loadFailed: msg('app.interfaces.load_failed'),

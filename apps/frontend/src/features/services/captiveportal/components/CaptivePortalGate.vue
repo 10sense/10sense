@@ -9,7 +9,7 @@ import { useCaptivePortalZonesStore } from '../stores/zones'
  */
 const zones = useCaptivePortalZonesStore()
 onMounted(() => {
-  if (!zones.list.loaded && !zones.list.loading) void zones.list.load()
+  void zones.list.ensureLoaded()
 })
 </script>
 

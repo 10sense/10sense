@@ -33,7 +33,7 @@ watch(
   (slice) => {
     search.value = ''
     opened.value = []
-    if (!slice.data) void slice.load()
+    void slice.ensureLoaded()
   },
   { immediate: true }
 )

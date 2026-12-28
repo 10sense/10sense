@@ -23,7 +23,7 @@ const service = useMonitServiceStore()
 const settings = useMonitSettingsStore()
 onMounted(() => {
   void report.load()
-  if (!service.status.data) void service.status.load()
+  void service.status.ensureLoaded()
 })
 
 /**

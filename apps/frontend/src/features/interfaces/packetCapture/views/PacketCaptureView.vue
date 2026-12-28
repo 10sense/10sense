@@ -30,7 +30,7 @@ const { t } = useTranslation()
 useNetworkInterfaceColors(() => list.rows.flatMap(text.interfaceNames))
 
 onMounted(() => {
-  if (!store.choices.data && !store.choices.loading) void store.choices.load()
+  void store.choices.ensureLoaded()
 })
 // Jobs start, end (at their count) and come and go without this page: it keeps
 // up with them, quietly. Nor does a reload after an action dim the table.

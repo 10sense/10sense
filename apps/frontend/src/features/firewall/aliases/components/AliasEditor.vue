@@ -29,7 +29,7 @@ const { t } = useTranslation()
 const { editor, removal } = useAliasesStore()
 const lookups = useAliasLookupsStore()
 onMounted(() => {
-  if (!lookups.regions.data) void lookups.regions.load()
+  void lookups.regions.ensureLoaded()
   // Both change with the aliases and the users: fresh for each drawer.
   void lookups.userGroups.load()
   void lookups.networkAliases.load()

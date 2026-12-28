@@ -45,9 +45,7 @@ export const useServiceProvidersStore = defineStore('interfaces/ppp/serviceProvi
   })
 
   /** Loads the file, unless it has been. */
-  async function load(): Promise<void> {
-    if (file.data === null && !file.loading) await file.load()
-  }
+  const load = (): Promise<void> => file.ensureLoaded()
 
   /** The countries by their names in the language, in its order. */
   const countries = computed(() => {

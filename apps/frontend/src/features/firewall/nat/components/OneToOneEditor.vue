@@ -23,7 +23,7 @@ const { t } = useTranslation()
 const store = useOneToOneStore()
 const { editor, removal, networks } = store
 onMounted(() => {
-  if (!networks.data || networks.error) void networks.load()
+  void networks.ensureLoaded()
 })
 
 const form = useRecordForm({

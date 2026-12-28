@@ -22,7 +22,7 @@ const { t } = useTranslation()
 const tagList = useDnsmasqTagListStore()
 const settings = useDnsmasqSettingsStore()
 onMounted(() => {
-  if (!tagList.list.data || tagList.list.error) void tagList.list.load()
+  void tagList.list.ensureLoaded()
   if (!props.noInterfaces && !settings.form.saved && !settings.form.loading) {
     void settings.form.load()
   }

@@ -42,17 +42,7 @@ export const useInstanceStore = defineStore('instances', () => {
   const current = computed(() => list.rows.find((r) => r.id === currentId.value) ?? null)
   const enabled = computed(() => list.rows.filter((r) => r.enabled))
 
-  let loaded = false
-  let loading: Promise<void> | null = null
-
-  function ensureLoaded(): Promise<void> {
-    if (loaded) return Promise.resolve()
-    loading ??= list.load().then(() => {
-      loaded = !list.error
-      loading = null
-    })
-    return loading
-  }
+  const ensureLoaded = (): Promise<void> => list.ensureLoaded()
 
   async function refreshStatuses(): Promise<void> {
     await Promise.all(
