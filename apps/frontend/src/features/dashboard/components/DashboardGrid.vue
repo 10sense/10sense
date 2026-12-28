@@ -6,7 +6,7 @@ import { GridStack, type GridStackOptions, type GridStackWidget } from 'gridstac
 // GridStack places its items with its own stylesheet (positions and sizes per
 // column count, drag and resize handles): Vuetify has no draggable grid.
 import 'gridstack/dist/gridstack.css'
-import { useDashboardStore, type WidgetInstance } from '../stores/dashboardStore'
+import { useDashboardStore, WIDEST, type WidgetInstance } from '../stores/dashboardStore'
 import { MIN_W, widgetTypes } from '../widgets/registry'
 import { DEFAULT_ROWS, MIN_ROWS, ROW_HEIGHT, toPixels, toRows } from '../widgets/rows'
 import DashboardTile from './DashboardTile.vue'
@@ -20,12 +20,12 @@ import DashboardTile from './DashboardTile.vue'
 const store = useDashboardStore()
 
 const options: GridStackOptions = {
-  column: 12,
+  column: WIDEST,
   columnOpts: {
     breakpoints: [
       { w: 500, c: 1 },
       { w: 900, c: 3 },
-      { w: 9999, c: 12 },
+      { w: 9999, c: WIDEST },
     ],
   },
   staticGrid: true,
@@ -35,7 +35,7 @@ const options: GridStackOptions = {
 }
 const components = { tile: markRaw(DashboardTile) }
 
-const host = useTemplateRef<{ getGrid(): Grid | null }>('grid')
+const host = useTemplateRef<{ getGrid(): Grid | null }>('stack')
 const grid = () => host.value?.getGrid() ?? null
 /** A row in pixels, as the root font size makes it. */
 const rowPixels = () => grid()?.getCellHeight(true) ?? 0
@@ -72,27 +72,53 @@ function placeAll() {
   grid()?.load(store.instances.map(item))
 }
 
-/** Reports places in pixels; a height still in the same rows keeps its stored pixels. */
-function report(_event: Event, nodes: GridStackNode[]) {
+/** Tells the store places in pixels; a height still in the same rows keeps its stored pixels. */
+function place(nodes: GridStackNode[], byUser: boolean) {
   for (const { id, x = 0, y = 0, w = MIN_W, h = MIN_ROWS } of nodes) {
     const instance = store.instances.find((each) => each.id === id)
     if (!id || !instance) continue
     const stored = store.placement(instance).h
     const same = stored !== undefined && rowsOf(instance, stored) === h
-    store.place(id, { x, y, w, h: same ? stored : toPixels(h, rowPixels()) })
+    store.place(id, { x, y, w, h: same ? stored : toPixels(h, rowPixels()) }, byUser)
   }
 }
 
-onMounted(() => {
+let arranging = false
+function report(_event: Event, nodes: GridStackNode[]) {
+  // Places in a column count the store does not know yet: `arrange` follows.
+  if (arranging || grid()?.getColumn() !== store.columns) return
+  place(nodes, true)
+}
+
+/**
+ * Lays out all tiles for the grid's column count: at their places for it, or,
+ * when none were saved, as GridStack scales the widest layout. It reports no
+ * scaling, so all places are read from it afterwards.
+ */
+function arrange() {
   const current = grid()
   if (!current) return
-  store.columns = current.getColumn()
-  placeAll()
-})
+  const count = current.getColumn()
+  store.setColumns(count)
+  arranging = true
+  if (count === WIDEST || store.hasLayout(count)) placeAll()
+  else {
+    current.column(WIDEST, 'none')
+    placeAll()
+    current.column(count)
+    current.compact()
+  }
+  arranging = false
+  place(current.engine.nodes, false)
+}
 
-// Added, removed or replaced as a whole (loaded, cancelled, defaults).
+onMounted(arrange)
+
+// Replaced as a whole (loaded, cancelled, defaults), or one added or removed.
 const ids = computed(() => store.instances.map((instance) => instance.id).join(' '))
-watch([ids, () => store.revision], placeAll)
+watch([() => store.revision, ids], ([revision], [before]) =>
+  revision === before ? placeAll() : arrange()
+)
 
 watch(
   () => store.editing,
@@ -104,12 +130,8 @@ const root = useTemplateRef<HTMLElement>('root')
 useResizeObserver(
   root,
   useDebounceFn(() => {
-    const current = grid()
-    const count = current?.getColumn()
-    if (!current || count === undefined || count === store.columns) return
-    store.columns = count
-    if (store.hasLayout(count)) placeAll()
-    else current.compact()
+    const count = grid()?.getColumn()
+    if (count !== undefined && count !== store.columns) arrange()
   }, 150)
 )
 </script>
@@ -117,7 +139,7 @@ useResizeObserver(
 <template>
   <div ref="root">
     <GridStack
-      ref="grid"
+      ref="stack"
       :options="options"
       :components="components"
       @change="report"

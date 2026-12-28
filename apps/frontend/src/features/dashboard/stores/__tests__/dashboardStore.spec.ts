@@ -77,10 +77,10 @@ describe('dashboardStore', () => {
     const store = await loaded()
     const [system, health] = store.instances
 
-    store.columns = 3
+    store.setColumns(3)
     expect(store.placement(system!)).toEqual({ x: 0, y: 0, w: 3, h: 300 })
     expect(store.placement(health!)).toEqual({ x: 2, y: 0, w: 4, h: 450 })
-    store.columns = 12
+    store.setColumns(12)
     expect(store.placement(system!)).toEqual({ x: 0, y: 0, w: 2, h: 300 })
   })
 
@@ -196,11 +196,58 @@ describe('dashboardStore', () => {
 
   it('moves an instance in the saved layout of the current column count too', async () => {
     const store = await loaded()
-    store.columns = 3
+    store.setColumns(3)
     store.startEditing()
     store.place('systeminformation', { x: 0, y: 4, w: 2, h: 300 })
 
     expect(store.placement(store.instances[0]!)).toEqual({ x: 0, y: 4, w: 2, h: 300 })
     expect(store.dirty).toBe(true)
+  })
+
+  describe('in a narrow grid', () => {
+    it('saves its places for that column count only, keeping the wide layout', async () => {
+      const store = await loaded()
+      store.setColumns(1)
+      store.startEditing()
+      store.instances.forEach(({ id }, y) => store.place(id, { x: 0, y, w: 1, h: 300 }))
+
+      await store.save.run()
+
+      const body = posted() as { widgets: unknown[]; layouts: Record<string, unknown> }
+      expect(body.widgets).toMatchObject([
+        { x: 0, y: 0, w: 2, h: 300 },
+        { x: 2, y: 0, w: 4, h: 450 },
+        { x: 6, y: 0, w: 2, h: 200 },
+      ])
+      expect(body.layouts['1']).toMatchObject({
+        healthgraph: { x: 0, y: 1, w: 1, h: 300 },
+        plugin: { x: 0, y: 2, w: 1, h: 300 },
+      })
+    })
+
+    it('saves a layout it did not touch as it was', async () => {
+      const store = await loaded()
+      store.setColumns(3)
+      store.startEditing()
+      store.setWidgetOptions('healthgraph', { category: 'traffic' })
+
+      await store.save.run()
+
+      const layouts = posted().layouts as Record<string, Record<string, unknown>>
+      expect(layouts['3']!.systeminformation).toEqual({
+        id: 'systeminformation',
+        x: 0,
+        y: 0,
+        w: 3,
+        h: 300,
+      })
+    })
+  })
+
+  it('takes no move of the grid itself for a change', async () => {
+    const store = await loaded()
+    store.startEditing()
+    store.place('systeminformation', { x: 1, y: 0, w: 2, h: 300 }, false)
+    expect(store.dirty).toBe(false)
   })
 })

@@ -19,6 +19,12 @@ export type WidgetInstance = WidgetEntry & { type: string }
 /** Where an instance sits, as GridStack reports it. */
 export type Place = Required<Pick<WidgetLayout, 'x' | 'y' | 'w' | 'h'>>
 
+/**
+ * The columns of the widest grid, for which upstream keeps an instance's own
+ * place. Its places in narrower grids are only ever in `layouts`.
+ */
+export const WIDEST = 12
+
 interface Layout {
   options: DashboardLayout['options']
   instances: WidgetInstance[]
@@ -47,8 +53,8 @@ function placeOf(layout: WidgetLayout): WidgetLayout {
  * The user's dashboard (OPNsense\Core\Api\DashboardController), in upstream's
  * own format: the layout belongs to the user of the API key and the upstream
  * GUI shows the same one, so every key 10sense does not use is kept as it came.
- * Saving follows upstream's WidgetManager.saveWidgets: the instances where they
- * are now, plus their places for the current column count in `layouts`.
+ * Saving follows upstream's WidgetManager.saveWidgets: the instances with their
+ * places in the widest grid, plus those for the current column count in `layouts`.
  *
  * Also the page state that every widget polls by: paused, and reloads.
  */
@@ -64,7 +70,15 @@ export const useDashboardStore = defineStore('dashboard', () => {
   /** Bumped when the instances are replaced as a whole, so the grid places them all again. */
   const revision = ref(0)
   /** The grid's column count; its saved places for this count go first. */
-  const columns = ref(12)
+  const columns = ref(WIDEST)
+  /** Where the grid shows the instances now, by id. Saved for `columns` only, so a narrow window leaves the wide layout alone. */
+  const shown = ref<Record<string, Place>>({})
+
+  /** The grid has another column count: it reports the places anew. */
+  function setColumns(count: number) {
+    columns.value = count
+    shown.value = {}
+  }
 
   function apply(response: unknown) {
     const { modules: types, dashboard } = DashboardResponseSchema.parse(response)
@@ -73,6 +87,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
     options.value = layout.options
     instances.value = layout.instances
     layouts.value = layout.layouts
+    shown.value = {}
     revision.value++
   }
 
@@ -84,9 +99,13 @@ export const useDashboardStore = defineStore('dashboard', () => {
     },
   })
 
-  /** Where an instance goes in the current column count: its saved place for it, else its own. */
+  /** Where an instance goes in the current column count: where it is, else its saved place for it, else its own. */
   function placement(instance: WidgetInstance): WidgetLayout {
-    return { ...placeOf(instance), ...placeOf(layouts.value[columns.value]?.[instance.id] ?? {}) }
+    return {
+      ...placeOf(instance),
+      ...placeOf(layouts.value[columns.value]?.[instance.id] ?? {}),
+      ...shown.value[instance.id],
+    }
   }
 
   /** Places were saved for this column count. */
@@ -121,6 +140,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
       options.value = layout.options
       instances.value = layout.instances
       layouts.value = layout.layouts
+      shown.value = {}
       revision.value++
     }
     stopEditing()
@@ -130,17 +150,21 @@ export const useDashboardStore = defineStore('dashboard', () => {
     if (editing.value) dirty.value = true
   }
 
-  /** GridStack moved or resized an instance (heights in upstream's pixels). */
-  function place(id: string, where: Place) {
+  /**
+   * Where the grid has an instance (heights in upstream's pixels): the user
+   * moved it, or the grid did (`byUser` false), which is no change to save.
+   */
+  function place(id: string, where: Place, byUser = true) {
     const instance = instances.value.find((item) => item.id === id)
     if (!instance) return
     const { x, y, w, h } = placement(instance)
     if (x === where.x && y === where.y && w === where.w && h === where.h) return
-    // The saved place for this column count comes first (see `placement`): it moves too.
-    const saved = layouts.value[columns.value]?.[id]
-    Object.assign(instance, where)
-    if (saved) Object.assign(saved, where)
-    change()
+    shown.value[id] = where
+    // Kept when the column count changes and comes back.
+    const places = layouts.value[columns.value]
+    if (places) places[id] = { ...places[id], id, ...where }
+    if (columns.value === WIDEST) Object.assign(instance, where)
+    if (byUser) change()
   }
 
   /** As upstream: the type's id while it is free, else the id with a random suffix. */
@@ -190,7 +214,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
     },
   })
 
-  /** The body of save_widgets: `widgets` where they are now, `layouts` with this column count's places. */
+  /** The body of save_widgets: `widgets` as in the widest grid, `layouts` with this column count's places. */
   function serialize() {
     const ids = new Set(instances.value.map((item) => item.id))
     const kept = Object.entries(layouts.value).map(([count, places]) => [
@@ -198,11 +222,14 @@ export const useDashboardStore = defineStore('dashboard', () => {
       Object.fromEntries(Object.entries(places).filter(([id]) => ids.has(id))),
     ])
     const current = Object.fromEntries(
-      instances.value.map((item) => [item.id, { id: item.id, ...placeOf(item) }])
+      instances.value.map((item) => [item.id, { id: item.id, ...placement(item) }])
     )
+    const widest = columns.value === WIDEST
     return {
       options: options.value,
-      widgets: instances.value,
+      widgets: widest
+        ? instances.value.map((item) => ({ ...item, ...placement(item) }))
+        : instances.value,
       layouts: { ...Object.fromEntries(kept), [columns.value]: current },
     }
   }
@@ -243,6 +270,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
     instances,
     revision,
     columns,
+    setColumns,
     dashboard,
     placement,
     hasLayout,
