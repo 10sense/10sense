@@ -145,11 +145,11 @@ describe('certificate list', () => {
     ])
   })
 
-  it('lists the rows without issuer names when the authorities cannot be asked', async () => {
+  it('does not load without the authorities, which name the issuers', async () => {
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     await store.list.load()
-    expect(store.list.error).toBeNull()
-    expect(store.list.rows[0]!.issuer).toEqual({ kind: 'unknown' })
+    expect(rendered(store.list.error)).toContain('Could not load the certificates.')
+    expect(store.list.empty).toBeNull()
   })
 
   it('says why it could not load', async () => {

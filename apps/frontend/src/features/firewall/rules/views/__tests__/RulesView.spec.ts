@@ -273,4 +273,38 @@ describe('RulesView', () => {
     const { wrapper } = await mountView()
     expect(shownErrors(wrapper)).toEqual([expect.stringContaining('Could not load the rules.')])
   })
+
+  it('says why in place of the view selector when the views did not load, until a refresh', async () => {
+    vi.mocked(postSearch).mockResolvedValue({ rows: [generated] })
+    const recover = failing('get_interface_list')
+    const { wrapper } = await mountView('/firewall/rules/wan')
+    expect(shownErrors(wrapper)).toEqual([
+      expect.stringContaining('Could not load the interfaces.'),
+    ])
+    expect(wrapper.find('[role="note"]').exists()).toBe(false)
+    // The view's rules stay.
+    expect(groupTitles(wrapper)).toEqual(['Automatic rules'])
+
+    const refresh = async () => {
+      await wrapper.get('button[aria-label="Refresh"]').trigger('click')
+      await flushPromises()
+    }
+    recover()
+    await refresh()
+    expect(shownErrors(wrapper)).toEqual([])
+    expect(wrapper.get('[role="note"]').text()).toContain('No WAN rules have been defined.')
+
+    // What was loaded before does not stand in for a failed load.
+    failing('get_interface_list')
+    await refresh()
+    expect(shownErrors(wrapper)).toHaveLength(1)
+    expect(wrapper.find('[role="note"]').exists()).toBe(false)
+  })
+
+  it('does not warn on a view the firewall does not list', async () => {
+    vi.mocked(postSearch).mockResolvedValue({ rows: [generated] })
+    const { wrapper } = await mountView('/firewall/rules/opt9')
+    expect(shownErrors(wrapper)).toEqual([])
+    expect(wrapper.find('[role="note"]').exists()).toBe(false)
+  })
 })

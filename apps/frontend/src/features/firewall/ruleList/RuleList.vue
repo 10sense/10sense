@@ -17,6 +17,7 @@ import ActionError from '@/features/app/components/ActionError.vue'
 import { leaveUnasked } from '@/features/app/leaveGuard'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import BulkSelectionActions from '@/features/app/components/BulkSelectionActions.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import OptionsSelect from '@/features/app/components/form/OptionsSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
@@ -66,6 +67,8 @@ const props = defineProps<{
   /** Only the firewall's own rules can be listed (Source NAT's automatic mode): nothing to add or choose. */
   readonly?: boolean
 }>()
+/** The toolbar's Refresh, which loads the rules: for what else the page shows. */
+const emit = defineEmits<{ refresh: [] }>()
 
 const { t } = useTranslation()
 /** The page's cell slots, passed on to the table. */
@@ -79,6 +82,10 @@ function reload() {
   for (const lookup of props.lookups ?? []) void props.rules[lookup].load()
 }
 onMounted(reload)
+function refresh() {
+  reload()
+  emit('refresh')
+}
 /** Without the names of networks and ports, the rules would show wrong ones. */
 const error = computed(() => list.error ?? props.rules.networks.error ?? props.rules.ports.error)
 
@@ -195,11 +202,14 @@ async function removeChosen() {
         :table="table"
         refreshable
         :loading="list.loading"
-        @refresh="reload"
+        @refresh="refresh"
       >
         <slot name="filters" />
         <SearchField v-model="search" />
-        <template v-if="categoryOptions.length > 0">
+        <LoadErrorNotice
+          v-if="categories.error || categoryOptions.length > 0"
+          :error="categories.error"
+        >
           <label
             :for="`${name}-categories`"
             class="d-sr-only"
@@ -211,7 +221,7 @@ async function removeChosen() {
             :options="categoryOptions"
             :placeholder="$t('firewall.rule_list.filter.all_categories')"
           />
-        </template>
+        </LoadErrorNotice>
         <v-switch
           :id="`${name}-group-by-category`"
           v-model="byCategory"

@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { VFileInput } from 'vuetify/components'
+import { httpError } from '@/tests/apiErrors'
 import { hasUnsavedChanges } from '@/tests/unsavedChanges'
 import { postJson, postSearch } from '@/lib/api'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
@@ -18,6 +20,7 @@ enableAutoUnmount(afterEach)
 
 beforeEach(() => {
   document.body.innerHTML = ''
+  setActivePinia(createPinia())
   vi.mocked(postJson).mockReset()
   vi.mocked(postSearch)
     .mockReset()
@@ -70,6 +73,18 @@ describe('unsaved edits', () => {
     await flushPromises()
     expect(dirty()).toBe(false)
   })
+})
+
+it('says which zones use it only once the zones have loaded', async () => {
+  expect((await open('t1')).wrapper.get('dl').text()).toBe('Used by–')
+
+  setActivePinia(createPinia())
+  const answer = vi.mocked(postSearch).getMockImplementation()!
+  vi.mocked(postSearch).mockImplementation(async (path) => {
+    if (!path.includes('template')) throw httpError(500)
+    return answer(path)
+  })
+  expect((await open('t1')).wrapper.find('dl').exists()).toBe(false)
 })
 
 describe.each([
