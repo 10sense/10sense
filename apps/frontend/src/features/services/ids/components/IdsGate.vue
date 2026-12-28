@@ -6,7 +6,7 @@ import { useIdsSettingsStore } from '../stores/settings'
 /** Says when intrusion detection is turned off. The tab shows all the same. */
 const settings = useIdsSettingsStore()
 onMounted(() => {
-  if (!settings.form.saved) void settings.form.load()
+  void settings.form.ensureLoaded()
 })
 </script>
 

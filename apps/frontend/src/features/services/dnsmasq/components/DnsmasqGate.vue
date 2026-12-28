@@ -6,7 +6,7 @@ import { useDnsmasqSettingsStore } from '../stores/settings'
 /** Says when Dnsmasq is turned off. The tab shows all the same. */
 const settings = useDnsmasqSettingsStore()
 onMounted(() => {
-  if (!settings.form.saved) void settings.form.load()
+  void settings.form.ensureLoaded()
 })
 </script>
 

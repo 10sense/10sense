@@ -5,6 +5,7 @@ import { msg, type Message } from '@shared/i18n/message'
 import { failure, isNotFound } from '@/lib/apiErrors'
 import { bus } from '@/lib/bus'
 import { applySlice, type ApplySlice } from './apply'
+import { createLoader, type Loader } from './loader'
 import { notifyDone } from './notify'
 import { holdsSave, type FormValidator } from '@/features/app/validation/formValidator'
 import { withoutInvalid, type FieldMessages } from './editor'
@@ -41,6 +42,12 @@ export interface SettingsFormSlice<Form, Options = null> {
   applyError: Message[] | null
   /** Does nothing during a save, whose values it could miss. */
   load(): Promise<void>
+  /**
+   * Loads unless the settings are there and the last load did not fail, for a
+   * caller that needs what another may have loaded already. It joins a load
+   * that is running: the promise resolves once that has ended.
+   */
+  ensureLoaded(): Promise<void>
   /**
    * Saves `form` and applies it. Returns true when the firewall saved it, also
    * when applying it failed (see `pending`). Does nothing while a save or a
@@ -122,7 +129,6 @@ export function saveOutcome(response: unknown, prefix: string): SaveOutcome {
 export function settingsFormSlice<Form extends object, Options = null>(
   options: SettingsFormOptions<Form, Options>
 ): SettingsFormSlice<Form, Options> {
-  let latest = 0
   const { id, reconfigure } = options
   const applier = reconfigure
     ? applySlice({ applied: options.saved, id, run: () => reconfigure() })
@@ -170,25 +176,12 @@ export function settingsFormSlice<Form extends object, Options = null>(
     get applyError(): Message[] | null {
       return applier?.error ?? null
     },
+    // Not during a save, whose values a load could miss.
     async load() {
-      if (state.saving) return
-      const call = ++latest
-      state.loading = true
-      try {
-        const loaded = await options.read()
-        if (call !== latest) return
-        state.loadError = null
-        state.form = loaded.form as typeof state.form
-        state.saved = { ...loaded.form } as typeof state.saved
-        state.options = loaded.options as typeof state.options
-        state.validations = {}
-        state.saveError = null
-      } catch (error) {
-        if (call !== latest) return
-        state.loadError = failure(error, options.errors.load)
-      } finally {
-        if (call === latest) state.loading = false
-      }
+      if (!state.saving) await loader.load()
+    },
+    async ensureLoaded() {
+      if (!state.saving) await loader.ensureLoaded()
     },
     async save(skip: readonly string[] = []): Promise<boolean> {
       const edited = state.form as Form | null
@@ -209,8 +202,7 @@ export function settingsFormSlice<Form extends object, Options = null>(
         withoutInvalid(edited, (state.saved ?? edited) as Form, skip, check)
       )
       // A load that is still running read the values from before this save.
-      latest++
-      state.loading = false
+      loader.drop()
       state.saving = true
       state.validations = {}
       state.saveError = null
@@ -241,6 +233,35 @@ export function settingsFormSlice<Form extends object, Options = null>(
       applier?.settle()
     },
   }) as unknown as SettingsFormSlice<Form, Options>
+
+  const loader: Loader<[]> = createLoader({
+    // The loader's `error` is the form's `loadError`.
+    state: () => ({
+      get loading() {
+        return state.loading
+      },
+      set loading(loading: boolean) {
+        state.loading = loading
+      },
+      get error() {
+        return state.loadError
+      },
+      set error(error: Message[] | null) {
+        state.loadError = error
+      },
+    }),
+    // A save leaves what the firewall holds, as a load does.
+    hasAnswer: () => state.saved !== null,
+    fetch: () => options.read(),
+    receive(loaded: { form: Form; options: Options }) {
+      state.form = loaded.form
+      state.saved = { ...loaded.form }
+      state.options = loaded.options
+      state.validations = {}
+      state.saveError = null
+    },
+    describeError: (error) => failure(error, options.errors.load),
+  })
 
   const verify = options.verify
   if (verify) {

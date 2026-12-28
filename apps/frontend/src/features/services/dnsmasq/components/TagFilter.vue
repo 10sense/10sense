@@ -23,9 +23,7 @@ const tagList = useDnsmasqTagListStore()
 const settings = useDnsmasqSettingsStore()
 onMounted(() => {
   void tagList.list.ensureLoaded()
-  if (!props.noInterfaces && !settings.form.saved && !settings.form.loading) {
-    void settings.form.load()
-  }
+  if (!props.noInterfaces) void settings.form.ensureLoaded()
 })
 
 const interfaces = computed(() =>

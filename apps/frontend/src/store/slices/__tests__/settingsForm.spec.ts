@@ -593,3 +593,105 @@ describe('settingsFormSlice with a source to apply', () => {
     expect(emit.mock.calls).toEqual([['notify', saved]])
   })
 })
+
+describe('settingsFormSlice ensureLoaded', () => {
+  it('loads a form that has not loaded', async () => {
+    const read = vi.fn(async () => loaded('a'))
+    const settings = makeSettings({ read })
+    await settings.ensureLoaded()
+    expect(settings.saved?.host).toBe('a')
+    expect(read).toHaveBeenCalledTimes(1)
+  })
+
+  it('joins a first load that is running: no second request, and it waits for the settings', async () => {
+    const answer = deferred<ReturnType<typeof loaded>>()
+    const read = vi.fn(() => answer.promise)
+    const settings = makeSettings({ read })
+    void settings.load()
+    const ensured = settings.ensureLoaded().then(() => settings.saved?.host)
+    expect(read).toHaveBeenCalledTimes(1)
+    answer.resolve(loaded('a'))
+    expect(await ensured).toBe('a')
+  })
+
+  it('does nothing once the form has loaded, also while it reloads', async () => {
+    const reload = deferred<ReturnType<typeof loaded>>()
+    const read = vi.fn<SliceOptions['read']>()
+    read.mockResolvedValueOnce(loaded('a')).mockReturnValueOnce(reload.promise)
+    const settings = await loadedSettings({ read })
+    await settings.ensureLoaded()
+    expect(read).toHaveBeenCalledTimes(1)
+    const reloading = settings.load()
+    await settings.ensureLoaded()
+    expect(read).toHaveBeenCalledTimes(2)
+    reload.resolve(loaded('b'))
+    await reloading
+  })
+
+  it('does nothing after a save, which leaves what the firewall holds', async () => {
+    const read = vi.fn<SliceOptions['read']>()
+    read.mockResolvedValueOnce(loaded('a')).mockRejectedValueOnce(httpError(500))
+    const settings = await loadedSettings({ read })
+    await settings.load()
+    expect(settings.loadError).not.toBeNull()
+    settings.form!.host = 'edited'
+    expect(await settings.save()).toBe(true)
+    await settings.ensureLoaded()
+    expect(read).toHaveBeenCalledTimes(2)
+    expect(settings.form?.host).toBe('edited')
+  })
+
+  it('loads again after a first load that failed', async () => {
+    const read = vi.fn<SliceOptions['read']>()
+    read.mockRejectedValueOnce(httpError(500)).mockResolvedValue(loaded('a'))
+    const settings = makeSettings({ read })
+    await settings.ensureLoaded()
+    expect(settings.loadError).not.toBeNull()
+    await settings.ensureLoaded()
+    expect(settings.loadError).toBeNull()
+    expect(settings.saved?.host).toBe('a')
+  })
+
+  it('loads again after a reload that failed and kept the old values', async () => {
+    const read = vi.fn<SliceOptions['read']>()
+    read
+      .mockResolvedValueOnce(loaded('a'))
+      .mockRejectedValueOnce(httpError(500))
+      .mockResolvedValue(loaded('b'))
+    const settings = await loadedSettings({ read })
+    await settings.load()
+    expect(settings.saved?.host).toBe('a')
+    await settings.ensureLoaded()
+    expect(read).toHaveBeenCalledTimes(3)
+    expect(settings.loadError).toBeNull()
+    expect(settings.saved?.host).toBe('b')
+  })
+
+  it('does not load during a save, whose values it could miss', async () => {
+    const answer = deferred<{ saved: boolean }>()
+    const read = vi.fn<SliceOptions['read']>()
+    read.mockResolvedValueOnce(loaded('a')).mockRejectedValueOnce(httpError(500))
+    const settings = await loadedSettings({ read, write: () => answer.promise })
+    await settings.load()
+    const save = settings.save()
+    await settings.ensureLoaded()
+    expect(read).toHaveBeenCalledTimes(2)
+    answer.resolve({ saved: true })
+    await save
+  })
+
+  it('keeps the error of a failed reload through a save that fails', async () => {
+    const read = vi.fn<SliceOptions['read']>()
+    read.mockResolvedValueOnce(loaded('a')).mockRejectedValueOnce(httpError(500))
+    const settings = await loadedSettings({
+      read,
+      write: async () => {
+        throw new Error('down')
+      },
+    })
+    await settings.load()
+    expect(await settings.save()).toBe(false)
+    expect(rendered(settings.loadError)).toContain(LOAD_FAILED)
+    expect(rendered(settings.saveError)).toContain(SAVE_FAILED)
+  })
+})

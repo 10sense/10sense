@@ -14,7 +14,7 @@ export function useDhcpInterfaceOptions(
 ): ComputedRef<Option[]> {
   const settings = useDnsmasqSettingsStore()
   onMounted(() => {
-    if (!settings.form.saved && !settings.form.loading) void settings.form.load()
+    void settings.form.ensureLoaded()
   })
   return computed(() =>
     all().filter(({ value }) => value === '' || value === current() || settings.servesDhcp(value))

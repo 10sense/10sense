@@ -50,7 +50,7 @@ onMounted(() => {
   void list.load()
   void categories.load()
   // For the notice that GeoIP aliases have no source.
-  if (!geoip.form.form && !geoip.form.loading) void geoip.form.load()
+  void geoip.form.ensureLoaded()
 })
 
 const typeLabel = (type: string) =>

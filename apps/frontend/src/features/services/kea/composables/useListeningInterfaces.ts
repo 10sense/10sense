@@ -6,8 +6,7 @@ import type { ModelValues } from '@/lib/model/wire'
 interface KeaSettings {
   form: {
     saved: ModelValues | null | undefined
-    loading: boolean
-    load(): Promise<unknown>
+    ensureLoaded(): Promise<void>
   }
 }
 
@@ -29,7 +28,7 @@ export function useListeningInterfaceOptions(
 
 function loadOnMount(settings: KeaSettings) {
   onMounted(() => {
-    if (!settings.form.saved && !settings.form.loading) void settings.form.load()
+    void settings.form.ensureLoaded()
   })
 }
 
