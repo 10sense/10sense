@@ -5,7 +5,10 @@ export interface Notification {
   severity: 'success' | 'info' | 'warning' | 'danger'
   /** Translated when the toast is shown, so it follows the active language. */
   message: Message | Message[]
-  /** A later notification with the same id replaces the earlier one. */
+  /**
+   * A later notification with the same id replaces an earlier one that still
+   * waits to be shown. One that is on screen stays, next to the later one.
+   */
   id?: string
 }
 
@@ -53,7 +56,10 @@ type AppEvents = {
   'instance:up': void
   /** Settings were applied, which can raise or clear a system status message. */
   'system:changed': void
-  /** An `actionSlice` failed, and has its error (see features/app/actionFailures). */
+  /**
+   * A slice failed at something the user started, and holds the error (see
+   * features/app/actionFailures): notified, unless a component shows it.
+   */
   'action:failed': { action: object; message: Message[] }
   /** Shown as a toast (see ./toast). */
   notify: Notification

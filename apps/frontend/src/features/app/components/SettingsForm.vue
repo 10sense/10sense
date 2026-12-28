@@ -15,6 +15,7 @@ import { useMessage } from '@/lib/useMessage'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import type { SettingsFormSlice } from '@/store/slices'
 import { focusField } from '../composables/focusField'
+import { useFailureViewer } from '../composables/useFailureViewer'
 import { useFieldText } from '../composables/useFieldText'
 import LoadErrorNotice from './LoadErrorNotice.vue'
 import SaveButton from './SaveButton.vue'
@@ -173,6 +174,9 @@ const fieldErrors = computed(() =>
     .sort(byPosition)
 )
 
+// The notice below shows a failed apply, so it is not a toast as well.
+useFailureViewer(() => props.form)
+
 const hasErrors = computed(() => saveError.value !== null || fieldErrors.value.length > 0)
 /** Unlike `hasErrors`, also while editing the fields hides their messages. */
 const wasRejected = computed(
@@ -313,37 +317,40 @@ function applyAgain() {
          the upstream code? if not, remove
          
          -->
-      <!-- Not a live region (`role="note"` in place of v-alert's own): the slice's toast already announces the failure. -->
-      <v-alert
-        v-if="form.pending"
-        color="warning"
-        role="note"
-        class="mb-3"
-      >
-        <p class="font-weight-semibold mb-1">
-          {{
-            wasRejected
-              ? $t('settings.common.not_applied.earlier')
-              : $t('settings.common.not_applied.text')
-          }}
-        </p>
-        <p
-          v-if="form.applyError"
-          class="mb-2"
+      <!-- A live region that is there before the notice, which is the one place
+           that tells a failed apply (as in ActionError). -->
+      <div role="alert">
+        <v-alert
+          v-if="form.pending"
+          color="warning"
+          role="none"
+          class="mb-3"
         >
-          {{ render(form.applyError) }}
-        </p>
-        <v-btn
-          color="primary"
-          variant="flat"
-          size="small"
-          :loading="form.applying && !form.saving"
-          :disabled="(form.applying && !form.saving) || form.saving"
-          @click="applyAgain"
-        >
-          {{ $t('settings.common.not_applied.apply') }}
-        </v-btn>
-      </v-alert>
+          <p class="font-weight-semibold mb-1">
+            {{
+              wasRejected
+                ? $t('settings.common.not_applied.earlier')
+                : $t('settings.common.not_applied.text')
+            }}
+          </p>
+          <p
+            v-if="form.applyError"
+            class="mb-2"
+          >
+            {{ render(form.applyError) }}
+          </p>
+          <v-btn
+            color="primary"
+            variant="flat"
+            size="small"
+            :loading="form.applying && !form.saving"
+            :disabled="(form.applying && !form.saving) || form.saving"
+            @click="applyAgain"
+          >
+            {{ $t('settings.common.not_applied.apply') }}
+          </v-btn>
+        </v-alert>
+      </div>
 
       <div
         v-show="!form.loadError"

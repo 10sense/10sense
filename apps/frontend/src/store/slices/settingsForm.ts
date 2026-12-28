@@ -134,14 +134,16 @@ export function settingsFormSlice<Form extends object, Options = null>(
     ? applySlice({ applied: options.saved, id, run: () => reconfigure() })
     : null
 
-  /** Applies, and tells how it went in a toast: there is no button for it. */
+  /**
+   * Applies, and tells in a toast that it worked: there is no button for it.
+   * A failure is `applyError`, which the form shows for as long as it holds (a
+   * toast would stay after the next try has worked). It is reported as
+   * `action:failed`, and so notified only when no form is there to show it.
+   */
   async function applyAndTell(slice: ApplySlice): Promise<boolean> {
     const result = await slice.apply()
-    bus.emit('notify', {
-      severity: result.ok ? 'success' : 'danger',
-      message: result.ok ? result.message : result.error,
-      id,
-    })
+    if (result.ok) bus.emit('notify', { severity: 'success', message: result.message, id })
+    else bus.emit('action:failed', { action: state, message: result.error })
     return result.ok
   }
 
