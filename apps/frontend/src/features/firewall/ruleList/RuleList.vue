@@ -17,6 +17,7 @@ import ActionError from '@/features/app/components/ActionError.vue'
 import { leaveUnasked } from '@/features/app/leaveGuard'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import BulkSelectionActions from '@/features/app/components/BulkSelectionActions.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import OptionsSelect from '@/features/app/components/form/OptionsSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
@@ -195,7 +196,10 @@ function reload() {
       >
         <slot name="filters" />
         <SearchField v-model="search" />
-        <template v-if="categoryOptions.length > 0">
+        <LoadErrorNotice
+          v-if="categories.error || categoryOptions.length > 0"
+          :error="categories.error"
+        >
           <label
             :for="`${name}-categories`"
             class="d-sr-only"
@@ -207,7 +211,7 @@ function reload() {
             :options="categoryOptions"
             :placeholder="$t('firewall.rule_list.filter.all_categories')"
           />
-        </template>
+        </LoadErrorNotice>
         <v-switch
           :id="`${name}-group-by-category`"
           v-model="byCategory"

@@ -260,6 +260,7 @@ export const useAliasesStore = defineStore('firewall/aliases', () => {
     removal,
     categories,
     tableSize,
+    reload,
     toggle,
     removeMany,
     exportAll,
