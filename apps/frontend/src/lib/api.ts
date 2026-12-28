@@ -393,6 +393,8 @@ export function parseEvents(buffer: string): { events: string[]; rest: string } 
  * firewall ends it. Through `http`, so it is authenticated and refused as any
  * other request, and opened after an outage like every read; with no timeout,
  * which would end it. One that breaks off is its caller's to open again.
+ *
+ * To a session the firewall sends each line HTML-escaped, as it does JSON.
  */
 export async function streamEvents(
   path: GetPath,
@@ -417,7 +419,7 @@ export async function streamEvents(
     if (done) return
     const { events, rest } = parseEvents(buffer + decoder.decode(value, { stream: true }))
     buffer = rest
-    events.forEach(onData)
+    events.forEach((data) => onData(pluginMode ? unescapeText(data) : data))
   }
 }
 
