@@ -1,11 +1,12 @@
 import { defineStore } from 'pinia'
 import { FirewallGroupIfgroupentryItem } from '@shared/api/generated/rules/firewall'
-import { getJson, postJson, postSearch, RECONFIGURE_TIMEOUT } from '@/lib/api'
+import { getJson, postJson, postSearch } from '@/lib/api'
 import { schemaFields } from '@/lib/model/schema'
 import { applySlice, modelCheck, recordSlices } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { GroupSearchSchema, type GroupSearchRow } from '@shared/zod/firewall/group.dto'
 import { groupModel } from '../models'
+import { groupsSource } from '../sources'
 
 export interface Group {
   id: string
@@ -33,12 +34,7 @@ function toGroup(row: GroupSearchRow): Group {
 /** Interface groups (GroupController): rules for several interfaces at once. */
 export const useGroupsStore = defineStore('firewall/groups', () => {
   // Saved but not applied: the interfaces are registered and the rules reloaded.
-  const apply = applySlice({
-    applied: 'firewall.groups.apply.applied',
-    id: 'apply:groups',
-    run: () =>
-      postJson('/firewall/group/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
-  })
+  const apply = applySlice(groupsSource)
 
   const { list, editor, removal } = recordSlices<Group>({
     apply: () => apply,

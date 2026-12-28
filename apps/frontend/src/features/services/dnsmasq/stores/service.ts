@@ -3,6 +3,7 @@ import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { applySlice, dataSlice, serviceControlSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { StatusResultSchema } from '@shared/zod/common.dto'
+import { dnsmasqSource } from '../sources'
 
 /**
  * Dnsmasq itself (OPNsense\Dnsmasq\Api\ServiceController): one apply for the
@@ -17,11 +18,7 @@ export const useDnsmasqServiceStore = defineStore('services/dnsmasq/service', ()
     },
   })
 
-  const apply = applySlice({
-    applied: 'services.dnsmasq.applied',
-    id: 'apply:dnsmasq',
-    run: () =>
-      postJson('/dnsmasq/service/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
+  const apply = applySlice(dnsmasqSource, {
     afterApply: () => status.load(),
   })
 

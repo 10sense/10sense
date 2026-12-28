@@ -3,6 +3,7 @@ import { InterfacesVxLanVxlanItem } from '@shared/api/generated/rules/interfaces
 import { msg } from '@shared/i18n/message'
 import { VxlanSearchSchema } from '@shared/zod/interfaces/devices.dto'
 import { deviceRecords } from '../deviceRecords'
+import { vxlanSource } from '../../sources'
 import { vxlanModel } from '../models'
 
 export interface Vxlan {
@@ -24,7 +25,6 @@ export const useVxlanStore = defineStore('interfaces/devices/vxlan', () =>
       set: '/interfaces/vxlan_settings/set_item/{uuid}',
       add: '/interfaces/vxlan_settings/add_item',
       del: '/interfaces/vxlan_settings/del_item/{uuid}',
-      reconfigure: '/interfaces/vxlan_settings/reconfigure',
     },
     node: 'vxlan',
     model: vxlanModel,
@@ -47,8 +47,7 @@ export const useVxlanStore = defineStore('interfaces/devices/vxlan', () =>
       removed: (name) => msg('interfaces.tunnels.vxlan.notify.removed', { name }),
       created: 'interfaces.tunnels.vxlan.notify.created',
       saved: 'interfaces.tunnels.vxlan.notify.saved',
-      applied: 'interfaces.tunnels.vxlan.applied',
     },
-    applyId: 'vxlan',
+    source: vxlanSource,
   })
 )

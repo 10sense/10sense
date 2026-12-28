@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
+import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/model/schema'
 import {
   EcmpStatusSchema,
@@ -19,6 +19,7 @@ import {
   type Batch,
 } from '@/store/slices'
 import { routeModel } from '../models'
+import { routesSource } from '../sources'
 
 // Static routes (OPNsense\Routes\Api\RoutesController).
 //
@@ -69,12 +70,7 @@ export const useStaticRoutesStore = defineStore('routing/static-routes', () => {
 
   // Saved but not applied (reconfigure). Separate from the gateways' apply:
   // routes have their own reconfigure endpoint.
-  const apply = applySlice({
-    applied: 'routing.routes.apply.applied',
-    id: 'apply:routes',
-    run: () =>
-      postJson('/routes/routes/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
-  })
+  const apply = applySlice(routesSource)
 
   const { list, editor, removal } = recordSlices<StaticRoute>({
     apply: () => apply,

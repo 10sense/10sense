@@ -3,18 +3,10 @@ import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { actionSlice, applySlice, dataSlice, serviceControlSlice } from '@/store/slices'
 import { msg, text } from '@shared/i18n/message'
 import { StatusResultSchema } from '@shared/zod/common.dto'
+import { idsSource, normalized } from '../sources'
 
 /** Downloading every enabled ruleset can take minutes. */
 const DOWNLOAD = { timeout: 600_000 }
-
-/**
- * Upstream answers with configd's output, "OK" followed by blank lines, where
- * other services say "ok"; anything else is why it failed, e.g. "template error".
- */
-function normalized(response: unknown) {
-  const status = StatusResultSchema.parse(response).status.trim()
-  return { status: status.toLowerCase() === 'ok' ? 'ok' : status }
-}
 
 /**
  * Suricata itself (OPNsense\IDS\Api\ServiceController). Rule changes (rules,
@@ -33,13 +25,7 @@ export const useIdsServiceStore = defineStore('services/ids/service', () => {
     },
   })
 
-  const apply = applySlice({
-    applied: 'services.intrusion_detection.applied',
-    id: 'apply:ids',
-    run: async () =>
-      normalized(
-        await postJson('/ids/service/reload_rules', {}, undefined, { timeout: RECONFIGURE_TIMEOUT })
-      ),
+  const apply = applySlice(idsSource, {
     afterApply: () => status.load(),
   })
 

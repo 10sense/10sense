@@ -1,11 +1,12 @@
 import { defineStore } from 'pinia'
-import { getJson, postJson, postSearch, RECONFIGURE_TIMEOUT } from '@/lib/api'
+import { getJson, postJson, postSearch } from '@/lib/api'
 import { schemaFields } from '@/lib/model/schema'
 import { applySlice, modelCheck, recordSlices } from '@/store/slices'
 import { CoreTunablesItemItem } from '@shared/api/generated/rules/core'
 import { msg } from '@shared/i18n/message'
 import { TunableSearchSchema } from '@shared/zod/settings/hardware/tunables.dto'
 import { tunableModel } from '../models'
+import { tunablesSource } from '../sources'
 
 export interface Tunable {
   id: string
@@ -40,11 +41,7 @@ export const typeOf = (type: string): TunableType => types[type] ?? 'environment
 
 /** Tunables (OPNsense\Core\Api\TunablesController). */
 export const useTunablesStore = defineStore('settings/tunables', () => {
-  const apply = applySlice({
-    applied: 'settings.hardware.tunables.apply.applied',
-    id: 'apply:tunables',
-    run: () =>
-      postJson('/core/tunables/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
+  const apply = applySlice(tunablesSource, {
     // The rows of system defaults show the values in use.
     afterApply: () => list.load(),
   })

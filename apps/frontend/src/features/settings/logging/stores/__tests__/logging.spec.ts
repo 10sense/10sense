@@ -322,7 +322,23 @@ describe('syslog service', () => {
       expect(service.apply.pending).toBe(false)
     })
 
-    it('settles what was saved while the next one waited', async () => {
+    it("settles what was saved while Local's waited", async () => {
+      const { service, settings } = await stores()
+      service.apply.mark()
+      const held = hold()
+      const apply = service.apply.apply()
+      const save = settings.save()
+      await flush()
+      service.apply.mark()
+      held.resolve({ status: 'failed' })
+      await Promise.all([apply, save])
+      await nextTick()
+      expect(reconfigures()).toHaveLength(2)
+      expect(service.apply.pending).toBe(false)
+      expect(settings.pending).toBe(false)
+    })
+
+    it("keeps pending what was saved while Remote's waited, as it applies what was there when asked", async () => {
       const { service, settings } = await stores()
       const held = hold()
       const save = settings.save()
@@ -334,7 +350,7 @@ describe('syslog service', () => {
       await Promise.all([save, apply])
       await nextTick()
       expect(reconfigures()).toHaveLength(2)
-      expect(service.apply.pending).toBe(false)
+      expect(service.apply.pending).toBe(true)
       expect(settings.pending).toBe(false)
     })
 

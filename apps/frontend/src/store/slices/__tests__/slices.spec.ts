@@ -626,13 +626,17 @@ describe('editorSlice', () => {
 describe('applySlice', () => {
   it('clears pending and runs afterApply on ok', async () => {
     let after = 0
-    const apply = applySlice({
-      ...labels,
-      run: async () => ({ status: 'ok' }),
-      afterApply: () => {
-        after++
+    const apply = applySlice(
+      {
+        ...labels,
+        run: async () => ({ status: 'ok' }),
       },
-    })
+      {
+        afterApply: () => {
+          after++
+        },
+      }
+    )
     apply.mark()
     expect(apply.pending).toBe(true)
     await apply.apply()
@@ -747,6 +751,15 @@ describe('applySlice changes', () => {
     one.mark(saved)
     expect(other.pending).toBe(true)
     expect(other.changes).toEqual([saved])
+  })
+
+  it('runs the afterApply of every slice of the same source, whichever is applied', async () => {
+    const source = { ...labels, run: async () => ({ status: 'ok' }) }
+    const reloads = [vi.fn(), vi.fn()]
+    const [one] = reloads.map((afterApply) => applySlice(source, { afterApply }))
+    await one!.apply()
+    await one!.apply()
+    for (const reload of reloads) expect(reload).toHaveBeenCalledTimes(2)
   })
 
   it('is remembered after a reload', async () => {

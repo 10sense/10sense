@@ -3,6 +3,7 @@ import { InterfacesBridgeBridgedItem } from '@shared/api/generated/rules/interfa
 import { msg } from '@shared/i18n/message'
 import { BridgeSearchSchema } from '@shared/zod/interfaces/devices.dto'
 import { deviceRecords, firstOf } from '../deviceRecords'
+import { bridgeSource } from '../../sources'
 import { bridgeModel } from '../models'
 
 export interface Bridge {
@@ -24,7 +25,6 @@ export const useBridgeStore = defineStore('interfaces/devices/bridge', () =>
       set: '/interfaces/bridge_settings/set_item/{uuid}',
       add: '/interfaces/bridge_settings/add_item',
       del: '/interfaces/bridge_settings/del_item/{uuids}',
-      reconfigure: '/interfaces/bridge_settings/reconfigure',
     },
     node: 'bridge',
     model: bridgeModel,
@@ -47,8 +47,7 @@ export const useBridgeStore = defineStore('interfaces/devices/bridge', () =>
       removed: (name) => msg('interfaces.devices.bridge.notify.removed', { name }),
       created: 'interfaces.devices.bridge.notify.created',
       saved: 'interfaces.devices.bridge.notify.saved',
-      applied: 'interfaces.devices.bridge.applied',
     },
-    applyId: 'bridge',
+    source: bridgeSource,
   })
 )

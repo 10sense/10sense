@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
-import { postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
-import { vpnApplySlice } from '../../serviceSlices'
+import { applySlice } from '@/store/slices'
+import { openvpnSource } from '../../sources'
 
 /**
  * OpenVPN as a whole (OpenVPN\Api\ServiceController): one apply for its
@@ -8,8 +8,6 @@ import { vpnApplySlice } from '../../serviceSlices'
  * enabled on its own.
  */
 export const useOpenvpnServiceStore = defineStore('vpn/openvpn/service', () => {
-  const apply = vpnApplySlice('openvpn', 'vpn.openvpn.applied', () =>
-    postJson('/openvpn/service/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT })
-  )
+  const apply = applySlice(openvpnSource)
   return { apply }
 })

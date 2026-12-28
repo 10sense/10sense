@@ -1,11 +1,11 @@
 import { computed, reactive } from 'vue'
-import type { ParseKeys } from 'i18next'
 import type { Message } from '@shared/i18n/message'
 import type { Notification } from '@/lib/bus'
 import {
   useReconfigureStore,
+  type AfterApply,
   type ApplyResult,
-  type SourceId,
+  type Source,
 } from '@/features/app/stores/reconfigureStore'
 
 export interface ApplySlice {
@@ -33,25 +33,19 @@ export interface ApplySlice {
 }
 
 export interface ApplyOptions {
-  /** The "applied" notification, e.g. "Route changes applied." */
-  applied: ParseKeys
-  /** The source: what is pending and applying is kept in the reconfigure store under it. */
-  id: SourceId
-  /** Posts the reconfigure and returns the raw response. */
-  run(): Promise<unknown>
-  /** Runs after a successful apply, e.g. reload the lists. */
-  afterApply?(): void | Promise<void>
+  /** Runs after each successful apply, e.g. reloads the lists. */
+  afterApply?: AfterApply
 }
 
 /**
- * The apply of a source, over `useReconfigureStore`: that holds what is
+ * A store's view of a source, over `useReconfigureStore`: that holds what is
  * pending (kept across reloads), and the orchestrator and its buttons read it.
- * Needs an active Pinia.
+ * Several stores may have one of the same source. Needs an active Pinia.
  */
-export function applySlice(options: ApplyOptions): ApplySlice {
-  const { id, applied, run, afterApply } = options
+export function applySlice(source: Source, options: ApplyOptions = {}): ApplySlice {
+  const { id } = source
   const store = useReconfigureStore()
-  store.register(id, { applied, run, afterApply })
+  if (options.afterApply) store.after(id, options.afterApply)
   const saved = () => store.saved[id]
   return reactive({
     pending: computed(() => saved()?.pending ?? false),
@@ -61,6 +55,6 @@ export function applySlice(options: ApplyOptions): ApplySlice {
     mark: (change?: Notification) => store.mark(id, change),
     settle: () => store.settle(id),
     checkpoint: () => store.checkpoint(id),
-    apply: () => store.apply(id),
+    apply: () => store.apply(source),
   }) as unknown as ApplySlice
 }

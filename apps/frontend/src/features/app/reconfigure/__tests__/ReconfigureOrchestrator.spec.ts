@@ -6,14 +6,13 @@ import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import { text } from '@shared/i18n/message'
 import type { Notification } from '@/lib/bus'
 import { applySlice } from '@/store/slices'
+import { stubbedSlice } from '@/tests/reconfigureShell'
 import { useReconfigure, type ReconfigureContext } from '../context'
 import ReconfigureOrchestrator from '../ReconfigureOrchestrator.vue'
 
 enableAutoUnmount(afterEach)
 
 const saved = (what: string): Notification => ({ severity: 'success', message: text(what) })
-const slice = (id: string, run: () => Promise<unknown> = async () => ({ status: 'ok' })) =>
-  applySlice({ applied: 'routing.routes.apply.applied', id, run })
 
 let router: Router
 /** What a view inside the app shell sees. */
@@ -87,9 +86,9 @@ describe('ReconfigureOrchestrator', () => {
 
   describe('what the page on screen has', () => {
     it('is the sources the route declares that are not idle', async () => {
-      slice('apply:unbound').mark(saved('Saved lan.'))
-      slice('apply:unbound-dnsbl')
-      slice('apply:kea').mark()
+      stubbedSlice('apply:unbound').mark(saved('Saved lan.'))
+      stubbedSlice('apply:unbound-dnsbl')
+      stubbedSlice('apply:kea').mark()
       mountShell()
       expect(ids(ctx.page.value)).toEqual(['apply:unbound'])
       expect(ctx.page.value[0]).toMatchObject({
@@ -108,8 +107,8 @@ describe('ReconfigureOrchestrator', () => {
     })
 
     it('has every source, with its pages, however the route is', async () => {
-      slice('apply:unbound').mark()
-      slice('apply:kea').mark()
+      stubbedSlice('apply:unbound').mark()
+      stubbedSlice('apply:kea').mark()
       mountShell()
       await router.push('/other')
       expect(ids(ctx.all.value)).toEqual(['apply:unbound', 'apply:kea'])
@@ -122,7 +121,11 @@ describe('ReconfigureOrchestrator', () => {
     })
 
     it('leaves out what no page declares', () => {
-      slice('settings:something').mark()
+      applySlice({
+        id: 'settings:something',
+        applied: 'routing.routes.apply.applied',
+        run: async () => ({ status: 'ok' }),
+      }).mark()
       mountShell()
       expect(ctx.all.value).toEqual([])
       expect(ctx.count.value).toBe(0)
@@ -132,7 +135,7 @@ describe('ReconfigureOrchestrator', () => {
   describe('how applying goes', () => {
     it('is pending, applying, success until dismissed, then idle', async () => {
       let finish!: () => void
-      const unbound = slice(
+      const unbound = stubbedSlice(
         'apply:unbound',
         () => new Promise((resolve) => (finish = () => resolve({ status: 'ok' })))
       )
@@ -154,7 +157,7 @@ describe('ReconfigureOrchestrator', () => {
     })
 
     it('shows a success also when something else applied it, e.g. a button of a view', async () => {
-      const unbound = slice('apply:unbound')
+      const unbound = stubbedSlice('apply:unbound')
       unbound.mark()
       mountShell()
       await unbound.apply()
@@ -162,7 +165,7 @@ describe('ReconfigureOrchestrator', () => {
     })
 
     it('goes back to pending when something is saved after a success', async () => {
-      const unbound = slice('apply:unbound')
+      const unbound = stubbedSlice('apply:unbound')
       unbound.mark()
       mountShell()
       await unbound.apply()
@@ -172,7 +175,9 @@ describe('ReconfigureOrchestrator', () => {
 
     it('keeps an error until the next apply, and leaving the page does not lose it', async () => {
       let fails = true
-      const unbound = slice('apply:unbound', async () => ({ status: fails ? 'failed' : 'ok' }))
+      const unbound = stubbedSlice('apply:unbound', async () => ({
+        status: fails ? 'failed' : 'ok',
+      }))
       unbound.mark(saved('Saved lan.'))
       mountShell()
       await ctx.apply('apply:unbound')
@@ -190,8 +195,14 @@ describe('ReconfigureOrchestrator', () => {
 
     it('applies in order, and stops at the first failure', async () => {
       const calls: string[] = []
-      slice('apply:unbound', async () => (calls.push('records'), { status: 'failed' })).mark()
-      slice('apply:unbound-dnsbl', async () => (calls.push('blocklists'), { status: 'ok' })).mark()
+      stubbedSlice(
+        'apply:unbound',
+        async () => (calls.push('records'), { status: 'failed' })
+      ).mark()
+      stubbedSlice(
+        'apply:unbound-dnsbl',
+        async () => (calls.push('blocklists'), { status: 'ok' })
+      ).mark()
       mountShell()
       const results = await ctx.apply(['apply:unbound', 'apply:unbound-dnsbl'])
       expect(results.map((r) => r.ok)).toEqual([false])
@@ -203,8 +214,8 @@ describe('ReconfigureOrchestrator', () => {
     it('tells a view that its source applied, and not another failing', async () => {
       const done = vi.fn()
       const failed = vi.fn()
-      slice('apply:unbound').mark()
-      slice('apply:unbound-dnsbl', async () => ({ status: 'failed' })).mark()
+      stubbedSlice('apply:unbound').mark()
+      stubbedSlice('apply:unbound-dnsbl', async () => ({ status: 'failed' })).mark()
       mountShell({ id: 'apply:unbound', onDone: done, onFail: failed })
       await ctx.apply('apply:unbound-dnsbl')
       expect(done).not.toHaveBeenCalled()
@@ -219,7 +230,7 @@ describe('ReconfigureOrchestrator', () => {
     it('tells a view that its source failed to apply', async () => {
       const done = vi.fn()
       const failed = vi.fn()
-      slice('apply:unbound', async () => ({ status: 'failed' })).mark()
+      stubbedSlice('apply:unbound', async () => ({ status: 'failed' })).mark()
       mountShell({ id: 'apply:unbound', onDone: done, onFail: failed })
       await ctx.apply('apply:unbound')
       expect(failed).toHaveBeenCalledOnce()
@@ -228,7 +239,7 @@ describe('ReconfigureOrchestrator', () => {
 
     it('stops telling a view that has gone', async () => {
       const done = vi.fn()
-      slice('apply:unbound').mark()
+      stubbedSlice('apply:unbound').mark()
       mountShell({ id: 'apply:unbound', onDone: done })
       show.value = false
       await nextTick()
@@ -238,7 +249,7 @@ describe('ReconfigureOrchestrator', () => {
 
     it('tells it also when the source itself was applied, not through the context', async () => {
       const done = vi.fn()
-      const unbound = slice('apply:unbound')
+      const unbound = stubbedSlice('apply:unbound')
       unbound.mark()
       mountShell({ id: 'apply:unbound', onDone: done })
       await unbound.apply()

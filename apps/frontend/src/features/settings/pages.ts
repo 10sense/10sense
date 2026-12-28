@@ -1,14 +1,17 @@
 import type { ParseKeys } from 'i18next'
-import type { SourceDecl } from '@/features/app/reconfigure/registry'
+import type { Source } from '@/features/app/stores/reconfigureStore'
 import { settingsPaths } from './paths'
+import { syslogSource } from './logging/sources'
+import { jobsSource } from './scheduled-tasks/sources'
+import { tunablesSource } from './tunables/sources'
 
 export interface SettingsPageDef {
   /** The page's heading, the same on each of its tabs. */
   titleKey: ParseKeys
   /** Accessible name of the tab bar. */
   viewsKey?: ParseKeys
-  /** What a page applies: see `SourceDecl`. A page without any applies on save. */
-  sources?: SourceDecl[]
+  /** What a page applies: see `Source`. A page without any applies on save. */
+  sources?: readonly Source[]
   tabs: { labelKey: ParseKeys; to: string }[]
   /** Where a page without tabs is. */
   to?: string
@@ -36,7 +39,7 @@ export const settingsPages = {
   },
   hardware: {
     titleKey: 'settings.hardware.title',
-    sources: [{ id: 'apply:tunables' }],
+    sources: [tunablesSource],
     viewsKey: 'settings.hardware.views',
     tabs: [
       { labelKey: 'settings.hardware.tabs.performance', to: settingsPaths.hardwarePerformance },
@@ -46,7 +49,7 @@ export const settingsPages = {
   },
   logging: {
     titleKey: 'settings.logging.title',
-    sources: [{ id: 'apply:syslog' }],
+    sources: [syslogSource],
     viewsKey: 'settings.logging.views',
     tabs: [
       { labelKey: 'settings.logging.tabs.local', to: settingsPaths.loggingLocal },
@@ -130,7 +133,7 @@ export const settingsPages = {
   },
   'scheduled-tasks': {
     titleKey: 'settings.scheduled_tasks.title',
-    sources: [{ id: 'apply:jobs' }],
+    sources: [jobsSource],
     tabs: [],
     to: settingsPaths.scheduledTasks,
   },

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { msg } from '@shared/i18n/message'
 import { VlanSearchSchema } from '@shared/zod/interfaces/devices.dto'
 import { deviceRecords } from '../deviceRecords'
+import { vlanSource } from '../../sources'
 import { vlanModel } from '../models'
 
 export interface Vlan {
@@ -23,7 +24,6 @@ export const useVlanStore = defineStore('interfaces/devices/vlan', () =>
       set: '/interfaces/vlan_settings/set_item/{uuid}',
       add: '/interfaces/vlan_settings/add_item',
       del: '/interfaces/vlan_settings/del_item/{uuids}',
-      reconfigure: '/interfaces/vlan_settings/reconfigure',
     },
     node: 'vlan',
     model: vlanModel,
@@ -47,8 +47,7 @@ export const useVlanStore = defineStore('interfaces/devices/vlan', () =>
       removed: (name) => msg('interfaces.devices.vlan.notify.removed', { name }),
       created: 'interfaces.devices.vlan.notify.created',
       saved: 'interfaces.devices.vlan.notify.saved',
-      applied: 'interfaces.devices.vlan.applied',
     },
-    applyId: 'vlan',
+    source: vlanSource,
   })
 )

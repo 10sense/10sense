@@ -3,6 +3,7 @@ import { InterfacesGreGreItem } from '@shared/api/generated/rules/interfaces'
 import { msg } from '@shared/i18n/message'
 import { GreSearchSchema } from '@shared/zod/interfaces/devices.dto'
 import { deviceRecords, firstOf } from '../deviceRecords'
+import { greSource } from '../../sources'
 import { greModel } from '../models'
 import { linkAddressesSlice } from '../linkAddresses'
 
@@ -26,7 +27,6 @@ export const useGreStore = defineStore('interfaces/devices/gre', () => ({
       set: '/interfaces/gre_settings/set_item/{uuid}',
       add: '/interfaces/gre_settings/add_item',
       del: '/interfaces/gre_settings/del_item/{uuids}',
-      reconfigure: '/interfaces/gre_settings/reconfigure',
     },
     node: 'gre',
     model: greModel,
@@ -50,9 +50,8 @@ export const useGreStore = defineStore('interfaces/devices/gre', () => ({
       removed: (name) => msg('interfaces.tunnels.gre.notify.removed', { name }),
       created: 'interfaces.tunnels.gre.notify.created',
       saved: 'interfaces.tunnels.gre.notify.saved',
-      applied: 'interfaces.tunnels.gre.applied',
     },
-    applyId: 'gre',
+    source: greSource,
   }),
   addresses: linkAddressesSlice(
     '/interfaces/gre_settings/get_if_options',

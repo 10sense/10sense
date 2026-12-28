@@ -1,14 +1,15 @@
 import type { ParseKeys } from 'i18next'
-import type { SourceDecl } from '@/features/app/reconfigure/registry'
+import type { Source } from '@/features/app/stores/reconfigureStore'
 import { vpnPaths } from './paths'
+import { ipsecSource, openvpnSource, wireguardSource } from './sources'
 
 interface VpnPageDef {
   /** The page's heading, the same on each of its tabs. */
   titleKey: ParseKeys
   /** Accessible name of the tab bar. */
   viewsKey: ParseKeys
-  /** What a page applies: see `SourceDecl`. A page without any applies on save. */
-  sources?: SourceDecl[]
+  /** What a page applies: see `Source`. A page without any applies on save. */
+  sources?: readonly Source[]
   tabs: { labelKey: ParseKeys; to: string }[]
 }
 
@@ -27,7 +28,7 @@ export const vpnPages = {
   },
   wireguard: {
     titleKey: 'vpn.wireguard.title',
-    sources: [{ id: 'apply:wireguard' }],
+    sources: [wireguardSource],
     viewsKey: 'vpn.wireguard.views',
     tabs: [
       { labelKey: 'vpn.wireguard.tabs.instances', to: vpnPaths.wireguardInstances },
@@ -37,7 +38,7 @@ export const vpnPages = {
   },
   openvpn: {
     titleKey: 'vpn.openvpn.title',
-    sources: [{ id: 'apply:openvpn' }],
+    sources: [openvpnSource],
     viewsKey: 'vpn.openvpn.views',
     tabs: [
       { labelKey: 'vpn.openvpn.tabs.instances', to: vpnPaths.openvpnInstances },
@@ -49,7 +50,7 @@ export const vpnPages = {
   },
   ipsec: {
     titleKey: 'vpn.ipsec.title',
-    sources: [{ id: 'apply:ipsec' }],
+    sources: [ipsecSource],
     viewsKey: 'vpn.ipsec.views',
     tabs: [
       { labelKey: 'vpn.ipsec.tabs.connections', to: vpnPaths.ipsecConnections },

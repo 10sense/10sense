@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * In the top bar, on every page: how many sources have changes to apply, and a
- * menu that lists them by page, each a link to the page. It doesn't apply: a
- * source can only be applied once its page has loaded.
+ * menu that lists them by page, each a link to the page, which has the button
+ * that applies them.
  */
 import { computed } from 'vue'
 import { useDisplay } from 'vuetify'

@@ -3,6 +3,7 @@ import { InterfacesGifGifItem } from '@shared/api/generated/rules/interfaces'
 import { msg } from '@shared/i18n/message'
 import { GifSearchSchema } from '@shared/zod/interfaces/devices.dto'
 import { deviceRecords, firstOf } from '../deviceRecords'
+import { gifSource } from '../../sources'
 import { gifModel } from '../models'
 import { linkAddressesSlice } from '../linkAddresses'
 
@@ -26,7 +27,6 @@ export const useGifStore = defineStore('interfaces/devices/gif', () => ({
       set: '/interfaces/gif_settings/set_item/{uuid}',
       add: '/interfaces/gif_settings/add_item',
       del: '/interfaces/gif_settings/del_item/{uuids}',
-      reconfigure: '/interfaces/gif_settings/reconfigure',
     },
     node: 'gif',
     model: gifModel,
@@ -50,9 +50,8 @@ export const useGifStore = defineStore('interfaces/devices/gif', () => ({
       removed: (name) => msg('interfaces.tunnels.gif.notify.removed', { name }),
       created: 'interfaces.tunnels.gif.notify.created',
       saved: 'interfaces.tunnels.gif.notify.saved',
-      applied: 'interfaces.tunnels.gif.applied',
     },
-    applyId: 'gif',
+    source: gifSource,
   }),
   addresses: linkAddressesSlice(
     '/interfaces/gif_settings/get_if_options',
