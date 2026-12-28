@@ -1,5 +1,37 @@
 # os-10sense
 
+## 0.23.0
+
+### Minor Changes
+
+- 94cda25: Report a bug from the top bar: it opens a GitHub issue with the versions and the page already filled in.
+- 58c5708: The dashboard has every widget of the OPNsense dashboard and can be edited: widgets can be added, removed, duplicated, moved, resized and configured, and the layout is saved to your OPNsense user, so it is the same in both web interfaces.
+
+### Patch Changes
+
+- 9b7e646: The alias drawer now says when the countries, user groups or aliases to choose from could not be loaded.
+- b3dd816: The aliases page now says when the number of table entries could not be loaded, and Refresh updates it.
+- 055140b: Apply changes now works on every tab of a page after a reload.
+- bcf2968: Captive portal templates no longer show as unused when the zones could not be loaded; the list says why instead, and the template's drawer leaves out "Used by".
+- 23fa215: The category filter of firewall rules, NAT and aliases now says when the categories could not be loaded.
+- d26a0bf: Certificates no longer show a wrong issuer when the authorities could not be loaded; the list says why instead.
+- 2aadd2f: The live firewall log now says when its filter templates or the interface names could not be loaded.
+- 08d935c: Forms and views ask again for a list of choices that failed to load, and no longer ask for it twice at once.
+- 0c8b6fa: Unbound overrides now say why CSV import and export are not available instead of hiding the buttons.
+- fbaa917: The interfaces overview now says when it could not check for changes waiting to be applied.
+- aca24ea: The logo lines up with the icons in the navigation rail.
+- 59c9135: Error messages about applying settings or controlling a service go away when you try again.
+- cc26b68: Host names that could not be looked up are now looked up again after two minutes.
+- b482658: Firewall rules and NAT now say when network or port names could not be loaded.
+- 4978688: Firewall rules now say when the list of interfaces could not be loaded, and no longer warn that an interface has no rules when that is not known.
+- 09ee730: Pressing Save on a form that cannot be saved shows what to correct and goes to the first such field, and an existing record shows it as soon as it opens.
+- 89f052a: Intrusion detection, Unbound forwarding and the Dnsmasq tag filter now say when part of the page could not be loaded.
+- 5b8d219: Service controls stay visible, but disabled, when the service's status cannot be read.
+- 930aa67: Pages ask again for a service's settings that failed to load, and no longer ask for them twice at once.
+- 6737382: Pages that depend on the OPNsense version now notice a firmware update without reloading the browser.
+- 38e2548: The GIF and GRE drawers now say when the addresses for the local end could not be loaded.
+- 30be63f: Creating captive portal vouchers now says when the firewall's answer could not be read.
+
 ## 0.22.1
 
 ### Patch Changes
