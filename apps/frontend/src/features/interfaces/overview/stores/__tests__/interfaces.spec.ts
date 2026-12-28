@@ -1,12 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
-const api = vi.hoisted(() => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+const api = vi.hoisted(() => ({
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+  postSearch: vi.fn(),
+  RECONFIGURE_TIMEOUT: 0,
+}))
 vi.mock('@/lib/api', () => api)
 
 import { assignmentApplies, type Assignment } from '../../assignmentForm'
 import { useInterfacesAssignmentStore } from '../assignment'
 import { useInterfacesOverviewStore } from '../overview'
+import { rendered } from '@/tests/messages'
 
 const option = (value: string, selected = 0) => ({ value, selected })
 
@@ -155,9 +161,36 @@ describe('Interfaces stores', () => {
   it('marks changes pending that the firewall has not applied', async () => {
     api.getJson.mockResolvedValue({ status: 'pending' })
     const store = useInterfacesAssignmentStore()
-    await store.checkPending()
+    await store.pending.load()
     expect(api.getJson).toHaveBeenCalledWith('/interfaces/assignment/pending')
     expect(store.apply.pending).toBe(true)
+  })
+
+  it('does not take changes that are being applied for pending ones', async () => {
+    let applied!: (answer: unknown) => void
+    api.postJson.mockReturnValue(new Promise((resolve) => (applied = resolve)))
+    api.getJson.mockResolvedValue({ status: 'pending' })
+    api.postSearch.mockResolvedValue({ rows: [] })
+    const store = useInterfacesAssignmentStore()
+    store.apply.mark()
+    const applying = store.apply.apply()
+    await store.pending.load()
+    applied({ status: 'ok' })
+    expect(await applying).toMatchObject({ ok: true })
+    expect(store.apply.pending).toBe(false)
+  })
+
+  it.each([
+    ['fails', () => api.getJson.mockRejectedValue(new Error('down'))],
+    ['gives a malformed answer', () => api.getJson.mockResolvedValue([])],
+  ])('says so and marks nothing when the check for them %s', async (_, answer) => {
+    answer()
+    const store = useInterfacesAssignmentStore()
+    await store.pending.load()
+    expect(rendered(store.pending.error)).toContain(
+      'Could not check for changes waiting to be applied.'
+    )
+    expect(store.apply.pending).toBe(false)
   })
 
   it('applies the fields of the configuration types only', () => {

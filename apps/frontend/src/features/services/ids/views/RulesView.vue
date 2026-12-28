@@ -27,6 +27,11 @@ const { list, metadata, toggle, setMany } = rules
 const { t } = useTranslation()
 onMounted(() => void metadata.load())
 
+function refresh() {
+  void list.reload()
+  void metadata.load()
+}
+
 const actionLabel = (action: string) =>
   action === 'drop'
     ? t('services.intrusion_detection.actions.drop')
@@ -96,7 +101,7 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
   <TabPage>
     <IdsGate />
     <TableContainer
-      :error="list.error"
+      :error="list.error ?? metadata.error"
       :empty="empty"
     >
       <template #empty>{{ $t('services.intrusion_detection.rules.empty') }}</template>
@@ -105,7 +110,7 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
           :table="table"
           refreshable
           :loading="list.loading"
-          @refresh="list.reload()"
+          @refresh="refresh"
         >
           <SearchField v-model="rules.filters.search" />
           <label

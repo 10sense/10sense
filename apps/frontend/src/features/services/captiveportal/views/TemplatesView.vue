@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -17,16 +17,18 @@ const store = useCaptivePortalTemplatesStore()
 const zones = useCaptivePortalZonesStore()
 onMounted(() => {
   void store.list.load()
-  if (!zones.list.loaded && !zones.list.loading) void zones.list.load()
+  void zones.list.load()
 })
+/** The list also says which zones use a template, so it needs both. */
+const error = computed(() => store.list.error ?? zones.list.error)
 
-const usedBy = (id: string) => store.usedBy.get(id) ?? []
+const usedBy = (id: string) => store.usedBy?.get(id) ?? []
 </script>
 
 <template>
   <TabPage>
     <TableContainer
-      :error="store.list.error"
+      :error="error"
       :empty="store.list.empty"
     >
       <template #empty>{{ $t('services.captive_portal.templates.empty') }}</template>
@@ -53,7 +55,7 @@ const usedBy = (id: string) => store.usedBy.get(id) ?? []
           <td>
             <template v-if="usedBy(row.id).length">{{ formatList(usedBy(row.id)) }}</template>
             <span
-              v-else
+              v-else-if="store.usedBy"
               class="text-disabled"
               >–</span
             >
