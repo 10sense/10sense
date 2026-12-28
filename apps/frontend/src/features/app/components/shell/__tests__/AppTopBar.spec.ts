@@ -186,3 +186,13 @@ describe('AppTopBar', () => {
     expect(entry(menu, 'Edit instances').attributes('href')).toBe('/multiadmin')
   })
 })
+
+describe('AppTopBar bug report', () => {
+  it.each([true, false])('is offered in every build (multi-admin: %s)', async (multi) => {
+    mode.multi = multi
+    vi.mocked(listInstances).mockResolvedValue([])
+    const wrapper = await topBar()
+    expect(wrapper.find('button[aria-label="Report a bug"]').exists()).toBe(true)
+    mode.multi = false
+  })
+})
