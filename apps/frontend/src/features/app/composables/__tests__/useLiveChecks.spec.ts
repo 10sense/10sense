@@ -45,4 +45,15 @@ describe('useLiveChecks', () => {
     )
     expect(errors.value).toEqual({ port: 'Enter a port from 1 to 65535.' })
   })
+
+  it('shows every failure once told to reveal them', () => {
+    const saved = { domain: '', port: '53' }
+    const reveal = ref(false)
+    const { errors } = withSetup(() =>
+      useLiveChecks(ref<ModelValues>({ ...saved }), saved, validator, [], () => reveal.value)
+    )
+    expect(errors.value).toEqual({})
+    reveal.value = true
+    expect(errors.value).toEqual({ domain: 'Enter a value.' })
+  })
 })

@@ -12,7 +12,11 @@ const validator = modelValidator(
 )
 
 /** Mounts the checks, and a child that reads what they provide. */
-function setup(saved: ModelValues, verify?: (form: ModelValues) => Promise<FieldMessages | null>) {
+function setup(
+  saved: ModelValues,
+  verify?: (form: ModelValues) => Promise<FieldMessages | null>,
+  stored = false
+) {
   const values = ref<ModelValues | null>({ ...saved })
   const validations = ref<Record<string, string>>({})
   let checks!: ReturnType<typeof useFormChecks<ModelValues>>
@@ -29,6 +33,7 @@ function setup(saved: ModelValues, verify?: (form: ModelValues) => Promise<Field
           validator,
           verify: () => verify,
           validations,
+          stored: () => stored,
         })
         return () => h(Child)
       },
@@ -158,5 +163,39 @@ describe('useFormChecks', () => {
     values.value = { ...values.value!, ips: ['x'] }
     await nextTick()
     expect(checks.errors.value.ips).toBe('Not an address.')
+  })
+
+  it('shows from the start why a stored record is refused', () => {
+    const empty = { domain: '', port: '53', ips: [] }
+    expect(setup(empty).checks.errors.value).toEqual({})
+    expect(setup(empty, undefined, true).checks.errors.value).toEqual({ domain: 'Enter a value.' })
+  })
+
+  it('shows every message after an attempt to save, until the values go', async () => {
+    const saved = { domain: '', port: '', ips: [] }
+    const { values, checks, context } = setup(saved)
+    expect(context().attempts.value).toBe(0)
+    context().reveal()
+    expect(checks.attempts.value).toBe(1)
+    expect(context().errorOf('domain')).toBe('Enter a value.')
+    // It stays while another field is edited.
+    values.value = { ...values.value!, port: '80' }
+    await nextTick()
+    expect(checks.errors.value).toEqual({ domain: 'Enter a value.' })
+
+    values.value = null
+    await nextTick()
+    values.value = { ...saved }
+    await nextTick()
+    expect(checks.attempts.value).toBe(0)
+    expect(checks.errors.value).toEqual({})
+  })
+
+  it('does not reveal a rule of the model that the firewall does not hold the save for', async () => {
+    const { checks } = setup({ domain: '', port: '53', ips: [] }, async () => ({}), true)
+    await flushPromises()
+    checks.reveal()
+    expect(checks.errors.value).toEqual({})
+    expect(checks.required.value).toEqual(['domain'])
   })
 })

@@ -4,7 +4,7 @@ import { createPinia, setActivePinia, type Pinia } from 'pinia'
 import { hasUnsavedChanges } from '@/tests/unsavedChanges'
 import { getJson, postJson } from '@/lib/api'
 import { expectListedFields, isOpen, panelOf, toggle } from '@/tests/advancedPanels'
-import { INVALID_HINT, isHeld, saveHint, verified } from '@/tests/saveButton'
+import { INVALID_HINT, isHeld, saveButton, saveHint, verified } from '@/tests/saveButton'
 import { useLinkStore } from '../../stores/link'
 import { usePppListStore } from '../../stores/ppps'
 import LinkEditor from '../LinkEditor.vue'
@@ -117,6 +117,51 @@ describe('LinkEditor', () => {
     $<HTMLButtonElement>('[aria-label="Remove 10.0.0.1"]')!.click()
     await vi.waitFor(() => expect(field()).toContain(message))
     expect(text(all('[role=tab]')[0])).toContain('to correct')
+  })
+
+  it("shows a port's message after an attempt to save, on its tab, which opens", async () => {
+    const message = 'A valid gateway IP address must be specified.'
+    vi.mocked(postJson).mockImplementation(async (path) =>
+      String(path).includes('validate')
+        ? { result: 'failed', validations: { 'ppp.gateway.1': message } }
+        : { result: 'saved' }
+    )
+    await open()
+    await choose('type', 'PPTP')
+    await tick('LAN')
+    await tick('em1')
+    await vi.waitFor(() => expect(saveHint()).toBe(INVALID_HINT))
+    const field = () => text(input('gateway-1')!.closest('.field'))
+    expect(field()).not.toContain(message)
+
+    saveButton().click()
+    // The other tab is drawn first, which takes over a second on a busy machine.
+    await vi.waitFor(() => expect(document.activeElement).toBe(input('gateway-1')), {
+      timeout: 4000,
+    })
+    expect(field()).toContain(message)
+    expect(all('[role=tab]').map((tab) => tab.getAttribute('aria-selected'))).toEqual([
+      'false',
+      'true',
+    ])
+    const saves = vi.mocked(postJson).mock.calls.filter(([path]) => path === '/tensense/ppps/add')
+    expect(saves).toEqual([])
+  })
+
+  it("shows the message of a stored link's port at once, of one just added not yet", async () => {
+    const message = 'A valid gateway IP address must be specified.'
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: { 'ppp.gateway.0': message, 'ppp.gateway.1': message },
+    })
+    await open('pppoe1')
+    const field = (i: number) => text(input(`gateway-${i}`)!.closest('.field'))
+    await vi.waitFor(() => expect(field(0)).toContain(message))
+    // The ports stay in the order of the list: the stored em1 is now the second.
+    await tick('LAN')
+    await verified()
+    expect(field(1)).toContain(message)
+    expect(field(0)).not.toContain(message)
   })
 
   it("shows a port's message on its own tab only", async () => {

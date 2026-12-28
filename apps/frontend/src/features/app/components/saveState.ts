@@ -12,7 +12,11 @@ export interface SaveFlags {
   invalid?: boolean
 }
 
-/** What Save shows; it submits only when `ready`. */
+/**
+ * What Save shows. A press goes through to the form when `ready`, which then
+ * saves, and when `invalid`, which then shows what to correct instead
+ * (`showFailures`); in any other state it does nothing.
+ */
 export type SaveState = 'saving' | 'blocked' | 'clean' | 'verifying' | 'invalid' | 'ready'
 
 /**

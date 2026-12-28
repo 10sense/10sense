@@ -42,4 +42,14 @@ describe('RefreshFrequencyField', () => {
     await inputs(wrapper)[0]!.setValue('soon')
     expect(wrapper.props('modelValue')).toBe('soon')
   })
+
+  it('marks both fields invalid with a message', async () => {
+    const wrapper = mountField('')
+    expect(wrapper.find('[aria-invalid]').exists()).toBe(false)
+    await wrapper.setProps({ error: 'Not a number.' })
+    expect(inputs(wrapper).map((input) => input.attributes('aria-invalid'))).toEqual([
+      'true',
+      'true',
+    ])
+  })
 })

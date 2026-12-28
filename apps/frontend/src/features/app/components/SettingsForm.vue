@@ -14,7 +14,7 @@ import { useTranslation } from 'i18next-vue'
 import { useMessage } from '@/lib/useMessage'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import type { SettingsFormSlice } from '@/store/slices'
-import { focusField } from '../composables/focusField'
+import { focusField, showFailures } from '../composables/focusField'
 import { useFailureViewer } from '../composables/useFailureViewer'
 import { useFieldText } from '../composables/useFieldText'
 import LoadErrorNotice from './LoadErrorNotice.vue'
@@ -38,7 +38,8 @@ import { useUnsavedChanges } from '../leaveGuard'
  * summary, the "saved but not applied" notice and Save. The fields are blocked
  * while the form loads or saves. When it did not load, the reason is shown in
  * place of the fields and Save (`form.loadError`); what is saved but not applied
- * can still be applied. Leaving the tab with unsaved edits asks first
+ * can still be applied. Save while a check fails shows every message and goes to
+ * the first field with one. Leaving the tab with unsaved edits asks first
  * (`installLeaveGuard`); a drawer over the tab leaves them be.
  */
 const props = defineProps<{
@@ -198,6 +199,7 @@ const state = computed(() =>
   })
 )
 
+const formRoot = useTemplateRef<ComponentPublicInstance>('formRoot')
 const saveButton = useTemplateRef<ComponentPublicInstance>('saveButton')
 const loadNotice = useTemplateRef<{ notice: HTMLElement | null }>('loadNotice')
 const saveRow = useTemplateRef<HTMLElement>('saveRow')
@@ -225,6 +227,9 @@ function showFooter() {
 }
 
 async function submit() {
+  if (state.value === 'invalid') {
+    return showFailures(checks, formRoot.value?.$el as HTMLElement | undefined)
+  }
   // Enter in a field comes here without Save.
   if (state.value !== 'ready') return
   submitted.value = true
@@ -243,6 +248,7 @@ function applyAgain() {
 <template>
   <!-- Vuetify only shows the messages (`useFormChecks`): Save goes by our checks, not v-form's. -->
   <v-form
+    ref="formRoot"
     :readonly="isBlocked"
     @submit.prevent="submit"
   >

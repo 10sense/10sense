@@ -59,6 +59,7 @@ const describedBy = computed(
     tabindex="-1"
     :disabled="disabled"
     :aria-describedby="describedBy"
+    :aria-invalid="error && options.length === 0 ? 'true' : undefined"
   >
     <legend
       :id="`${id}-legend`"

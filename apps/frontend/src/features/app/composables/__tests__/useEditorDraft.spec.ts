@@ -166,6 +166,28 @@ describe('useEditorDraft draft', () => {
   })
 })
 
+describe('useEditorDraft messages on load', () => {
+  const missing = { name: 'A name is required.' }
+  beforeEach(() => {
+    read.mockImplementation(async (id) => ({ id: id ?? null, form: { name: '', host: 'h' } }))
+    editor.verify = async () => missing
+  })
+
+  it('shows at once why the firewall refuses an existing record as it is stored', async () => {
+    await openAt('/list/edit/a')
+    expect(drawer.invalid.value).toBe(true)
+    expect(drawer.required.value).toEqual(['name'])
+    expect(drawer.errors.value).toEqual(missing)
+  })
+
+  it('only marks the empty required fields of a new record', async () => {
+    await openAt('/list/create')
+    expect(drawer.invalid.value).toBe(true)
+    expect(drawer.required.value).toEqual(['name'])
+    expect(drawer.errors.value).toEqual({})
+  })
+})
+
 describe('useEditorDraft dirty', () => {
   it('is false until loaded, true while a value differs, false once it is changed back', async () => {
     const slow = deferred<Detail>()

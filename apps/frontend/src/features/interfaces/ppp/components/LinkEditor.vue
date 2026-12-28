@@ -92,13 +92,19 @@ watch(
  * The ports' values the user has edited, as `<field>/<port>`. Choosing a port
  * adds an empty value to each list, which the firewall's checks then see as a
  * change; like any other field, an empty one shows its message only once the
- * user has been at it, and its marker says it is required until then.
+ * user has been at it or has tried to save, and its marker says it is required
+ * until then. A port of the stored link shows it from the start.
  */
 const edited = reactive(new Set<string>())
 /** A port's message, which the firewall gives as `<field>.<i>`, by the port's place. */
 function portError(field: PortField, i: number) {
   const port = form.draft?.ports[i] ?? ''
-  const shown = (form.draft?.[field]?.[i] ?? '') !== '' || edited.has(`${field}/${port}`)
+  const isStored = props.id !== undefined && (form.saved?.ports.includes(port) ?? false)
+  const shown =
+    isStored ||
+    form.attempted ||
+    (form.draft?.[field]?.[i] ?? '') !== '' ||
+    edited.has(`${field}/${port}`)
   return shown ? (form.errors[`${field}.${i}`] as string | undefined) : undefined
 }
 

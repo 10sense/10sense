@@ -24,9 +24,10 @@ function valueAt(values: Record<string, unknown>, key: string): unknown {
  * message then is `required`, and its marker says so, filled in or not; the
  * message itself shows only once the user changes the field, as
  * `useLiveChecks` does. Any other message shows at once, such as one that an
- * edit to another field caused (a forward zone needs a DNS server). `valid`
- * lists the changed fields the firewall's last answer accepts. `invalid` is
- * true while that answer has a message, to keep Save disabled.
+ * edit to another field caused (a forward zone needs a DNS server), and with
+ * `reveal` so does every one. `valid` lists the changed fields the firewall's
+ * last answer accepts. `invalid` is true while that answer has a message, to
+ * keep Save disabled.
  *
  * A message shows only while its field holds the value the firewall judged:
  * once the user edits it, it waits for the next answer rather than show one
@@ -43,6 +44,8 @@ export function useRemoteChecks<F extends object>(
   saved: MaybeRefOrGetter<F | null | undefined>,
   verify: () => ((form: F) => Promise<FieldMessages | null>) | undefined,
   skip: () => readonly string[] = () => [],
+  /** Every failing field shows its message, untouched or not. */
+  reveal: () => boolean = () => false,
   delay = 300
 ) {
   const { render } = useMessage()
@@ -139,7 +142,12 @@ export function useRemoteChecks<F extends object>(
     for (const [field, message] of Object.entries(applying.value)) {
       // Edited since it was checked: the message may no longer hold.
       if (!isSame(valueAt(now, field), valueAt(answered.value, field))) continue
-      if (changed(field) || !isEmpty(valueAt(now, field)) || !asLoaded(field, message)) {
+      if (
+        reveal() ||
+        changed(field) ||
+        !isEmpty(valueAt(now, field)) ||
+        !asLoaded(field, message)
+      ) {
         shown[field] = typeof message === 'string' ? message : render(message)
       }
     }

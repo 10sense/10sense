@@ -54,6 +54,7 @@ const chosen = computed({
       :options="labels"
       :placeholder="placeholder"
       :describedby="describedBy"
+      :invalid="!!error"
     />
   </FieldFrame>
 </template>
