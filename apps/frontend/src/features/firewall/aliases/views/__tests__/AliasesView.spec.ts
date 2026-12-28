@@ -3,6 +3,9 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
+import { httpError } from '@/tests/apiErrors'
+import OptionsSelect from '@/features/app/components/form/OptionsSelect.vue'
 import AliasesView from '../AliasesView.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
@@ -81,6 +84,16 @@ async function mountView() {
 const cells = (wrapper: Awaited<ReturnType<typeof mountView>>['wrapper']) =>
   wrapper.findAll('tbody tr').map((tr) => tr.findAll('td').map((c) => c.text()))
 
+/** The answers as before, but for `action`, which fails. */
+function failing(action: string) {
+  const answer = vi.mocked(getJson).getMockImplementation()!
+  vi.mocked(getJson).mockImplementation(async (...args) => {
+    if (String(args[0]).endsWith(action)) throw httpError(500)
+    return answer(...args)
+  })
+  return () => vi.mocked(getJson).mockImplementation(answer)
+}
+
 describe('AliasesView', () => {
   it("lists the aliases in upstream's columns", async () => {
     const { wrapper } = await mountView()
@@ -158,5 +171,37 @@ describe('AliasesView', () => {
         .mock.calls.map(([path]) => path)
         .sort()
     ).toEqual(['/firewall/alias/get_table_size', '/firewall/alias/list_categories'])
+  })
+
+  it('says why in place of the category filter when the categories did not load', async () => {
+    const recover = failing('list_categories')
+    const { wrapper } = await mountView()
+    const dots = () => wrapper.findAll('[role="rowheader"] i[role="img"]')
+    const filter = () =>
+      wrapper
+        .findAllComponents(OptionsSelect)
+        .find((select) => select.props('id') === 'firewall-aliases-categories')
+    const refresh = async () => {
+      await wrapper.get('button[aria-label="Refresh"]').trigger('click')
+      await flushPromises()
+    }
+    expect(shownErrors(wrapper)).toEqual([
+      expect.stringContaining('Could not load the categories.'),
+    ])
+    expect(cells(wrapper)).toHaveLength(2)
+    expect(dots()).toHaveLength(0)
+
+    recover()
+    await refresh()
+    expect(shownErrors(wrapper)).toEqual([])
+    expect(dots()).toHaveLength(1)
+
+    // Also after an earlier load; what was chosen stays chosen.
+    filter()!.vm.$emit('update:modelValue', ['c1'])
+    failing('list_categories')
+    await refresh()
+    expect(shownErrors(wrapper)).toHaveLength(1)
+    expect(dots()).toHaveLength(0)
+    expect(filter()!.props('modelValue')).toEqual(['c1'])
   })
 })

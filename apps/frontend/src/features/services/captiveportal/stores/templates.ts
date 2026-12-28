@@ -59,8 +59,12 @@ export const useCaptivePortalTemplatesStore = defineStore(
       },
     })
 
-    /** The zones that use each template, by its uuid. */
+    /**
+     * The zones that use each template, by its uuid. null while the zones are
+     * not known, also after a failed load: a template in use must not read as unused.
+     */
     const usedBy = computed(() => {
+      if (!zones.list.loaded || zones.list.error) return null
       const map = new Map<string, string[]>()
       for (const zone of zones.list.rows) {
         if (zone.template)

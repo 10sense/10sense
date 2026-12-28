@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import type { Option } from '@shared/zod/common.dto'
 import { useDnsmasqSettingsStore } from '../stores/settings'
@@ -21,7 +22,7 @@ const { t } = useTranslation()
 const tagList = useDnsmasqTagListStore()
 const settings = useDnsmasqSettingsStore()
 onMounted(() => {
-  if (!tagList.list.data) void tagList.list.load()
+  if (!tagList.list.data || tagList.list.error) void tagList.list.load()
   if (!props.noInterfaces && !settings.form.saved && !settings.form.loading) {
     void settings.form.load()
   }
@@ -75,43 +76,45 @@ const width = computed(() => {
     :style="{ minWidth: width }"
     @keydown.esc.stop
   >
-    <v-autocomplete
-      :id="id"
-      v-model="model"
-      :items="items"
-      item-title="label"
-      item-value="value"
-      :placeholder="$t('services.dnsmasq.filter.placeholder')"
-      :no-data-text="$t('app.multiselect.no_matches')"
-      multiple
-      chips
-      hide-details
-    >
-      <template #chip="{ props: chipProps, internalItem: item }">
-        <v-chip
-          v-bind="chipProps"
-          :close-label="$t('app.multiselect.remove', { value: item.title })"
-          closable
-        />
-      </template>
-      <template #item="{ props: itemProps, internalItem: item }">
-        <v-list-item
-          v-bind="itemProps"
-          :title="undefined"
-        >
-          <InterfaceBadge
-            v-if="'kind' in item.raw && item.raw.kind === 'interface'"
-            :name="item.title"
+    <LoadErrorNotice :error="tagList.list.error">
+      <v-autocomplete
+        :id="id"
+        v-model="model"
+        :items="items"
+        item-title="label"
+        item-value="value"
+        :placeholder="$t('services.dnsmasq.filter.placeholder')"
+        :no-data-text="$t('app.multiselect.no_matches')"
+        multiple
+        chips
+        hide-details
+      >
+        <template #chip="{ props: chipProps, internalItem: item }">
+          <v-chip
+            v-bind="chipProps"
+            :close-label="$t('app.multiselect.remove', { value: item.title })"
+            closable
           />
-          <span v-else
-            ><v-icon
-              :icon="mdiTag"
-              class="me-1 text-medium-emphasis"
-              aria-hidden="true"
-            />{{ item.title }}</span
+        </template>
+        <template #item="{ props: itemProps, internalItem: item }">
+          <v-list-item
+            v-bind="itemProps"
+            :title="undefined"
           >
-        </v-list-item>
-      </template>
-    </v-autocomplete>
+            <InterfaceBadge
+              v-if="'kind' in item.raw && item.raw.kind === 'interface'"
+              :name="item.title"
+            />
+            <span v-else
+              ><v-icon
+                :icon="mdiTag"
+                class="me-1 text-medium-emphasis"
+                aria-hidden="true"
+              />{{ item.title }}</span
+            >
+          </v-list-item>
+        </template>
+      </v-autocomplete>
+    </LoadErrorNotice>
   </div>
 </template>
