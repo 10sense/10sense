@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import { watchDebounced } from '@vueuse/core'
 import { mdiPlus } from '@mdi/js'
@@ -17,6 +16,7 @@ import DataTable from '@/features/app/components/table/DataTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
+import { useRouteQuery } from '@/features/app/composables/useRouteQuery'
 import { counterText } from '../../aliases/models'
 import FindReferences from '../components/FindReferences.vue'
 import { entryCounters, useAliasTablesStore, type TableEntry } from '../stores/aliasTables'
@@ -27,16 +27,12 @@ import { entryCounters, useAliasTablesStore, type TableEntry } from '../stores/a
  * quick add and the lookup stay above the list, as a table may be empty.
  */
 const store = useAliasTablesStore()
-const route = useRoute()
-const router = useRouter()
 const { t } = useTranslation()
 onMounted(() => void store.tables.load())
 
+const picked = useRouteQuery('table')
 /** The table in the URL, else the first one; null while there is none. */
-const selected = computed(() => {
-  const name = route.query.table
-  return typeof name === 'string' && name ? name : (store.tables.data?.[0] ?? null)
-})
+const selected = computed(() => picked.value || (store.tables.data?.[0] ?? null))
 // The table asks for the page it shows (`update:options`): a table shown
 // anew is a new table (its `key`), on the first page; so is a new search.
 const page = ref(1)
@@ -53,10 +49,6 @@ watchDebounced(
   () => (page.value === 1 ? void store.entries.reload() : (page.value = 1)),
   { debounce: 400 }
 )
-
-function pick(name: string) {
-  void router.replace({ query: { ...route.query, table: name } })
-}
 
 /** The tables, with one from the URL that pf does not hold (now). */
 const tableOptions = computed(() => {
@@ -131,7 +123,7 @@ const table = useColumns(columns)
           :model-value="selected ?? ''"
           :options="tableOptions"
           small
-          @update:model-value="pick"
+          @update:model-value="picked = $event"
         />
       </template>
       <RefreshButton
@@ -168,7 +160,7 @@ const table = useColumns(columns)
         class="ms-auto"
         aria-hidden="true"
       />
-      <FindReferences @pick="pick" />
+      <FindReferences @pick="picked = $event" />
     </div>
     <ActionError :action="store.add" />
     <ActionError :action="store.flush" />

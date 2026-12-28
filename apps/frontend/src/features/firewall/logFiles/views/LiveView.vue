@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter, type LocationQueryValue } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import { mdiAutorenew, mdiDns, mdiMenuDown } from '@mdi/js'
 import TabPage from '@/features/app/components/TabPage.vue'
@@ -12,6 +12,7 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
+import { useRouteQuery } from '@/features/app/composables/useRouteQuery'
 import { formatDateTime, formatNumber } from '@/lib/format'
 import DirectionIcon from '../../components/DirectionIcon.vue'
 import { editPath, firewallPaths } from '../../paths'
@@ -39,28 +40,23 @@ import { historySizes, useLiveLogStore, type HistorySize } from '../stores/liveL
  */
 const store = useLiveLogStore()
 const route = useRoute()
-const router = useRouter()
 const { t } = useTranslation()
 
 onMounted(() => {
   if (store.interfaces.data === null) void store.interfaces.load()
 })
 
-const list = (value: LocationQueryValue | LocationQueryValue[] | undefined) =>
-  (Array.isArray(value) ? value : [value]).filter((v): v is string => typeof v === 'string')
-const filters = computed<LiveFilter[]>({
-  get: () => list(route.query.filter).flatMap((text) => parseFilter(text) ?? []),
-  set: (value) => void router.replace({ query: { ...route.query, filter: value.map(filterText) } }),
+const filters = useRouteQuery<LiveFilter[]>('filter', {
+  parse: (texts) => texts.flatMap((text) => parseFilter(text) ?? []),
+  format: (value) => value.map(filterText),
 })
-const any = computed<boolean>({
-  get: () => route.query.any === '1',
-  set: (value) => void router.replace({ query: { ...route.query, any: value ? '1' : undefined } }),
+const any = useRouteQuery<boolean>('any', {
+  parse: ([value]) => value === '1',
+  format: (value) => (value ? '1' : undefined),
 })
-/** A template's filters: in one replace, as a second would start from the old query. */
 function applyTemplate(value: LiveFilter[], matchAny: boolean) {
-  void router.replace({
-    query: { ...route.query, filter: value.map(filterText), any: matchAny ? '1' : undefined },
-  })
+  filters.value = value
+  any.value = matchAny
 }
 const search = ref('')
 const lookup = ref(false)

@@ -1,6 +1,6 @@
 import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
 import { watchDebounced } from '@vueuse/core'
+import { useRouteQuery } from '@/features/app/composables/useRouteQuery'
 import type { PagedSlice } from '@/store/slices'
 
 /** A list the firewall pages, searched and filtered by a rule: its store's state. */
@@ -18,13 +18,7 @@ interface FilteredList {
  * search starts again on the first page.
  */
 export function usePagedFilters(store: FilteredList, list: PagedSlice<unknown>) {
-  const route = useRoute()
-  const router = useRouter()
-  const rule = computed({
-    get: () => (typeof route.query.rule === 'string' ? route.query.rule : ''),
-    set: (label: string) =>
-      void router.replace({ query: { ...route.query, rule: label || undefined } }),
-  })
+  const rule = useRouteQuery('rule')
 
   const page = ref(1)
   const restart = () => (page.value === 1 ? void list.reload() : (page.value = 1))
