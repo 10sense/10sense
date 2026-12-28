@@ -148,9 +148,11 @@ export const useCaptivePortalVouchersStore = defineStore('services/captive-porta
         },
         { provider: server }
       )
-      const parsed = GeneratedVouchersSchema.safeParse(response)
-      if (!parsed.success || parsed.data.length === 0) return []
-      saveText(vouchersCsv(parsed.data), `${group.toLowerCase() || 'vouchers'}.csv`)
+      // Refused, without a reason.
+      if (StatusResultSchema.safeParse(response).data?.status === 'error') return []
+      const vouchers = GeneratedVouchersSchema.parse(response)
+      if (vouchers.length === 0) return []
+      saveText(vouchersCsv(vouchers), `${group.toLowerCase() || 'vouchers'}.csv`)
       await list.load()
     },
   })
