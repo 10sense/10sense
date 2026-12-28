@@ -82,7 +82,7 @@ test('the recordings say which pages save', () => {
 
 /** Opens the form and edits it. */
 async function edited(page: Page, { route, place, record }: Subject) {
-  const { api, errors } = await open(page, route)
+  const { api, errors } = await open(page, route, ...(record?.after ? [record.after] : []))
   api.offer = record?.offers ?? null
   await visit(page, route)
   expect(await settle(page, api), 'the replay itself does not settle').toEqual([])

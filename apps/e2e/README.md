@@ -6,7 +6,7 @@ The app runs in Chromium from a build. Its API requests are answered from record
 
 ## Run
 
-1. `pnpm inventory` finds the app's pages by following its links on the dev firewall, and writes them to `src/routes.json` (committed). Run it again when pages were added. Links to single records go to `.recordings/records.json`: `pnpm record` takes up to three edit drawers of each type from there.
+1. `pnpm inventory` finds the app's pages by following its links on the dev firewall, and writes them to `src/routes.json` (committed). Run it again when pages were added, and look at the diff: the crawl has missed 39 drawers for a new record that the lists link to, which were added by hand. Links to single records go to `.recordings/records.json`: `pnpm record` takes up to three edit drawers of each type from there.
 2. `pnpm build:app` builds the frontend into `.app/`. The cases load it from disk, without a server. Build again after a change to the frontend.
 3. `pnpm record` reads each route once from the dev firewall and saves its answers, redacted, to `.recordings/`. `E2E_RECORD_MISSING=1` records only the routes that have none yet. The answers hold the firewall's configuration: the directory is gitignored and stays local.
 4. `pnpm fuzz` runs the matrix (about 45 minutes for all of it). `pnpm fuzz -g "traffic"` runs the cases whose name matches.
@@ -40,7 +40,7 @@ A form x how its save goes: a drawer for each type of record the inventory found
 
 For a record, the edit drawer of the first of its type that can be saved is taken. A type without one on the dev firewall has its create drawer filled in instead, with the values in `src/forms.ts`: a new type needs an entry there, which a test asks for. The replay's live check keeps the messages of the empty form on the fields that were not filled in, so it can hold Save, but it takes any value: whether the firewall would is not tested.
 
-Pages whose submit button saves nothing are in `NOT_SAVED`, such drawers in `NO_RECORD` (`src/routes.ts`). `src/routes.json` lacks 39 create drawers that the lists link to (Kea subnets, Dnsmasq, IDS policies, IPsec keys, certificates and more): neither they nor their failed loads are covered. Removals, toggles, the pending changes button and service commands are not covered yet.
+Pages whose submit button saves nothing are in `NOT_SAVED`, such drawers in `NO_RECORD` (`src/routes.ts`). Removals, toggles, the pending changes button and service commands are not covered yet.
 
 ## Files
 

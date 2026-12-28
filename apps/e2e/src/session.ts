@@ -9,9 +9,9 @@ import { loadRecording } from './recording'
 import { SHELL_ROUTE } from './routes'
 
 /** A page of the app that is answered from the recordings, with what it logged. */
-export async function open(page: Page, route: string) {
-  // The route's own answers first, then the shell's for what the route's visit did not ask.
-  const api = new ReplayApi([route, SHELL_ROUTE].map(loadRecording))
+export async function open(page: Page, route: string, ...others: string[]) {
+  // The route's own answers first, then the others' for what the route's visit did not ask.
+  const api = new ReplayApi([route, ...others, SHELL_ROUTE].map(loadRecording))
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(UNCAUGHT + error.message))
   page.on('console', (message) => {

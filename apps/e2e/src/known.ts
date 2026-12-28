@@ -28,11 +28,12 @@ const KNOWN: Known[] = [
         'interfaces/virtual-devices/bridge/create',
         'routing/gateways(/create)?',
         'services/captive-portal/zones(/create)?',
-        'services/dhcp-relay/relays',
-        'services/dnsmasq/(dhcp-boot|dhcp-options|dhcp-ranges|leases|settings)',
+        'services/dhcp-relay/relays(/create)?',
+        'services/dnsmasq/(dhcp-boot|dhcp-options|dhcp-ranges)(/create)?',
+        'services/dnsmasq/(leases|settings)',
         'services/intrusion-detection/settings',
         'services/kea-dhcpv4/(leases|settings)',
-        'services/kea-dhcpv6/(leases|settings|subnets)',
+        'services/kea-dhcpv6/(leases|settings|subnets(/create)?)',
         'services/network-time/settings',
         'services/router-advertisements/interfaces(/create)?',
         'settings/management/(ssh|web)',
@@ -43,7 +44,7 @@ const KNOWN: Known[] = [
   },
   {
     oracle: 'a failed load is shown in place',
-    path: /^\/tensense\/(model|settings|ppps|auth_servers)\/validate(_modem)?(\/|$)/,
+    path: /^\/tensense\/(model|settings|ppps|auth_servers|ntp_servers)\/validate(_modem)?(\/|$)/,
     reason:
       'A live check that fails checks nothing (useRemoteChecks): the form stays usable, and saving has the firewall check again.',
   },
@@ -75,10 +76,30 @@ const KNOWN: Known[] = [
       'A failed lookup leaves the hosts nameless (lib/reverseLookup.ts): they are told by address.',
   },
   {
+    oracle: 'a failed load is shown in place',
+    path: /^\/dnsmasq\/settings\/get_tag_list$/,
+    route: /^\/services\/dnsmasq\/(hosts|dhcp-boot|dhcp-options)\/create$/,
+    reason:
+      "Only fills the list's tag filter, which says so itself (TagFilter.vue); in the recording these lists are empty, and an empty list has no filter.",
+  },
+  {
+    oracle: 'a failed load is shown in place',
+    path: /^\/kea\/dhcpv6\/search_subnet$/,
+    route: /^\/services\/kea-dhcpv6\/reservations\/create$/,
+    reason:
+      "Only tells which address fields the subnet takes: without it all show, and the firewall's messages say which (refusedFields in stores/reservations.ts).",
+  },
+  {
     oracle: "the firewall's message is at its field",
     route: /^\/services\/intrusion-detection\/rulesets$/,
     reason:
       'The firewall names the field by the model, not by the property: the notice shows it (stores/rulesets.ts).',
+  },
+  {
+    oracle: "the firewall's message is at its field",
+    route: /^\/services\/captive-portal\/vouchers\/create$/,
+    reason:
+      'The firewall never answers so: generating vouchers has no validations (VoucherController.php).',
   },
   {
     oracle: 'recovered: the page is as without the fault',

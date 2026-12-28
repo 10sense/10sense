@@ -158,7 +158,9 @@ export class ReplayApi {
           }
           const field = fieldWith(request.postData(), this.fault?.marker)
           const validations = { [field]: FIREWALL_SAYS }
-          return await route.fulfill(json(200, JSON.stringify({ result: 'failed', validations })))
+          return await route.fulfill(
+            json(200, JSON.stringify({ result: 'failed', status: 'failed', validations }))
+          )
         }
       }
       if (sent.write) return await route.fulfill(json(200, accepted(sent.path)))
@@ -222,6 +224,19 @@ function push<K, V>(map: Map<K, V[]>, key: K, value: V) {
 /** The firmware settings' own controller answers with a status, not a model's result. */
 const FIRMWARE_SET = '/api/core/firmware/set'
 
+/** Snapshots answer with a status as well, and with validations when they refuse. */
+const SNAPSHOT = /^\/api\/core\/snapshots\/(add|set)(\/|$)/
+
+/** Answers with the vouchers it made, their passwords included. */
+const VOUCHERS = /\/voucher\/generate_vouchers\//
+const VOUCHER = {
+  username: 'fuzz',
+  password: 'fuzz',
+  vouchergroup: 'fuzz',
+  validity: 14400,
+  expirytime: 0,
+}
+
 const APPLY = /\/(reconfigure|apply|reload)[\w-]*(\/|$)/
 /** A write that applies what is saved. */
 export const isApply = ({ write, path }: Pick<Sent, 'write' | 'path'>) => write && APPLY.test(path)
@@ -231,7 +246,8 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 /** The answer to a write that works, as the firewall words it for this kind of path. */
 function accepted(path: string): string {
   if (/\/del[\w-]*(\/|$)/.test(path)) return '{"result":"deleted"}'
-  if (path === FIRMWARE_SET) return '{"status":"ok"}'
+  if (path === FIRMWARE_SET || SNAPSHOT.test(path)) return '{"status":"ok"}'
+  if (VOUCHERS.test(path)) return JSON.stringify([VOUCHER])
   if (APPLY.test(path)) return '{"status":"ok"}'
   return '{"result":"saved"}'
 }
