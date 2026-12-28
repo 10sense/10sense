@@ -166,7 +166,7 @@ export const useAliasesStore = defineStore('firewall/aliases', () => {
     },
   })
 
-  const reload = () => Promise.all([list.load(), categories.load()])
+  const reload = () => Promise.all([list.load(), categories.load(), tableSize.load()])
 
   /** Turns aliases on or off, one by one, as upstream's toggle. */
   const toggle = actionSlice<[ids: string[], enabled: boolean]>({
