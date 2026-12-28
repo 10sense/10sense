@@ -116,12 +116,12 @@ describe('SaveButton', () => {
     expect(description()).toBeUndefined()
   })
 
-  it('says itself what to do while a check fails', async () => {
+  it('says itself what to do while a check fails, and lets the form show where', async () => {
     const { wrapper, el, submitsOnClick } = mountSave({ state: 'invalid', hint: 'Not this one.' })
     await flushPromises()
     expect(wrapper.classes()).toContain('v-btn--disabled')
     expect(el.getAttribute('aria-disabled')).toBe('true')
-    expect(submitsOnClick()).toBe(0)
+    expect(submitsOnClick()).toBe(1)
     expect(document.getElementById(el.getAttribute('aria-describedby') ?? '')?.textContent).toBe(
       INVALID_HINT
     )

@@ -53,6 +53,8 @@ export interface EditorDraft<Form> {
    * a field holds text it cannot take. false until loaded.
    */
   dirty: ComputedRef<boolean>
+  /** The attempts to save while a check failed, since the record loaded (see `useFormChecks`). */
+  attempts: Readonly<Ref<number>>
   /**
    * What the form knows about its Save, for the `save` of a `FormDrawer`
    * (`drawer` passes it). It is `clean` without edits: a new record is as it
@@ -102,6 +104,7 @@ export function useEditorDraft<
     dependsOn,
     skip,
     fields,
+    stored: () => editor.detail?.id != null,
   })
 
   /** Counts the loads: only the newest one fills the draft. */
@@ -142,6 +145,7 @@ export function useEditorDraft<
     invalid: checks.invalid,
     pending: checks.pending,
     dirty: checks.dirty,
+    attempts: checks.attempts,
     saveFlags,
     save,
     closeAfter,

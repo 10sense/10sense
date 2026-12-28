@@ -1,6 +1,8 @@
 <script setup lang="ts" generic="D extends object">
 import { computed, useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
 import { useMessage } from '@/lib/useMessage'
+import { showFailures } from '../composables/focusField'
+import { useFormContext } from '../composables/useFormChecks'
 import RouteDrawer from './RouteDrawer.vue'
 import LoadErrorNotice from './LoadErrorNotice.vue'
 import PlaceholderCard from './PlaceholderCard.vue'
@@ -14,7 +16,8 @@ import { saveState, type SaveFlags } from './saveState'
  * nothing to edit, save error (a live region), the form (default slot, given
  * `detail`) and a Cancel/Save footer. Why a record did not load shows in place of
  * the form (`editor.loadError`). Emits `submit` for the parent to validate and
- * save, but not while the editor saves.
+ * save, but not while the editor saves. While a check fails, it shows every
+ * message and goes to the first field with one instead.
  *
  * The save error, if any, shows above the form; it may be out of view when the
  * user saves, so a failed save scrolls to it. Field messages show at their fields.
@@ -55,6 +58,8 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ submit: [] }>()
 const { render } = useMessage()
+/** The checks of the caller's form (`useFormChecks`). */
+const checks = useFormContext()
 
 defineSlots<{
   default(props: { detail: D }): unknown
@@ -63,14 +68,14 @@ defineSlots<{
 }>()
 
 const form = useTemplateRef<ComponentPublicInstance>('form')
+const formElement = () => form.value?.$el as HTMLElement | undefined
 /**
  * To the top of the form, where the save error is. At the very top, the error
  * appearing later does not move out of view. Focus stays on Save.
  */
 function showSaveError() {
-  const el = form.value?.$el as HTMLElement | undefined
   // jsdom has no scrollIntoView.
-  el?.scrollIntoView?.({ block: 'start' })
+  formElement()?.scrollIntoView?.({ block: 'start' })
 }
 
 watch(
@@ -91,8 +96,9 @@ const state = computed(() =>
 
 // Save can be pressed while it does not save, and Enter submits a form without Save.
 function submit() {
-  if (props.readOnly || state.value !== 'ready') return
-  emit('submit')
+  if (props.readOnly) return
+  if (state.value === 'ready') return emit('submit')
+  if (state.value === 'invalid') void showFailures(checks, formElement())
 }
 </script>
 

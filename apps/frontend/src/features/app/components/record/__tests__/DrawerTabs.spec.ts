@@ -1,11 +1,14 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { defineComponent, type Component, type PropType } from 'vue'
+import { defineComponent, ref, type Component, type PropType } from 'vue'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import type { DrawerEditor } from '@/features/app/components/editorDrawer'
+import type { SaveFlags } from '@/features/app/components/saveState'
+import { useFormChecks } from '@/features/app/composables/useFormChecks'
+import { saveButton } from '@/tests/saveButton'
 import DrawerTabs from '../DrawerTabs.vue'
 
 enableAutoUnmount(afterEach)
@@ -32,6 +35,8 @@ const Drawer = defineComponent({
     errors: { type: Object, default: () => ({}) },
     saveError: { type: Array as PropType<DrawerEditor['saveError']>, default: null },
     saving: { type: Boolean, default: false },
+    save: { type: Object as PropType<SaveFlags>, default: () => ({}) },
+    invalid: { type: Array as PropType<string[]>, default: () => [] },
     groups: { type: Array, default: () => ['admins', 'ops'] },
     tabs: {
       type: Array,
@@ -42,19 +47,28 @@ const Drawer = defineComponent({
       ],
     },
   },
-  setup: (props) => ({
-    editor: (): DrawerEditor => ({
+  setup: (props) => {
+    // For the attempts to save, which it provides.
+    useFormChecks({
+      values: ref({}),
+      saved: {},
+      validator: null,
+      verify: () => undefined,
+      validations: ref({}),
+    })
+    const editor = (): DrawerEditor => ({
       detail: {},
       loading: false,
       loadError: null,
       validations: props.errors,
       saving: props.saving,
       saveError: props.saveError,
-    }),
-  }),
+    })
+    return { editor }
+  },
   template: `
-    <FormDrawer title="root" close-to="/list" form-id="f" :editor="editor()">
-      <DrawerTabs id-prefix="user" :tabs="tabs">
+    <FormDrawer title="root" close-to="/list" form-id="f" :editor="editor()" :save="save">
+      <DrawerTabs id-prefix="user" :tabs="tabs" :invalid="invalid">
         <template #basic>
           <TextField id="user-name" model-value="" label="Username" :error="errors.name" />
           <MultiSelectField
@@ -163,5 +177,31 @@ describe('DrawerTabs', () => {
     expect(panelOf('SSH').classList).not.toContain('v-window-item--active')
     expect(panelOf('SSH').textContent).toContain('Not a key.')
     expect(all('[role=alert]')).toHaveLength(0)
+  })
+
+  it('opens the first tab with a field to correct on an attempt to save, and goes to the field', async () => {
+    const wrapper = await mountDrawer({
+      errors: { keys: 'Not a key.' },
+      // As a form lists them: in the order of its messages.
+      invalid: ['api', 'ssh'],
+      save: { invalid: true },
+    })
+    // A message alone opens nothing.
+    expect(selected()).toEqual(['Basic'])
+    saveButton().click()
+    await flushPromises()
+    expect(selected()).toEqual([expect.stringMatching(/^SSH/)])
+    // Not before the tab's window has put the scroll position back.
+    expect(document.activeElement?.id).not.toBe('user-keys')
+    await vi.waitFor(() => expect(document.activeElement?.id).toBe('user-keys'))
+
+    // Nor does one that comes later, after the attempt.
+    await wrapper.setProps({ errors: { name: 'Taken.' }, invalid: ['basic'] })
+    await flushPromises()
+    expect(selected()).toEqual([expect.stringMatching(/^SSH/)])
+    saveButton().click()
+    await flushPromises()
+    expect(selected()).toEqual([expect.stringMatching(/^Basic/)])
+    await vi.waitFor(() => expect(document.activeElement?.id).toBe('user-name'))
   })
 })

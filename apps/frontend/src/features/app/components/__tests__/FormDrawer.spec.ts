@@ -1,12 +1,19 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { text } from '@shared/i18n/message'
-import { reactive } from 'vue'
+import { computed, defineComponent, reactive, ref, type Component } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import { failure } from '@/lib/apiErrors'
 import { httpError } from '@/tests/apiErrors'
 import { recordToasts } from '@/tests/toasts'
 import { INVALID_HINT, isHeld, saveButton, saveHint } from '@/tests/saveButton'
+import { isOpen, panelOf } from '@/tests/advancedPanels'
+import type { ModelValues } from '@/lib/model/wire'
+import { modelValidator } from '@/features/app/validation/formValidator'
+import { useFormChecks } from '../../composables/useFormChecks'
+import AdvancedPanel from '../form/AdvancedPanel.vue'
+import { panelState } from '../form/panelState'
+import TextField from '../form/TextField.vue'
 import FormDrawer from '../FormDrawer.vue'
 import RemoveButton from '../RemoveButton.vue'
 import type { DrawerEditor } from '../editorDrawer'
@@ -334,6 +341,78 @@ describe('FormDrawer after a save', () => {
     await flushPromises()
     expect(scrolled).toEqual([])
     wrapper.unmount()
+  })
+})
+
+describe('FormDrawer while a check fails', () => {
+  const required = 'Enter a value.'
+  const onSubmit = vi.fn()
+
+  /** The drawer of a record with three required fields, the last in an Advanced panel. */
+  async function mountChecked(saved: ModelValues) {
+    onSubmit.mockReset()
+    const Drawer = defineComponent({
+      // A generic component is not assignable to Component.
+      components: { FormDrawer: FormDrawer as unknown as Component, AdvancedPanel, TextField },
+      setup() {
+        const values = ref<ModelValues | null>({ ...saved })
+        const keys = ['name', 'host', 'mtu']
+        const checks = useFormChecks<ModelValues>({
+          values,
+          saved,
+          validator: modelValidator(
+            keys.map((key) => ({ key, kind: 'text' as const })),
+            Object.fromEntries(keys.map((key) => [key, { required: true }]))
+          ),
+          verify: () => undefined,
+          validations: ref({}),
+        })
+        const panel = computed(() =>
+          panelState(['mtu'], { values: values.value!, ...checks.holding.value }, () => false)
+        )
+        const save = computed(() => ({ invalid: checks.invalid.value }))
+        return { editor: editor(), values, panel, save, onSubmit }
+      },
+      template: `
+        <FormDrawer title="Edit" close-to="/list" form-id="f" :editor="editor" :save="save" @submit="onSubmit">
+          <TextField id="name" v-model="values.name" name="name" label="Name" />
+          <TextField id="host" v-model="values.host" name="host" label="Host" />
+          <AdvancedPanel v-bind="panel">
+            <TextField id="mtu" v-model="values.mtu" name="mtu" label="MTU" />
+          </AdvancedPanel>
+        </FormDrawer>`,
+    })
+    const wrapper = mount(Drawer, { attachTo: document.body, global: { plugins: [router] } })
+    await flushPromises()
+    onTestFinished(() => wrapper.unmount())
+  }
+  const messages = () =>
+    ['name', 'host', 'mtu'].map((id) => document.getElementById(`${id}-error`)?.textContent?.trim())
+
+  it.each<[string, () => void]>([
+    ['Save', () => saveButton().click()],
+    ['Enter in a field', () => body().querySelector('form')!.requestSubmit()],
+  ])('shows every message and goes to the first field on %s, without saving', async (_, press) => {
+    await mountChecked({ name: 'lan', host: '', mtu: '' })
+    expect(messages()).toEqual(['', '', ''])
+    saveButton().focus()
+    press()
+    await flushPromises()
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(messages()).toEqual(['', required, required])
+    await vi.waitFor(() => expect(document.activeElement?.id).toBe('host'))
+    // It still does not save, and says so.
+    expect(isHeld()).toBe(true)
+    expect(saveHint()).toBe(INVALID_HINT)
+  })
+
+  it('goes to a field in an Advanced panel, which is open', async () => {
+    await mountChecked({ name: 'lan', host: 'h', mtu: '' })
+    saveButton().click()
+    await flushPromises()
+    const field = document.getElementById('mtu')!
+    expect(isOpen(panelOf(field))).toBe(true)
+    await vi.waitFor(() => expect(document.activeElement).toBe(field))
   })
 })
 
