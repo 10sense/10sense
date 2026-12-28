@@ -10,6 +10,8 @@ export type ServiceCommand = 'start' | 'stop' | 'restart'
 export interface ServiceControl {
   /** "running", "stopped", "disabled" or "unknown"; null until loaded. */
   readonly status: string | null
+  /** The last read of the status failed: `status` is from before it, if there is one. */
+  readonly failed?: boolean
   /** The command that runs, if any. */
   readonly busy: ServiceCommand | null
   /** Reads the status, when the control loads it itself. */
@@ -27,6 +29,7 @@ export interface ServiceControlSlice extends ServiceControl {
    * status after it does: a start or restart that leaves it not running, or a
    * stop that leaves it running, is a failure. Failures are notified (a toast):
    * they belong to the moment, not to the page, which a later apply may fix.
+   * When the status after it cannot be read, no outcome is reported: it is not known.
    */
   run(command: ServiceCommand): Promise<void>
 }
@@ -53,6 +56,9 @@ export function serviceControlSlice(options: ServiceControlOptions): ServiceCont
     get status(): string | null {
       return options.status.data
     },
+    get failed(): boolean {
+      return options.status.error !== null
+    },
     busy: null as ServiceCommand | null,
     load: () => options.status.load(),
     async run(command: ServiceCommand) {
@@ -62,6 +68,7 @@ export function serviceControlSlice(options: ServiceControlOptions): ServiceCont
       try {
         await options.command(command)
         await options.status.load()
+        if (state.failed) return
         const running = options.status.data === 'running'
         if (command === 'stop' ? running : !running) {
           error = [

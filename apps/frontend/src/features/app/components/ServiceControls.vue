@@ -7,16 +7,18 @@ import { mdiPlay, mdiRefresh, mdiStop } from '@mdi/js'
  * Start, Restart and Stop of a service (as upstream's service bar next to a
  * page's title): Start while it is stopped, Restart and Stop while it runs.
  * The button of the current state shows it: a green Start that says "Running"
- * while it runs, a red Stop while it is stopped. Nothing while it is disabled or its status is
- * unknown. A `locked` service (upstream's core services) can only be restarted.
+ * while it runs, a red Stop while it is stopped. Nothing while it is disabled or
+ * its status is unknown. When the status could not be read, all are disabled and
+ * none shows a state, not even an earlier one. A `locked` service (upstream's
+ * core services) can only be restarted.
  * `name` names the service in the group's label, for several on one page.
  */
 const props = defineProps<{ control: ServiceControl; locked?: boolean; name?: string }>()
 
 onMounted(() => void props.control.load?.())
 
-const running = computed(() => props.control.status === 'running')
-const stopped = computed(() => props.control.status === 'stopped')
+const running = computed(() => !props.control.failed && props.control.status === 'running')
+const stopped = computed(() => !props.control.failed && props.control.status === 'stopped')
 const busy = computed(() => props.control.busy !== null)
 </script>
 
@@ -26,7 +28,7 @@ const busy = computed(() => props.control.busy !== null)
        Start while running and Stop while stopped keep their colour as the state:
        read-only (and aria-disabled), as Vuetify greys out a disabled flat button. -->
   <div
-    v-if="running || stopped"
+    v-if="running || stopped || control.failed"
     class="d-flex align-center ga-2"
     role="group"
     :aria-label="

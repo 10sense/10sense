@@ -4,8 +4,13 @@ import { dataSlice } from '../data'
 import { serviceControlSlice } from '../serviceControl'
 import { msg } from '@shared/i18n/message'
 
-function setup(statuses: string[]) {
-  const fetch = vi.fn(async () => statuses.shift() ?? 'unknown')
+/** An Error among the statuses is a read that fails. */
+function setup(statuses: (string | Error)[]) {
+  const fetch = vi.fn(async () => {
+    const status = statuses.shift() ?? 'unknown'
+    if (status instanceof Error) throw status
+    return status
+  })
   const status = dataSlice<string>({ loadFailed: msg('services.unbound.errors.status'), fetch })
   const command = vi.fn(async () => ({ response: 'OK' }))
   return { control: serviceControlSlice({ status, command }), command }
@@ -62,4 +67,33 @@ describe('serviceControlSlice', () => {
     )
     expect(control.busy).toBeNull()
   })
+
+  it('says when the last read of the status failed, until one works', async () => {
+    const { control } = setup([new Error('down'), 'running', new Error('down'), 'stopped'])
+    expect(control.failed).toBe(false)
+    await control.load()
+    expect(control.failed).toBe(true)
+    await control.load()
+    expect(control.failed).toBe(false)
+    await control.load()
+    expect(control.failed).toBe(true)
+    await control.load()
+    expect(control).toMatchObject({ failed: false, status: 'stopped' })
+  })
+
+  it.each([
+    ['start', 'stopped'],
+    ['stop', 'running'],
+    ['restart', 'stopped'],
+  ] as const)(
+    'reports no outcome of a %s when the status after it is not known',
+    async (name, before) => {
+      const { control, command } = setup([before, new Error('down')])
+      await control.load()
+      await control.run(name)
+      expect(command).toHaveBeenCalledWith(name)
+      expect(control).toMatchObject({ failed: true, busy: null })
+      expect(emit).not.toHaveBeenCalled()
+    }
+  )
 })
