@@ -8,6 +8,7 @@ import { useSystemStatusStore } from '../../stores/systemStatusStore'
 import { multiMode, pluginMode } from '@/lib/mode'
 import { useSessionStore } from '@/store/sessionStore'
 import PendingIndicator from '../../reconfigure/PendingIndicator.vue'
+import BugReportButton from './BugReportButton.vue'
 import SystemStatusMenu from './SystemStatusMenu.vue'
 import ThemeSwitcher from './ThemeSwitcher.vue'
 import TopBarIdentity from './TopBarIdentity.vue'
@@ -42,6 +43,7 @@ const changingPassword = ref(false)
       <PendingIndicator />
       <UpdateNotification v-if="showUpdates" />
       <SystemStatusMenu v-if="systemStatus.permitted" />
+      <BugReportButton />
       <ThemeSwitcher />
       <!-- Multi-admin has no firewall session, so there is no user. -->
       <v-menu

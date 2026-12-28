@@ -9,6 +9,7 @@ import { multiMode } from '@/lib/mode'
 import ReconfigureOrchestrator from '../reconfigure/ReconfigureOrchestrator.vue'
 import DiscardDialog from '../components/DiscardDialog.vue'
 import AppTopBar from '../components/shell/AppTopBar.vue'
+import BugReportDrawer from '../components/shell/BugReportDrawer.vue'
 import ConnectionLostOverlay from '../components/shell/ConnectionLostOverlay.vue'
 import PluginMissingOverlay from '../components/shell/PluginMissingOverlay.vue'
 import NavBar from '../components/shell/NavBar.vue'
@@ -23,6 +24,7 @@ import { useUpdateAvailability } from '../composables/useUpdateAvailability'
 import { sectionForPath, sectionKey } from '../sections'
 import NoAccess from './NoAccess.vue'
 import { useAppStore } from '../stores/appStore'
+import { useBugReportStore } from '../stores/bugReportStore'
 import { useConnectionStore } from '../stores/connectionStore'
 import { useShellStore } from '../stores/shellStore'
 
@@ -36,6 +38,7 @@ const route = useRoute()
 const { unauthorized } = storeToRefs(useAppStore())
 const { downtimeExpected } = storeToRefs(useConnectionStore())
 const shell = useShellStore()
+const bugReport = useBugReportStore()
 const { t } = useTranslation()
 // One firewall: watch whether it answers, and whether it is back after a reboot,
 // and what its update status offers.
@@ -178,6 +181,7 @@ const sectionToggleLabel = computed(() => {
       v-if="allowed"
       name="detail"
     />
+    <BugReportDrawer v-if="bugReport.isOpen" />
     <DiscardDialog />
     <!-- Not while a reboot shows its own progress: mounted again after it, fresh. -->
     <ConnectionLostOverlay v-if="!downtimeExpected" />

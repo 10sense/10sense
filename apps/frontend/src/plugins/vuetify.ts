@@ -176,9 +176,9 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     SystemStatusList: { VList: { nav: true, variant: 'tonal' } },
     // Tier 0 on small screens: as high as its buttons (Vuetify's 56 cuts their labels).
     NavBar: { VBottomNavigation: { density: 'default', height: 64 } },
-    // Tier 0 from md: the rail, wide enough for the labels under the icons.
+    // Tier 0 from md: the rail, at the width Vuetify's navigation buttons are laid out for.
     // Before the top bar in the layout: the full height, the bar beside it.
-    NavRail: { VNavigationDrawer: { permanent: true, rail: true, railWidth: 88, order: -1 } },
+    NavRail: { VNavigationDrawer: { permanent: true, rail: true, railWidth: 96, order: -1 } },
     // Tier 1: opened and closed by the shell, never by Vuetify's own resize watcher.
     // As a rail it flies out on hover, after a moment (not when the pointer passes).
     SectionDrawer: {
@@ -192,7 +192,7 @@ export const vuetifyOptions = (): VuetifyOptions => ({
       },
       VList: { nav: true },
     },
-    RouteDrawer: {
+    DrawerFrame: {
       VNavigationDrawer: {
         location: 'end',
         temporary: true,

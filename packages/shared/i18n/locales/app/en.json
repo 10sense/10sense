@@ -27,6 +27,46 @@
         "title": "Device on the local network"
       }
     },
+    "bug_report": {
+      "context": {
+        "app": "10sense: {value}",
+        "browser": "Browser: {value}",
+        "build": "Build: {value}",
+        "language": "Language: {value}",
+        "opnsense": "OPNsense: {value}",
+        "page": "Page: {value}",
+        "theme": "Theme: {value}",
+        "window": "Window: {value}"
+      },
+      "crash_reports": {
+        "hint": "To file an OPNsense crash report, go to Crash reports.",
+        "link": "Crash reports"
+      },
+      "create": "Create issue on GitHub",
+      "fields": {
+        "report": {
+          "label": "Report"
+        },
+        "title": {
+          "label": "Title"
+        }
+      },
+      "headings": {
+        "context": "Context",
+        "expected": "What did you expect?",
+        "happened": "What happened?",
+        "steps": "Steps to reproduce"
+      },
+      "intro": "Please describe the issue and attach screenshots.",
+      "public": "Your report will be public. You can add screenshots on GitHub, in the next step.",
+      "recipient": "This bug report goes to the developers of the 10sense plugin, not to the OPNsense team.",
+      "report_missing": "Describe the issue first.",
+      "thanks": "Your help is much appreciated. Thank you for submitting a bug report.",
+      "title": "Report a bug",
+      "title_missing": "Enter a title first.",
+      "title_too_long": "The title can have at most {max, number} characters.",
+      "too_long": "The report is too long for GitHub. Shorten it, and add the rest there."
+    },
     "bulk_selection": {
       "clear": "Clear selection",
       "label": "Actions on the selected rows",
