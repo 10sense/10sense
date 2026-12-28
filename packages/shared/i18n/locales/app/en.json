@@ -2624,6 +2624,7 @@
       "applied": "Interface changes applied.",
       "errors": {
         "load": "Could not load the interface.",
+        "pending": "Could not check for changes waiting to be applied.",
         "rejected": "The firewall did not save the interface.",
         "remove": "Could not remove the interface {name}.",
         "save": "Could not save the interface."
