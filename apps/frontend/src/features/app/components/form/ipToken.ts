@@ -1,7 +1,7 @@
 import type { ParseKeys } from 'i18next'
 import { msg, type Message } from '@shared/i18n/message'
 
-/** Parsing and validation of one address or subnet token (see IpField.vue). */
+/** Parsing, validation and merging of address or subnet tokens (see IpField.vue). */
 export interface IpRules {
   /** Tokens are subnets: a bare address gets a host prefix. */
   subnets: boolean
@@ -64,4 +64,29 @@ export function parseIp(text: string, rules: IpRules): ParsedIp {
     return fail('app.ip_field.errors.invalid_prefix')
   }
   return { ok: true, value: `${address}/${prefix}` }
+}
+
+/**
+ * The pieces of `text` between spaces and commas: the valid ones as the tokens
+ * they become, the rejected ones as typed.
+ */
+export function splitTokens(text: string, rules: IpRules): { valid: string[]; rejected: string[] } {
+  const valid: string[] = []
+  const rejected: string[] = []
+  for (const piece of text.split(/[\s,]+/).filter(Boolean)) {
+    const parsed = parseIp(piece, rules)
+    if (parsed.ok) valid.push(parsed.value)
+    else rejected.push(piece)
+  }
+  return { valid, rejected }
+}
+
+/** Adds tokens to the current ones, each once; without `multiple` the last one replaces them. */
+export function mergeTokens(
+  current: readonly string[],
+  added: readonly string[],
+  multiple: boolean
+): string[] {
+  if (!added.length) return [...current]
+  return multiple ? [...new Set([...current, ...added])] : added.slice(-1)
 }

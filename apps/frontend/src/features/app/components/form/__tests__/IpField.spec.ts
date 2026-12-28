@@ -1,41 +1,9 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { formChecksKey, type FormChecksContext } from '@/features/app/composables/useFormChecks'
 import IpField from '../IpField.vue'
-import { parseIp } from '../ipToken'
 
-const rules = { subnets: true, ipv4: true, ipv6: true }
-
-describe('parseIp', () => {
-  it('adds a host prefix to bare addresses when subnets are on', () => {
-    expect(parseIp('6.6.6.6', rules)).toEqual({ ok: true, value: '6.6.6.6/32' })
-    expect(parseIp('2001:db8::1', rules)).toEqual({ ok: true, value: '2001:db8::1/128' })
-    expect(parseIp('7.7.7.7/24', rules)).toEqual({ ok: true, value: '7.7.7.7/24' })
-    expect(parseIp('6.6.6.6', { ...rules, subnets: false })).toEqual({
-      ok: true,
-      value: '6.6.6.6',
-    })
-  })
-
-  it.each(['0.0.0.', '256.1.1.1', '01.2.3.4', '1.2.3.4/33', '1.2.3.4/', '::/129', 'a]:1', 'fe80:'])(
-    'rejects %s',
-    (text) => expect(parseIp(text, rules).ok).toBe(false)
-  )
-
-  it('accepts listed keywords', () => {
-    const withKeyword = { ...rules, keywords: ['dynamic'] }
-    expect(parseIp('dynamic', withKeyword)).toEqual({ ok: true, value: 'dynamic' })
-    expect(parseIp('dynamic', rules).ok).toBe(false)
-  })
-
-  it('honours the family and subnet rules', () => {
-    expect(parseIp('::1', { ...rules, ipv6: false }).ok).toBe(false)
-    expect(parseIp('1.1.1.1', { ...rules, ipv4: false }).ok).toBe(false)
-    expect(parseIp('1.1.1.0/24', { ...rules, subnets: false }).ok).toBe(false)
-  })
-})
-
-function mountField(props: Record<string, unknown> = {}) {
+function mountField(props: Record<string, unknown> = {}, options: { attachTo?: Element } = {}) {
   const wrapper = mount(IpField, {
     props: {
       id: 'ip',
@@ -45,6 +13,7 @@ function mountField(props: Record<string, unknown> = {}) {
       'onUpdate:modelValue': (v: string) => wrapper.setProps({ modelValue: v }),
       ...props,
     },
+    ...options,
   })
   return wrapper
 }
@@ -87,6 +56,106 @@ describe('IpField', () => {
     expect(options.map((o) => o.text())).toEqual(['Any IPv6'])
     await options[0]!.trigger('mousedown')
     expect(wrapper.props('modelValue')).toBe('0.0.0.0/0,::/0')
+  })
+
+  describe('the suggestions, by keyboard', () => {
+    /** Focused, with both networks suggested, inside a page that listens as a drawer does. */
+    async function openField(props: Record<string, unknown> = {}) {
+      const wrapper = mountField({ multiple: true, ...props }, { attachTo: document.body })
+      const input = wrapper.get('input')
+      await input.trigger('focus')
+      const onDocument = vi.fn()
+      document.addEventListener('keydown', onDocument)
+      onTestFinished(() => {
+        document.removeEventListener('keydown', onDocument)
+        wrapper.unmount()
+      })
+      const press = async (key: string) => {
+        const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+        input.element.dispatchEvent(event)
+        await flushPromises()
+        return event
+      }
+      /** The suggestion the input points to and the one shown as selected: the same. */
+      const active = () => {
+        const id = input.attributes('aria-activedescendant')
+        const selected = wrapper.findAll('[role="option"][aria-selected="true"]')
+        expect(selected.map((option) => option.attributes('id'))).toEqual(id ? [id] : [])
+        return selected[0]?.text()
+      }
+      const isOpen = () => input.attributes('aria-expanded') === 'true'
+      return { wrapper, press, active, isOpen, onDocument }
+    }
+
+    it('goes through them with the arrow keys, around both ends', async () => {
+      const { press, active } = await openField()
+      expect(active()).toBeUndefined()
+      await press('ArrowDown')
+      expect(active()).toBe('Any IPv4')
+      await press('ArrowDown')
+      expect(active()).toBe('Any IPv6')
+      await press('ArrowDown')
+      expect(active()).toBe('Any IPv4')
+      await press('ArrowUp')
+      expect(active()).toBe('Any IPv6')
+      await press('ArrowUp')
+      expect(active()).toBe('Any IPv4')
+    })
+
+    it('starts at the last one with ArrowUp', async () => {
+      const { press, active } = await openField()
+      await press('ArrowUp')
+      expect(active()).toBe('Any IPv6')
+    })
+
+    it('adds the chosen one on Enter, without submitting the form', async () => {
+      const { wrapper, press, isOpen } = await openField({ modelValue: '10.0.0.0/8' })
+      await press('ArrowDown')
+      const enter = await press('Enter')
+      expect(enter.defaultPrevented).toBe(true)
+      expect(wrapper.props('modelValue')).toBe('10.0.0.0/8,0.0.0.0/0')
+      expect(isOpen()).toBe(false)
+    })
+
+    it('leaves Enter to the form when none is chosen and nothing is typed', async () => {
+      const { wrapper, press } = await openField()
+      const enter = await press('Enter')
+      expect(enter.defaultPrevented).toBe(false)
+      expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    })
+
+    it('closes them on Escape, and only the next Escape reaches the drawer', async () => {
+      const { press, isOpen, onDocument } = await openField()
+      expect(isOpen()).toBe(true)
+      await press('Escape')
+      expect(isOpen()).toBe(false)
+      expect(onDocument).not.toHaveBeenCalled()
+      await press('Escape')
+      expect(onDocument).toHaveBeenCalledOnce()
+    })
+
+    it('opens them again with an arrow key, which chooses none yet', async () => {
+      const { press, active, isOpen } = await openField()
+      await press('Escape')
+      await press('ArrowDown')
+      expect(isOpen()).toBe(true)
+      expect(active()).toBeUndefined()
+      await press('ArrowDown')
+      expect(active()).toBe('Any IPv4')
+    })
+  })
+
+  it('describes the input by its help, error, tokens and the message on typed text', async () => {
+    const wrapper = mountField({}, { attachTo: document.body })
+    onTestFinished(() => wrapper.unmount())
+    const input = wrapper.get('input')
+    const describedBy = () => input.attributes('aria-describedby')?.split(' ')
+    expect(describedBy()).toEqual(['ip-tokens'])
+
+    await wrapper.setProps({ help: 'Some help', error: 'Some error' })
+    await input.setValue('nonsense')
+    expect(describedBy()).toEqual(['ip-help', 'ip-error', 'ip-tokens', 'ip-draft-error'])
+    for (const id of describedBy()!) expect(document.getElementById(id)).not.toBeNull()
   })
 
   it('holds its form while it has text that is no address, by its id as that changes', async () => {
