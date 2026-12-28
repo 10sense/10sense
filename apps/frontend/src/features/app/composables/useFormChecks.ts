@@ -39,8 +39,6 @@ export interface FormChecksContext {
    * the save shows its message, also an empty one the user has not touched.
    */
   reveal(): void
-  /** The attempts to save (`reveal`) since the values loaded. */
-  attempts: Readonly<Ref<number>>
   /** The form's model fields, for what places them by key; undefined in a form without. */
   readonly fields: FormFieldsContext | undefined
 }
@@ -94,15 +92,16 @@ export function useFormChecks<F extends object>({
   fields,
   stored = () => false,
 }: FormChecksOptions<F>) {
-  const attempts = ref(0)
+  /** An attempt to save (`reveal`) since the values loaded. */
+  const attempted = ref(false)
   watch(values, (now) => {
-    if (!now) attempts.value = 0
+    if (!now) attempted.value = false
   })
   function reveal() {
-    attempts.value++
+    attempted.value = true
   }
   /** Every field that holds the save shows its message, untouched or not. */
-  const revealed = computed(() => stored() || attempts.value > 0)
+  const revealed = computed(() => stored() || attempted.value)
   /** The validator's failures hold the save (`holdsSave`): not those of an advisory one where the firewall checks too. */
   const validatorHolds = computed(() => holdsSave(toValue(validator), verify()))
 
@@ -179,7 +178,6 @@ export function useFormChecks<F extends object>({
     dirty,
     hold,
     reveal,
-    attempts,
     get fields() {
       return fields?.()
     },
@@ -196,7 +194,7 @@ export function useFormChecks<F extends object>({
     pending,
     dirty,
     reveal,
-    attempts,
+    attempted,
     markSubmitted: answered.markSubmitted,
   }
 }

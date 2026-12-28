@@ -174,9 +174,9 @@ describe('useFormChecks', () => {
   it('shows every message after an attempt to save, until the values go', async () => {
     const saved = { domain: '', port: '', ips: [] }
     const { values, checks, context } = setup(saved)
-    expect(context().attempts.value).toBe(0)
+    expect(checks.attempted.value).toBe(false)
     context().reveal()
-    expect(checks.attempts.value).toBe(1)
+    expect(checks.attempted.value).toBe(true)
     expect(context().errorOf('domain')).toBe('Enter a value.')
     // It stays while another field is edited.
     values.value = { ...values.value!, port: '80' }
@@ -187,7 +187,7 @@ describe('useFormChecks', () => {
     await nextTick()
     values.value = { ...saved }
     await nextTick()
-    expect(checks.attempts.value).toBe(0)
+    expect(checks.attempted.value).toBe(false)
     expect(checks.errors.value).toEqual({})
   })
 

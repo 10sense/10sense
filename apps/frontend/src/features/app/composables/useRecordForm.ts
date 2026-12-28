@@ -290,7 +290,7 @@ export function useRecordForm<S extends ModelSchema>(options: RecordFormOptions<
     },
     /** The user has tried to save while a check failed: every failing field shows its message. */
     get attempted() {
-      return record.attempts.value > 0
+      return record.attempted.value
     },
     /** The props of the form's `FormDrawer`: `<FormDrawer v-bind="form.drawer">`. */
     get drawer() {
