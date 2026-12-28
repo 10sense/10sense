@@ -1,4 +1,5 @@
 import { nextTick } from 'vue'
+import type { FormChecksContext } from './useFormChecks'
 
 const CONTROLS = 'input, select, textarea'
 
@@ -57,4 +58,17 @@ export async function focusFirstInvalid(root: Element) {
     control.scrollIntoView?.({ block: 'center' })
     return
   }
+}
+
+/**
+ * Save was pressed while a check fails: shows the message of every field that
+ * holds the save (`FormChecksContext.reveal`) and goes to the first of them in
+ * `root`, the form's element. Nothing is saved.
+ */
+export async function showFailures(
+  checks: Pick<FormChecksContext, 'reveal'> | null,
+  root: Element | undefined
+) {
+  checks?.reveal()
+  if (root) await focusFirstInvalid(root)
 }

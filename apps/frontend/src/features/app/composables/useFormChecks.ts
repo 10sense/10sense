@@ -98,8 +98,13 @@ export function useFormChecks<F extends object>({
   watch(values, (now) => {
     if (!now) attempts.value = 0
   })
-  const reveal = () => void attempts.value++
-  const isRevealed = () => stored() || attempts.value > 0
+  function reveal() {
+    attempts.value++
+  }
+  /** Every field that holds the save shows its message, untouched or not. */
+  const revealed = computed(() => stored() || attempts.value > 0)
+  /** The validator's failures hold the save (`holdsSave`): not those of an advisory one where the firewall checks too. */
+  const validatorHolds = computed(() => holdsSave(toValue(validator), verify()))
 
   const answered = useFieldErrors(values, validations, dependsOn)
   // An advisory validator's rule is no reason why the form does not save.
@@ -108,14 +113,14 @@ export function useFormChecks<F extends object>({
     saved,
     validator,
     skip,
-    () => isRevealed() && holdsSave(toValue(validator), verify())
+    () => revealed.value && validatorHolds.value
   )
-  const remote = useRemoteChecks(values, saved, verify, skip, isRevealed)
+  const remote = useRemoteChecks(values, saved, verify, skip, () => revealed.value)
 
   // An advisory validator's message gives way to the firewall's own, also to
   // its answer to a save: that one is about what it refused.
   const errors = computed<Record<string, string>>(() =>
-    holdsSave(toValue(validator), verify())
+    validatorHolds.value
       ? { ...answered.errors.value, ...live.errors.value, ...remote.errors.value }
       : { ...live.errors.value, ...answered.errors.value, ...remote.errors.value }
   )
@@ -140,9 +145,7 @@ export function useFormChecks<F extends object>({
    */
   const invalid = computed(
     () =>
-      (live.invalid.value && holdsSave(toValue(validator), verify())) ||
-      remote.invalid.value ||
-      held.value.size > 0
+      (live.invalid.value && validatorHolds.value) || remote.invalid.value || held.value.size > 0
   )
   /**
    * What keeps a field from being out of sight (`needsAttention`): the
@@ -150,7 +153,7 @@ export function useFormChecks<F extends object>({
    * where the firewall checks too, which do not hold the save.
    */
   const holding = computed(() =>
-    holdsSave(toValue(validator), verify())
+    validatorHolds.value
       ? { errors: errors.value, required: required.value }
       : {
           errors: { ...answered.errors.value, ...remote.errors.value },

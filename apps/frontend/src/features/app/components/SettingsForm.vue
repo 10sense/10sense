@@ -14,7 +14,7 @@ import { useTranslation } from 'i18next-vue'
 import { useMessage } from '@/lib/useMessage'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import type { SettingsFormSlice } from '@/store/slices'
-import { focusField, focusFirstInvalid } from '../composables/focusField'
+import { focusField, showFailures } from '../composables/focusField'
 import { useFailureViewer } from '../composables/useFailureViewer'
 import { useFieldText } from '../composables/useFieldText'
 import LoadErrorNotice from './LoadErrorNotice.vue'
@@ -228,9 +228,7 @@ function showFooter() {
 
 async function submit() {
   if (state.value === 'invalid') {
-    checks.reveal()
-    if (formRoot.value) await focusFirstInvalid(formRoot.value.$el as HTMLElement)
-    return
+    return showFailures(checks, formRoot.value?.$el as HTMLElement | undefined)
   }
   // Enter in a field comes here without Save.
   if (state.value !== 'ready') return

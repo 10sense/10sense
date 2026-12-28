@@ -1,7 +1,7 @@
 <script setup lang="ts" generic="D extends object">
 import { computed, useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
 import { useMessage } from '@/lib/useMessage'
-import { focusFirstInvalid } from '../composables/focusField'
+import { showFailures } from '../composables/focusField'
 import { useFormContext } from '../composables/useFormChecks'
 import RouteDrawer from './RouteDrawer.vue'
 import LoadErrorNotice from './LoadErrorNotice.vue'
@@ -98,10 +98,7 @@ const state = computed(() =>
 function submit() {
   if (props.readOnly) return
   if (state.value === 'ready') return emit('submit')
-  if (state.value !== 'invalid') return
-  checks?.reveal()
-  const el = formElement()
-  if (el) void focusFirstInvalid(el)
+  if (state.value === 'invalid') void showFailures(checks, formElement())
 }
 </script>
 
