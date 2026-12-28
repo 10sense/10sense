@@ -5,7 +5,7 @@ import { formatList } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
 import { useFormContext } from '@/features/app/composables/useFormChecks'
 import FieldFrame from './FieldFrame.vue'
-import { anyNetworks, parseIp } from './ipToken'
+import { anyNetworks, mergeTokens, parseIp, splitTokens } from './ipToken'
 
 /**
  * Labelled input for IP addresses or subnets, entered as tokens. Enter, Tab,
@@ -98,8 +98,7 @@ watch(open, () => (active.value = -1))
 
 function add(values: string[]) {
   if (!values.length) return
-  const next = props.multiple ? [...new Set([...tokens.value, ...values])] : values.slice(-1)
-  model.value = next.join(',')
+  model.value = mergeTokens(tokens.value, values, props.multiple).join(',')
 }
 
 const remove = (value: string) => {
@@ -108,13 +107,7 @@ const remove = (value: string) => {
 
 /** Turns every valid piece of `text` into a token and keeps the rest typed. */
 function commit(text = draft.value) {
-  const valid: string[] = []
-  const rejected: string[] = []
-  for (const piece of text.split(/[\s,]+/).filter(Boolean)) {
-    const parsed = parseIp(piece, props)
-    if (parsed.ok) valid.push(parsed.value)
-    else rejected.push(piece)
-  }
+  const { valid, rejected } = splitTokens(text, props)
   add(valid)
   draft.value = rejected.join(' ')
 }
@@ -162,23 +155,12 @@ function onBlur() {
   dismissed.value = false
   commit()
 }
-
-const describedBy = computed(
-  () =>
-    [
-      props.help && `${props.id}-help`,
-      `${props.id}-tokens`,
-      draftError.value && `${props.id}-draft-error`,
-      props.error && `${props.id}-error`,
-    ]
-      .filter(Boolean)
-      .join(' ') || undefined
-)
 </script>
 
 <template>
   <FieldFrame
     :id="id"
+    v-slot="{ describedBy }"
     :label="label"
     :required="required"
     :filled="tokens.length > 0"
@@ -215,7 +197,11 @@ const describedBy = computed(
           :aria-controls="`${id}-suggestions`"
           :aria-activedescendant="open && active >= 0 ? `${id}-option-${active}` : undefined"
           :aria-invalid="error || draftError ? 'true' : undefined"
-          :aria-describedby="describedBy"
+          :aria-describedby="
+            [describedBy, `${id}-tokens`, draftError && `${id}-draft-error`]
+              .filter(Boolean)
+              .join(' ')
+          "
           autocomplete="off"
           autocapitalize="off"
           spellcheck="false"
