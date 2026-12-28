@@ -98,6 +98,8 @@ export const trafficOptions = {
 export async function healthSubjects() {
   const reports = useHealthReportsStore()
   if (!reports.isLoaded) await reports.list.load()
+  // The slice keeps the failure to itself: without this there would seem to be no reports.
+  if (!reports.isLoaded) throw new Error('Could not load the health reports')
   return Object.fromEntries(
     Object.entries(reports.subjects).filter(([, subjects]) => subjects.length > 0)
   )
