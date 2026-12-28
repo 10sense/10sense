@@ -100,17 +100,17 @@ describe('system information', () => {
     expect(get).toHaveBeenCalledTimes(2)
   })
 
-  it('does not take an answer for current that was outdated on its way', async () => {
+  it('reads again what was outdated on its way, for all who wait for it', async () => {
     let answer!: (value: unknown) => void
     get.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
     const store = useSystemInformationStore()
-    const reading = store.ensure()
-    store.invalidate()
-    answer(runs('26.7.7'))
-    await reading
-
     get.mockResolvedValueOnce(runs('26.7.8'))
-    await store.ensure()
+    const first = store.ensure()
+    store.invalidate()
+    const second = store.ensure()
+    answer(runs('26.7.7'))
+    await Promise.all([first, second])
+    expect(get).toHaveBeenCalledTimes(2)
     expect(store.version).toBe('26.7.8')
   })
 })

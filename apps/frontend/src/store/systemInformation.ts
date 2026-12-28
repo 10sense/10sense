@@ -48,20 +48,21 @@ export const useSystemInformationStore = defineStore('systemInformation', () => 
     },
   })
 
-  /** The request under way. */
+  /** The read under way. */
   let pending: Promise<void> | null = null
   /** The answer may no longer be true. */
   let outdated = false
 
-  /** Reads the information now. Callers at the same time share one request. */
-  function refresh(): Promise<void> {
-    if (!pending) {
-      // Before the request: what outdates its answer while it runs must count.
+  /** Reads again what was outdated while it was on its way. */
+  async function read() {
+    do {
       outdated = false
-      pending = information.load().finally(() => (pending = null))
-    }
-    return pending
+      await information.load()
+    } while (outdated)
   }
+
+  /** Reads the information now. Callers at the same time share one read. */
+  const refresh = (): Promise<void> => (pending ??= read().finally(() => (pending = null)))
 
   /** Reads the information unless there is a current answer; a failed read is tried again. */
   const ensure = (): Promise<void> =>
