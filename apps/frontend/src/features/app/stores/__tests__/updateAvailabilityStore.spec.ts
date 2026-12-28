@@ -27,6 +27,7 @@ describe('useUpdateAvailabilityStore', () => {
     await store.poll()
     expect(getJson).toHaveBeenCalledExactlyOnceWith('/core/firmware/status')
     expect(store.availability.kind).toBe('updates')
+    expect(store.installed).toBe('26.7.7')
   })
 
   it('keeps what it showed, quietly, when a read fails or the answer is not one', async () => {

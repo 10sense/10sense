@@ -6,6 +6,7 @@ import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import ThemeSelector from '@/features/app/components/ThemeSelector.vue'
+import { REPOSITORY } from '@/lib/repository'
 import { appVersion } from '@/lib/version'
 import { editPath, settingsPaths } from '../../paths'
 import { useGeneralSettingsStore } from '../stores/general'
@@ -14,7 +15,6 @@ import { useGeneralSettingsStore } from '../stores/general'
 // the os-10sense plugin serves it. The theme and the tint are this browser's own;
 // the theme of the legacy GUI is not offered, as it changes nothing here.
 
-const REPOSITORY = 'https://github.com/10sense/10sense'
 const pluginDetails = editPath(settingsPaths.updatesPlugins, 'os-10sense')
 
 const store = useGeneralSettingsStore()

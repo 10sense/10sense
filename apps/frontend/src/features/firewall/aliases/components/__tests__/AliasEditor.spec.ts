@@ -3,6 +3,8 @@ import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/t
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
+import { httpError } from '@/tests/apiErrors'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import { typeInto, verified } from '@/tests/saveButton'
 import { useAliasesStore } from '../../stores/aliases'
@@ -21,7 +23,10 @@ const options = (values: string[], selected = '') =>
 const alias = {
   enabled: '1',
   name: 'web',
-  type: options(['host', 'network', 'urljson', 'geoip', 'external'], 'host'),
+  type: options(
+    ['host', 'network', 'networkgroup', 'authgroup', 'urljson', 'geoip', 'external'],
+    'host'
+  ),
   proto: options(['IPv4', 'IPv6']),
   categories: [],
   updatefreq: '',
@@ -64,8 +69,7 @@ beforeEach(() => {
 
 let wrapper: VueWrapper
 
-async function openDrawer(id: string) {
-  const pinia = createPinia()
+async function openDrawer(id: string, pinia = createPinia()) {
   setActivePinia(pinia)
   const router = createRouter({
     history: createMemoryHistory(),
@@ -92,6 +96,16 @@ const labels = () =>
     l.textContent?.replace(/\*|\(required\)/g, '').trim()
   )
 const field = (name: string) => document.querySelector(`#firewall-alias-${name}`)
+
+/** The answers as before, but for `action`, which fails. */
+function failing(action: string) {
+  const answer = vi.mocked(getJson).getMockImplementation()!
+  vi.mocked(getJson).mockImplementation(async (...args) => {
+    if (String(args[0]).endsWith(action)) throw httpError(500)
+    return answer(...args)
+  })
+  return () => vi.mocked(getJson).mockImplementation(answer)
+}
 
 describe('AliasEditor', () => {
   it('asks what a host alias needs, as upstream: hostnames are looked up again', async () => {
@@ -128,7 +142,15 @@ describe('AliasEditor', () => {
       .findAllComponents(SelectField)
       .find((c) => c.props('id') === 'firewall-alias-type')!
     const values = (type.props('options') as { value: string }[]).map(({ value }) => value)
-    expect(values).toEqual(['host', 'network', 'urljson', 'geoip', 'external'])
+    expect(values).toEqual([
+      'host',
+      'network',
+      'networkgroup',
+      'authgroup',
+      'urljson',
+      'geoip',
+      'external',
+    ])
   })
 
   it('asks for no content of an external alias, but its expiry', async () => {
@@ -193,5 +215,31 @@ describe('AliasEditor', () => {
       ],
     ])
     expect(field('updatefreq')).toBeNull()
+  })
+
+  it.each([
+    ['geoip', 'list_countries', 'Could not load the countries.'],
+    ['authgroup', 'list_user_groups', 'Could not load the user groups.'],
+    ['networkgroup', 'list_network_aliases', 'Could not load the aliases to choose from.'],
+  ])('says why in place of the content of a %s alias', async (type, action, message) => {
+    const recover = failing(action)
+    const pinia = createPinia()
+    await openDrawer('a1', pinia)
+    // A host alias does not need it.
+    expect(shownErrors()).toEqual([])
+    expect(field('content')).not.toBeNull()
+
+    await choose('firewall-alias-type', type)
+    expect(shownErrors()).toEqual([expect.stringContaining(message)])
+    expect(field('content')).toBeNull()
+    expect(field('description')).not.toBeNull()
+
+    // Asked for again when the drawer opens.
+    recover()
+    wrapper.unmount()
+    await openDrawer('a1', pinia)
+    await choose('firewall-alias-type', type)
+    expect(shownErrors()).toEqual([])
+    expect(field('content')).not.toBeNull()
   })
 })
