@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import type { WirelessNetwork, WirelessStation } from '@shared/zod/interfaces/wireless.dto'
 import ActionError from '@/features/app/components/ActionError.vue'
@@ -14,6 +13,7 @@ import DataTable from '@/features/app/components/table/DataTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
+import { useRouteQuery } from '@/features/app/composables/useRouteQuery'
 import { interfacesPaths } from '../../paths'
 import { useWirelessStore } from '../../devices/stores/wireless'
 import CodeChip from '../components/CodeChip.vue'
@@ -24,15 +24,14 @@ import { useWirelessStatusStore } from '../stores/wirelessStatus'
  * (`?device=`) and the stations connected to it.
  */
 const store = useWirelessStatusStore()
-const route = useRoute()
-const router = useRouter()
 const { t } = useTranslation()
 onMounted(() => void store.devices.load())
 
+const picked = useRouteQuery('device')
 /** The device in the URL, else the first one. */
 const selected = computed(() => {
   const devices = store.devices.data ?? []
-  return devices.find(({ device }) => device === route.query.device) ?? devices[0]
+  return devices.find(({ device }) => device === picked.value) ?? devices[0]
 })
 const device = computed(() => selected.value?.device)
 watch(
@@ -42,9 +41,6 @@ watch(
   },
   { immediate: true }
 )
-function pick(name: string) {
-  void router.replace({ query: { ...route.query, device: name } })
-}
 
 const deviceOptions = computed(() =>
   (store.devices.data ?? []).map(({ device, label }) => ({
@@ -162,7 +158,7 @@ const stations = useColumns(stationColumns)
           :model-value="device"
           :options="deviceOptions"
           small
-          @update:model-value="pick"
+          @update:model-value="picked = $event"
         />
         <v-chip class="text-medium-emphasis">{{
           $t(`interfaces.wireless.status.modes.${mode}`)

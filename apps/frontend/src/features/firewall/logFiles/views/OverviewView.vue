@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import { useTranslation } from 'i18next-vue'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
@@ -13,6 +12,7 @@ import EmptyListCard from '@/features/app/components/EmptyListCard.vue'
 import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useLoadState } from '@/features/app/composables/useLoadState'
+import { useRouteQuery } from '@/features/app/composables/useRouteQuery'
 import { isIp } from '@/features/app/validation/net'
 import { formatNumber } from '@/lib/format'
 import { logCountsSource } from '../adapters/logCounts'
@@ -25,15 +25,13 @@ import { logGroupings, useLogOverviewStore, type LogGrouping } from '../stores/o
  * in its hash.
  */
 const { counts } = useLogOverviewStore()
-const route = useRoute()
-const router = useRouter()
 const { t } = useTranslation()
 
 const isGrouping = (value: unknown): value is LogGrouping =>
   logGroupings.includes(value as LogGrouping)
-const group = computed<LogGrouping>({
-  get: () => (isGrouping(route.query.group) ? route.query.group : 'action'),
-  set: (value) => void router.replace({ query: { ...route.query, group: value } }),
+const group = useRouteQuery<LogGrouping>('group', {
+  parse: ([name]) => (isGrouping(name) ? name : 'action'),
+  format: (name) => name,
 })
 watch(group, (value) => void counts.load(value), { immediate: true })
 
