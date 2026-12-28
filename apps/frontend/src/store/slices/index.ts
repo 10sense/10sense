@@ -24,6 +24,7 @@ export {
 export {
   serviceControlSlice,
   type ServiceCommand,
+  type ServiceCommandError,
   type ServiceControl,
   type ServiceControlSlice,
   type ServiceControlOptions,

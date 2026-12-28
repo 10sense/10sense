@@ -94,4 +94,70 @@ describe('Services status store', () => {
       expect(list.error).not.toBeNull()
     }
   )
+
+  describe('a command that failed', () => {
+    const answer = (cron: number, ntpd = 1) =>
+      api.postSearch.mockResolvedValue({ rows: [row('cron', cron), row('ntpd', ntpd)] })
+
+    /** Two running services, of which cron does not restart. */
+    async function failedRestart() {
+      answer(1)
+      const store = useServicesStatusStore()
+      await store.list.load()
+      const control = (id: string) =>
+        store.controlOf(store.list.rows.find((service) => service.id === id)!)
+      api.postJson.mockRejectedValueOnce(new Error('down'))
+      await control('cron').run('restart')
+      return { store, control }
+    }
+
+    it('is the error of its service only', async () => {
+      const { store, control } = await failedRestart()
+      expect(control('cron').error).toEqual({ command: 'restart', message: store.command.error })
+      expect(control('cron').reporter).toBe(store.command)
+      expect(control('ntpd').error).toBeNull()
+      expect(control('ntpd').reporter).toBeUndefined()
+    })
+
+    it('is forgotten as the next command starts, for any service', async () => {
+      const { control } = await failedRestart()
+      let resolve: (value: unknown) => void = () => undefined
+      api.postJson.mockReturnValueOnce(new Promise((r) => (resolve = r)))
+      const restarted = control('ntpd').run('restart')
+      expect(control('cron').error).toBeNull()
+
+      // One command at a time: this one does nothing.
+      await control('cron').run('stop')
+      expect(api.postJson).toHaveBeenCalledTimes(2)
+      expect(control('ntpd').busy).toBe('restart')
+
+      answer(1, 0)
+      resolve({ result: 'ok' })
+      await restarted
+      expect(control('ntpd').error?.command).toBe('restart')
+      expect(control('cron').error).toBeNull()
+    })
+
+    it('is dropped by its own service, not by another', async () => {
+      const { control } = await failedRestart()
+      control('ntpd').dismiss?.()
+      expect(control('cron').error).not.toBeNull()
+      control('cron').dismiss?.()
+      expect(control('cron').error).toBeNull()
+    })
+
+    it('stays while the state is the same, and goes when it changes', async () => {
+      const { store, control } = await failedRestart()
+      await store.list.load()
+      expect(control('cron').error).not.toBeNull()
+      answer(0)
+      await store.list.load()
+      expect(control('cron').error).toBeNull()
+
+      // The state of before does not bring it back.
+      answer(1)
+      await store.list.load()
+      expect(control('cron').error).toBeNull()
+    })
+  })
 })
