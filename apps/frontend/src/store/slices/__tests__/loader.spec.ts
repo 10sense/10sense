@@ -68,6 +68,33 @@ describe('createLoader ensureLoaded', () => {
     }
   )
 
+  it('does not wait for a reload of an answer it has', async () => {
+    const { fetch, loader, answer } = setup()
+    const loading = loader.load()
+    answer(0).resolve('first')
+    await loading
+    void loader.load()
+    expect(await settled(loader.ensureLoaded())).toBe(true)
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
+
+  it('joins the reload of an answer whose last load failed', async () => {
+    const { state, fetch, loader, answer } = setup()
+    const loading = loader.load()
+    answer(0).resolve('first')
+    await loading
+    const failing = loader.load()
+    answer(1).reject(new Error('down'))
+    await failing
+    void loader.load()
+    const ensured = loader.ensureLoaded()
+    expect(fetch).toHaveBeenCalledTimes(3)
+    expect(await settled(ensured)).toBe(false)
+    answer(2).resolve('third')
+    await ensured
+    expect(state).toMatchObject({ answer: 'third', error: null })
+  })
+
   it('joins the newest of two running loads', async () => {
     const { state, fetch, loader, answer } = setup()
     void loader.load()
