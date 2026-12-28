@@ -116,6 +116,11 @@
         "invalid": "The firewall did not return a valid file."
       }
     },
+    "firewall_version": {
+      "errors": {
+        "load": "Could not read the firewall's version."
+      }
+    },
     "form": {
       "advanced": "Advanced",
       "customized": "{count} customized",
@@ -9682,6 +9687,10 @@
           "ttl": "TTL",
           "type": "Type",
           "value": "Value"
+        },
+        "csv": {
+          "needs_version": "CSV import and export need OPNsense {minimum} or later.",
+          "too_old": "CSV import and export need OPNsense {minimum} or later. This firewall runs {version}."
         },
         "empty": "There are no host overrides yet.",
         "errors": {

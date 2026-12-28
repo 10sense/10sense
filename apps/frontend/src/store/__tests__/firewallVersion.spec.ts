@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { getJson } from '@/lib/api'
+import { rendered } from '@/tests/messages'
 import { isAtLeast, opnsenseVersion, useFirewallVersionStore } from '../firewallVersion'
 
 vi.mock('@/lib/api', async (importOriginal) => ({
@@ -42,6 +43,20 @@ describe('firewall version', () => {
     const store = useFirewallVersionStore()
     await store.load()
     expect(store.version).toBeNull()
+    expect(store.error).not.toBeNull()
+    get.mockResolvedValueOnce({ name: 'fw', versions: ['OPNsense 26.7.8'] })
+    await store.load()
+    expect(store.version).toBe('26.7.8')
+    expect(store.error).toBeNull()
+  })
+
+  it('takes an answer that names no version for a failure', async () => {
+    get.mockResolvedValueOnce({ name: 'fw', versions: ['FreeBSD 15.1'] })
+    const store = useFirewallVersionStore()
+    await store.load()
+    expect(rendered(store.error)).toBe(
+      "Could not read the firewall's version. The firewall sent an unexpected answer."
+    )
     get.mockResolvedValueOnce({ name: 'fw', versions: ['OPNsense 26.7.8'] })
     await store.load()
     expect(store.version).toBe('26.7.8')

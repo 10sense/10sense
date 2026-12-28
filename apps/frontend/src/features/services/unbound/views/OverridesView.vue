@@ -21,6 +21,8 @@ import {
   type HostOverride,
 } from '../stores/overrides'
 import { mdiSubdirectoryArrowRight } from '@mdi/js'
+import { msg } from '@shared/i18n/message'
+import { useMessage } from '@/lib/useMessage'
 import { useFirewallVersionStore } from '@/store/firewallVersion'
 
 /**
@@ -30,14 +32,32 @@ import { useFirewallVersionStore } from '@/store/firewallVersion'
 const store = useUnboundOverridesStore()
 const { list } = store
 const { t } = useTranslation()
+const { render } = useMessage()
 const version = useFirewallVersionStore()
-onMounted(() => {
-  void list.load()
-  void version.load()
+
+/** CSV import and export came with this version. */
+const csvSince = '26.7.8'
+const hasCsv = computed(() => version.atLeast(csvSince) === true)
+/** Why there is no CSV; nothing while the version is being read for the first time. */
+const csvHint = computed(() => {
+  if (version.version) {
+    return t('services.unbound.overrides.csv.too_old', {
+      minimum: csvSince,
+      version: version.version,
+    })
+  }
+  if (!version.error) return undefined
+  return render([
+    msg('services.unbound.overrides.csv.needs_version', { minimum: csvSince }),
+    ...version.error,
+  ])
 })
 
-/** CSV import and export came with 26.7.8. */
-const hasCsv = computed(() => version.atLeast('26.7.8') === true)
+function refresh() {
+  void list.load()
+  void version.load()
+}
+onMounted(refresh)
 
 type Row = ({ kind: 'override' } & HostOverride) | ({ kind: 'alias' } & HostAlias)
 
@@ -153,15 +173,16 @@ const value = (row: HostOverride) =>
           :table="table"
           refreshable
           :loading="list.loading"
-          @refresh="list.load()"
+          @refresh="refresh"
         >
           <SearchField v-model="search" />
           <template #tools>
             <ImportExport
-              v-if="hasCsv"
               :importer="store.importCsv"
               :exporter="store.exportCsv"
               :no-export="list.rows.length === 0"
+              :unavailable="!hasCsv"
+              :hint="csvHint"
             />
           </template>
         </TableToolbar>
