@@ -12,7 +12,7 @@ import {
   openDrawer,
   text,
 } from '../../../ppp/components/__tests__/drawer'
-import { INVALID_HINT, isHeld, saveHint, verified } from '@/tests/saveButton'
+import { INVALID_HINT, isHeld, saveButton, saveHint, verified } from '@/tests/saveButton'
 import { useWirelessStore } from '../../stores/wireless'
 import WirelessEditor from '../WirelessEditor.vue'
 
@@ -197,6 +197,25 @@ describe('WirelessEditor', () => {
       () => expect(panel('common')!.textContent).toContain('Exactly one device.'),
       2000
     )
+    // Save goes to it, although it is not at a field.
+    saveButton().click()
+    await vi.waitFor(() => expect(document.activeElement?.getAttribute('role')).toBe('group'), 4000)
+    expect(document.activeElement?.textContent).toContain('Exactly one device.')
+    expect(panel('common')!.classList).toContain('v-window-item--active')
+  })
+
+  it('says so too when the list does not have the other device that holds them', async () => {
+    await open(device(), [row('a', 'ath0_wlan1', true)], 'a')
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: { 'wireless.use_common': 'Exactly one device.' },
+    })
+    await type('ssid', 'other')
+    await vi.waitFor(
+      () => expect(panel('common')!.textContent).toContain('Exactly one device.'),
+      2000
+    )
+    expect(input('use_common')).toBeNull()
   })
 
   it('has a new device hold them on a parent where no other does', async () => {
