@@ -7,6 +7,8 @@ import { settingsFormSlice, type SaveOutcome, type SettingsFormSlice } from '@/s
 import { framePerPage } from '../../composables/pageFrame'
 import { tabSampleKey } from '../apiNotice'
 import { answerLeave, installLeaveGuard, isAskingToLeave } from '../../leaveGuard'
+import { modelValidator } from '@/features/app/validation/formValidator'
+import TextField from '../form/TextField.vue'
 import SettingsForm from '../SettingsForm.vue'
 
 enableAutoUnmount(afterEach)
@@ -51,7 +53,7 @@ beforeEach(async () => {
   })
   const Tab = defineComponent({
     // A generic component is not assignable to Component.
-    components: { SettingsForm: SettingsForm as unknown as Component },
+    components: { SettingsForm: SettingsForm as unknown as Component, TextField },
     setup() {
       onMounted(() => void slice.load())
       return { slice, submitLabel, savesUnchanged }
@@ -63,7 +65,10 @@ beforeEach(async () => {
         :submit-label="submitLabel"
         :saves-unchanged="savesUnchanged"
       >
-        <template #default="{ form }"><input id="name" v-model="form.name" /></template>
+        <template #default="{ form }">
+          <input id="name" v-model="form.name" />
+          <TextField id="labelled" v-model="form.name" name="name" label="Name" />
+        </template>
       </SettingsForm>`,
   })
   const Frame = defineComponent({
@@ -232,4 +237,24 @@ it('can be submitted without edits only where it saves unchanged, whatever the b
   expect(write).toHaveBeenCalledOnce()
   await submitForm()
   expect(write).toHaveBeenCalledTimes(2)
+})
+
+it.each<[string, () => Promise<void> | void]>([
+  ['Save', () => save().click()],
+  ['Enter in a field', submitForm],
+])('shows the messages and goes to the first field on %s while a check fails', async (_, press) => {
+  slice.validator = modelValidator([{ key: 'name', kind: 'text' }], {
+    name: { required: true },
+  }) as typeof slice.validator
+  read.mockResolvedValue({ form: { name: '' }, options: null })
+  await go('/page/other')
+  await go('/page/tab')
+  const message = () => document.querySelector('#labelled-error')?.textContent?.trim()
+  expect(message()).toBe('')
+
+  await press()
+  await flushPromises()
+  expect(write).not.toHaveBeenCalled()
+  expect(message()).toBe('Enter a value.')
+  expect(document.activeElement?.id).toBe('labelled')
 })

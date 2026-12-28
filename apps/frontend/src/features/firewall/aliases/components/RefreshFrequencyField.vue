@@ -63,6 +63,7 @@ function update(part: 'days' | 'hours', value: string) {
         inputmode="numeric"
         :suffix="$t('firewall.aliases.refresh.days')"
         :error="!!props.error"
+        :aria-invalid="props.error ? 'true' : undefined"
         :aria-describedby="describedBy"
         hide-details
         @update:model-value="update('days', $event)"
@@ -74,6 +75,7 @@ function update(part: 'days' | 'hours', value: string) {
         :suffix="$t('firewall.aliases.refresh.hours')"
         :aria-label="`${label}, ${$t('firewall.aliases.refresh.hours')}`"
         :error="!!props.error"
+        :aria-invalid="props.error ? 'true' : undefined"
         :aria-describedby="describedBy"
         hide-details
         @update:model-value="update('hours', $event)"

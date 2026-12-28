@@ -231,4 +231,31 @@ describe('useRemoteChecks', () => {
     expect(checks.errors.value).toEqual({ networks: 'Invalid network.' })
     expect(checks.invalid.value).toBe(true)
   })
+
+  it('shows the message of an empty field nobody touched once told to reveal it', async () => {
+    const { verify, pending } = firewall()
+    const fresh = { name: '', networks: [] as string[] }
+    const draft = ref<ModelValues | null>(null)
+    const reveal = ref(false)
+    const checks = withSetup(() =>
+      useRemoteChecks(
+        draft,
+        fresh,
+        () => verify,
+        () => ['networks'],
+        () => reveal.value
+      )
+    )
+    draft.value = { ...fresh }
+    await nextTick()
+    pending[0]!.answer({ name: 'A value is required.', networks: 'A value is required.' })
+    await nextTick()
+    expect(checks.errors.value).toEqual({})
+    reveal.value = true
+    // Not that of a field that does not apply.
+    expect(checks.errors.value).toEqual({ name: 'A value is required.' })
+    // Edited, it waits for the next answer as any other.
+    draft.value = { ...draft.value, name: 'lan' }
+    expect(checks.errors.value).toEqual({})
+  })
 })

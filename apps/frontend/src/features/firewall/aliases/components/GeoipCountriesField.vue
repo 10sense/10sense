@@ -35,6 +35,7 @@ const describedBy = computed(() => (props.error ? `${props.id}-error` : undefine
     class="field"
     tabindex="-1"
     :aria-describedby="describedBy"
+    :aria-invalid="error && regions.length === 0 ? 'true' : undefined"
   >
     <legend class="field-label mb-1">
       {{ label
@@ -94,6 +95,7 @@ const describedBy = computed(() => (props.error ? `${props.id}-error` : undefine
           :placeholder="$t('app.multiselect.select')"
           :no-data-text="$t('app.multiselect.no_matches')"
           :error="!!error"
+          :aria-invalid="error ? 'true' : undefined"
           multiple
           chips
           hide-details

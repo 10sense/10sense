@@ -99,6 +99,15 @@ describe('MultiSelectField', () => {
     expect(boxes().map((box) => box.attributes('aria-invalid'))).toEqual(['true', 'true', 'true'])
   })
 
+  it('is invalid itself with an error and no options', async () => {
+    mountField({ options: [], modelValue: [] })
+    expect(wrapper.find('[aria-invalid]').exists()).toBe(false)
+    await wrapper.setProps({ error: 'Select a level.' })
+    expect(wrapper.find('fieldset').attributes('aria-invalid')).toBe('true')
+    await wrapper.setProps({ options })
+    expect(wrapper.find('fieldset').attributes('aria-invalid')).toBeUndefined()
+  })
+
   it('adds a passed aria-describedby to its own help and error', () => {
     const note = document.createElement('p')
     note.id = 'note'

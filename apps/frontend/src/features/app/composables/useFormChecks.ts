@@ -4,6 +4,7 @@ import {
   provide,
   ref,
   toValue,
+  watch,
   type ComputedRef,
   type InjectionKey,
   type MaybeRefOrGetter,
@@ -33,6 +34,13 @@ export interface FormChecksContext {
    * until it lets go, as the text is fixed, cleared or the field goes.
    */
   hold(id: string, held: boolean): void
+  /**
+   * An attempt to save while a check fails: from now on every field that holds
+   * the save shows its message, also an empty one the user has not touched.
+   */
+  reveal(): void
+  /** The attempts to save (`reveal`) since the values loaded. */
+  attempts: Readonly<Ref<number>>
   /** The form's model fields, for what places them by key; undefined in a form without. */
   readonly fields: FormFieldsContext | undefined
 }
@@ -59,6 +67,11 @@ export interface FormChecksOptions<F extends object> {
   skip?: () => readonly string[]
   /** The form's model fields (`FormChecksContext.fields`), read when a field in it asks. */
   fields?: () => FormFieldsContext | undefined
+  /**
+   * The values are a record that the firewall holds: what it refuses in them
+   * shows from the start. Not for a new record, whose required fields are empty.
+   */
+  stored?: () => boolean
 }
 
 /**
@@ -79,10 +92,25 @@ export function useFormChecks<F extends object>({
   dependsOn,
   skip = () => [],
   fields,
+  stored = () => false,
 }: FormChecksOptions<F>) {
+  const attempts = ref(0)
+  watch(values, (now) => {
+    if (!now) attempts.value = 0
+  })
+  const reveal = () => void attempts.value++
+  const isRevealed = () => stored() || attempts.value > 0
+
   const answered = useFieldErrors(values, validations, dependsOn)
-  const live = useLiveChecks(values, saved, validator, skip)
-  const remote = useRemoteChecks(values, saved, verify, skip)
+  // An advisory validator's rule is no reason why the form does not save.
+  const live = useLiveChecks(
+    values,
+    saved,
+    validator,
+    skip,
+    () => isRevealed() && holdsSave(toValue(validator), verify())
+  )
+  const remote = useRemoteChecks(values, saved, verify, skip, isRevealed)
 
   // An advisory validator's message gives way to the firewall's own, also to
   // its answer to a save: that one is about what it refused.
@@ -147,6 +175,8 @@ export function useFormChecks<F extends object>({
     inputmodeOf: (field) => toValue(validator)?.inputmode?.(field),
     dirty,
     hold,
+    reveal,
+    attempts,
     get fields() {
       return fields?.()
     },
@@ -162,6 +192,8 @@ export function useFormChecks<F extends object>({
     invalid,
     pending,
     dirty,
+    reveal,
+    attempts,
     markSubmitted: answered.markSubmitted,
   }
 }

@@ -8,10 +8,11 @@ import type { SaveState } from './saveState'
  * `form` (passed on to the button) names the form it submits.
  *
  * It shows the `state` that the form has decided on (`saveState`) and submits
- * only when that is `ready`. While the firewall checks the form's last edit it
- * says so, in the warning colour, as the answer may hold the save. It is never
- * natively disabled, as that would lose the keyboard focus: it has it after a
- * save, when the form is clean again, and may have it when a check fails.
+ * when that is `ready`, or `invalid`: the form then does not save, but shows
+ * what to correct. While the firewall checks the form's last edit it says so,
+ * in the warning colour, as the answer may hold the save. It is never natively
+ * disabled, as that would lose the keyboard focus: it has it after a save, when
+ * the form is clean again, and may have it when a check fails.
  */
 const props = defineProps<{
   state: SaveState
@@ -31,7 +32,7 @@ const shownHint = computed(() => {
 
 /** Also blocks Enter in a field, which clicks the button. */
 function block(event: MouseEvent) {
-  if (props.state !== 'ready') event.preventDefault()
+  if (props.state !== 'ready' && props.state !== 'invalid') event.preventDefault()
 }
 </script>
 

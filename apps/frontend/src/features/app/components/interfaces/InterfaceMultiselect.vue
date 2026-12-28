@@ -18,6 +18,8 @@ const props = defineProps<{
   width?: string
   /** Ids of the field's help and message. */
   describedby?: string
+  /** The field has a message. */
+  invalid?: boolean
 }>()
 const model = defineModel<string[]>({ required: true })
 
@@ -47,6 +49,8 @@ const minWidth = computed(() =>
       :items="options"
       :placeholder="placeholder"
       :aria-describedby="describedby"
+      :error="invalid"
+      :aria-invalid="invalid ? 'true' : undefined"
       :no-data-text="$t('app.interfaces.no_matches')"
       multiple
       hide-details
