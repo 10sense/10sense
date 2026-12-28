@@ -64,6 +64,7 @@ describe('firmware status store', () => {
       message: {
         text: 'Firmware status requires to check for update first to provide more information.',
       },
+      installed: '26.7.7',
       version: '',
       // The captured release list knows a newer release (updateStatus.spec).
       release: '26.7.10',
@@ -82,6 +83,7 @@ describe('firmware status store', () => {
     expect(store.status).toEqual({
       state: 'current',
       message: { text: 'There are no updates available on the selected mirror.' },
+      installed: '26.7.7',
       version: '',
       // The captured release list knows a newer release (updateStatus.spec).
       release: '26.7.10',

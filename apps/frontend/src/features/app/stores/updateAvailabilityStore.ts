@@ -5,6 +5,7 @@ import {
   readUpdateStatus,
   updateAvailability,
   type UpdateAvailability,
+  type UpdateStatus,
 } from '@/features/settings/updates/updateStatus'
 import { useFirmwareJobStore } from '@/features/settings/updates/stores/job'
 import { useFirmwareStatusStore } from '@/features/settings/updates/stores/firmwareStatus'
@@ -31,6 +32,13 @@ export const UPDATE_AVAILABILITY_INTERVAL = 15 * 60_000
  */
 export const useUpdateAvailabilityStore = defineStore('updateAvailability', () => {
   const availability = shallowRef<UpdateAvailability>(NOTHING_AVAILABLE)
+  /** The version of OPNsense that is installed; empty while not known. */
+  const installed = shallowRef('')
+
+  function take(status: UpdateStatus) {
+    availability.value = updateAvailability(status)
+    installed.value = status.installed
+  }
 
   /** A new number makes the reads in flight out of date. */
   let latest = 0
@@ -52,14 +60,14 @@ export const useUpdateAvailabilityStore = defineStore('updateAvailability', () =
     (status) => {
       if (!status || jobRuns()) return
       latest++
-      availability.value = updateAvailability(status)
+      take(status)
     }
   )
 
   async function read(call: number) {
     try {
-      const next = updateAvailability(await readUpdateStatus())
-      if (call === latest && !jobRuns()) availability.value = next
+      const status = await readUpdateStatus()
+      if (call === latest && !jobRuns()) take(status)
     } catch {
       // What was shown stays until the firewall answers.
     }
@@ -79,5 +87,5 @@ export const useUpdateAvailabilityStore = defineStore('updateAvailability', () =
   /** The Updates page's store reads the status after each job: no read of our own is needed then. */
   const pageTracks = () => page.tracked
 
-  return { availability, poll, pageTracks }
+  return { availability, installed, poll, pageTracks }
 })
