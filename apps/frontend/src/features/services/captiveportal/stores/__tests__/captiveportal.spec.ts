@@ -318,7 +318,13 @@ describe('templates', () => {
 
   it('know which zones use them', async () => {
     search.mockResolvedValueOnce({ rows: [zone({ template: 't1' })] })
-    await useCaptivePortalZonesStore().list.load()
-    expect(useCaptivePortalTemplatesStore().usedBy.get('t1')).toEqual(['Guests'])
+    const store = useCaptivePortalTemplatesStore()
+    const { list: zones } = useCaptivePortalZonesStore()
+    expect(store.usedBy).toBeNull()
+    await zones.load()
+    expect(store.usedBy?.get('t1')).toEqual(['Guests'])
+    search.mockRejectedValueOnce(new Error('no answer'))
+    await zones.load()
+    expect(store.usedBy).toBeNull()
   })
 })

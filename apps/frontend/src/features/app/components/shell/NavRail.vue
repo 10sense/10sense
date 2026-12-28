@@ -29,9 +29,9 @@ const bottom = computed(() => visible.value.filter((s) => s.position === 'bottom
     :color="shell.colors?.panel"
     :aria-label="$t('app.nav.label')"
   >
-    <!-- The logo's symbol only (styles below). -->
+    <!-- The logo's symbol only (styles below), on the axis of the buttons' icons (48px). -->
     <template #prepend>
-      <div class="rail-logo mx-auto my-2">
+      <div class="rail-logo ms-8 my-2">
         <AppLogo />
       </div>
     </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
@@ -15,14 +16,19 @@ import { mdiPowerPlug, mdiPowerPlugOff } from '@mdi/js'
 /** The assigned interfaces and their state; below, the devices not assigned yet. */
 const { list } = useInterfacesOverviewStore()
 const assignment = useInterfacesAssignmentStore()
-const { devices, checkPending } = assignment
+const { devices, pending } = assignment
 const { t } = useTranslation()
 
 onMounted(() => {
   void list.load()
   void devices.load()
-  void checkPending()
+  void pending.load()
 })
+
+function refresh() {
+  void list.load()
+  void pending.load()
+}
 
 /** Not known until both lists have loaded. */
 const unassignedEmpty = computed(() =>
@@ -52,6 +58,7 @@ function stateOf(row: InterfaceRow): string {
       >
         {{ $t('interfaces.overview.title') }}
       </h1>
+      <LoadErrorNotice :error="pending.error" />
       <PendingChangesButton />
     </div>
     <TableContainer
@@ -63,7 +70,7 @@ function stateOf(row: InterfaceRow): string {
         <TableToolbar
           refreshable
           :loading="list.loading"
-          @refresh="list.load()"
+          @refresh="refresh"
         />
       </template>
       <ListTable
