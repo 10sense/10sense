@@ -317,6 +317,21 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     )
   })
 
+  it('opens a bug report over the page, which stays as it is', async () => {
+    await open('/routing/routes/static')
+    await chooseAt(wrapper.get('#route-family').element, 2)
+    const table = wrapper.get('main table').element
+    wrapper.get<HTMLElement>('button[aria-label="Report a bug"]').element.click()
+    await flushPromises()
+    expect(drawer()?.textContent).toContain('Create issue on GitHub')
+    expect(router.currentRoute.value.path).toBe('/routing/routes/static')
+
+    await click(drawer()!.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!)
+    expect(drawer()).toBeNull()
+    expect(wrapper.get('main table').element).toBe(table)
+    expect(tableRows()).toHaveLength(1)
+  })
+
   it('closes the drawer with its close button and returns to the list', async () => {
     await open('/routing/routes/static/edit/1')
     document.querySelector<HTMLButtonElement>('.route-drawer button[aria-label="Close"]')!.click()

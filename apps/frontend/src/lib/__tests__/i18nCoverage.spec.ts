@@ -4,6 +4,7 @@ import * as kea4 from '@/features/services/kea/dhcpv4/models'
 import { describe, expect, it } from 'vitest'
 import { i18next } from '@shared/i18n'
 import { fieldKey, sectionLegendKey } from '@/features/app/composables/useFieldText'
+import { CONTEXT } from '@/features/app/bugReport'
 import { sections, sectionKey } from '@/features/app/sections'
 import { batchKey } from '@/store/slices'
 import { ErrorCodeSchema } from '@shared/zod/multiadmin/instance.dto'
@@ -62,6 +63,10 @@ describe('catalog coverage', () => {
       sectionKey(s.id, 'navigation'),
     ])
     expect(missing(keys)).toEqual([])
+  })
+
+  it('has the text of every fact in a bug report', () => {
+    expect(missing(CONTEXT.map((key) => `app.bug_report.context.${key}`))).toEqual([])
   })
 
   it('has the label of every static route and gateway field', () => {

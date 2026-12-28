@@ -41,6 +41,8 @@ export type MirrorState = 'ok' | 'error' | 'unknown'
 
 export interface UpdateStatus {
   state: UpdateState
+  /** The version of OPNsense that is installed; empty if the firewall did not say. */
+  installed: string
   /**
    * The firewall's sentence, verbatim; ours when it sent none. Shown only for
    * `error`: for the other states it is in the firewall's language and its
@@ -220,6 +222,7 @@ function toStatus(raw: unknown): UpdateStatus {
         ? (answer.upgrade_major_version ?? '')
         : ''
   return {
+    installed: product?.product_version ?? '',
     version,
     release: newerRelease(product),
     reboot: answer.status_reboot === '1',
