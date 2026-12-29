@@ -9,6 +9,7 @@ import { SaveResultSchema } from '@shared/zod/common.dto'
 import {
   AliasImportSchema,
   AliasSearchSchema,
+  AliasToggleSchema,
   TableSizeSchema,
   type AliasSearchRow,
 } from '@shared/zod/firewall/alias.dto'
@@ -164,31 +165,33 @@ export const useAliasesStore = defineStore('firewall/aliases', () => {
 
   const reload = () => Promise.all([list.load(), categories.load(), tableSize.load()])
 
-  /** Turns aliases on or off, one by one, as upstream's toggle. */
+  /**
+   * Turns aliases on or off, one by one, as upstream's toggle; stops at the
+   * first refused. It marks the apply itself: only when an alias changed.
+   */
   const toggle = actionSlice<[ids: string[], enabled: boolean]>({
-    apply,
     failed: (ids, enabled) =>
       msg(enabled ? 'firewall.aliases.errors.enable' : 'firewall.aliases.errors.disable', {
         count: ids.length,
       }),
     key: (ids) => ids.join(','),
     async run(ids, enabled) {
-      let toggled = 0
+      let anyChanged = false
       try {
         for (const uuid of ids) {
-          await postJson(
-            '/firewall/alias/toggle_item/{uuid}/{enabled}',
-            {},
-            {
-              uuid,
-              enabled: enabled ? '1' : '0',
-            }
+          const { result, changed } = AliasToggleSchema.parse(
+            await postJson(
+              '/firewall/alias/toggle_item/{uuid}/{enabled}',
+              {},
+              { uuid, enabled: enabled ? '1' : '0' }
+            )
           )
-          toggled++
+          if (result === 'failed') return []
+          anyChanged ||= changed
         }
       } finally {
-        // Stopped part way: the ones toggled wait for the apply all the same.
-        if (toggled > 0 && toggled < ids.length) apply.mark()
+        // Also when stopped part way: what changed waits for the apply.
+        if (anyChanged) apply.mark()
         await list.load()
       }
     },

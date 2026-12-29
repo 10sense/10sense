@@ -39,6 +39,15 @@ export const AliasSearchSchema = z.looseObject({
 })
 export type AliasSearchRow = z.infer<typeof AliasSearchSchema>['rows'][number]
 
+/**
+ * `toggle_item`: the new state, "failed" for no such alias. `changed` is false
+ * when it was in that state already; without it, the alias counts as changed.
+ */
+export const AliasToggleSchema = z.looseObject({
+  result: z.string(),
+  changed: z.boolean().catch(true),
+})
+
 /** `get_table_size`: the entries of all tables, and pf's limit. */
 export const TableSizeSchema = z.looseObject({
   size: z.number(),
