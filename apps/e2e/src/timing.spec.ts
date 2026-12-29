@@ -226,7 +226,7 @@ const DRAWER: Subject = {
 const settings = (route: string): Subject => ({ name: route, route, place: 'page' })
 const SAVES = [
   DRAWER,
-  ...['/services/unbound/settings', '/services/monit/settings', '/services/ntpd/settings']
+  ...['/services/unbound/settings', '/services/monit/settings', '/services/network-time/settings']
     .filter((route) => hasRecording(route) && loadRecording(route).saves)
     .map(settings),
 ]
@@ -311,8 +311,8 @@ const POLLED = [
   '/firewall/log-files/live',
   '/firewall/log-files/plain',
   '/services/unbound/logs',
-  '/services/ntpd/status',
-  '/services/ntpd/gps',
+  '/services/network-time/status',
+  '/services/network-time/gps-status',
   '/dashboard',
 ].filter(hasRecording)
 

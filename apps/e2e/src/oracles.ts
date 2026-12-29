@@ -175,9 +175,12 @@ export function judgeApply(evidence: ApplyEvidence): Violation[] {
   if (unexpected.length) add('no error logged by a failed apply', unexpected)
   if (new Set(sent).size !== sent.length) add('a failed apply is sent once', sent)
   if (stuck.length) add('nothing stays busy after a failed apply', stuck)
-  if (shown.alerts.length) add('a failed apply is no failed save', shown.alerts)
+  // The notice is an alert itself (`SettingsForm`): anything besides it is one too many.
+  const others = shown.alerts.filter((alert) => !alert.includes(TEXT.notApplied))
+  if (others.length) add('a failed apply is no failed save', others)
   if (evidence.pendingKept) add('a failed apply leaves something to apply', 'nothing is pending')
-  if (shown.toasts.length !== 1) add('one toast says that applying failed', shown.toasts)
+  // The form that shows the notice is there to tell it (`useFailureViewer`).
+  if (shown.toasts.length) add('no toast besides the notice of a failed apply', shown.toasts)
   if (notice === null) {
     add('a notice says that the settings are not active', 'no notice')
     return found
@@ -185,8 +188,6 @@ export function judgeApply(evidence: ApplyEvidence): Violation[] {
   const cause = writeCause[kind]
   if (cause && !notice.includes(cause))
     add('the notice of a failed apply says the cause', { expected: cause, notice })
-  if (cause && shown.toasts.length && !shown.toasts.some((toast) => toast.includes(cause)))
-    add('the toast of a failed apply says the cause', { expected: cause, toasts: shown.toasts })
   return found
 }
 

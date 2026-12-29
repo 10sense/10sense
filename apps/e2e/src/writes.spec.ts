@@ -89,7 +89,7 @@ async function judgeSaved(
 
 /** The notice of settings that are saved and not active. */
 const notApplied = (page: Page) =>
-  page.locator('main [role=note]').filter({ hasText: TEXT.notApplied })
+  page.locator('main [role=alert]').filter({ hasText: TEXT.notApplied })
 
 for (const subject of [...RECORDS, ...NEW, ...SETTINGS]) {
   const { name, place } = subject

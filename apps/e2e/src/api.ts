@@ -324,12 +324,16 @@ function refusal(path: string): string {
   return '{"result":"failed","status":"failed"}'
 }
 
+/** Removing a backup answers with a status alone (BackupController.php). */
+const BACKUP_REMOVAL = /\/backup\/delete_backup\//
+
 /** The answer to a write that works, as the firewall words it for this kind of path. */
 function accepted(path: string): string {
   if (COMMAND.test(path)) return '{"response":"OK","result":"ok"}'
   // An entry of a table that is no part of the configuration: a route, an alias' address.
   if (path === ROUTE_REMOVAL) return '{"message":"found"}'
   if (STATE_REMOVAL.test(path)) return '{"result":"killed 1 states"}'
+  if (BACKUP_REMOVAL.test(path)) return '{"status":"deleted"}'
   if (/\/alias_util\/delete\//.test(path)) return '{"status":"done"}'
   if (/\/del[\w-]*(\/|$)/.test(path)) return '{"result":"deleted"}'
   const toggled = /\/(toggle\w*|toggle)\/(?:.*\/)?([01])$/.exec(path)

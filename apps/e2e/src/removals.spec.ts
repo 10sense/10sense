@@ -18,8 +18,11 @@ interface Removal {
   where: Where
 }
 
+/** A ruleset comes with the firewall: its drawer only turns it on or off. */
+const canGo = (type: string) => !type.startsWith('/services/intrusion-detection/rulesets/')
+
 const REMOVALS: Removal[] = [
-  ...[...new Set(RECORD_ROUTES.map(recordType))].map((name) => ({
+  ...[...new Set(RECORD_ROUTES.map(recordType))].filter(canGo).map((name) => ({
     name,
     routes: RECORD_ROUTES.filter((route) => recordType(route) === name && hasRecording(route)),
     where: 'drawer' as const,
