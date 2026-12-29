@@ -230,6 +230,50 @@ describe('aliases store', () => {
     expect(apply.pending).toBe(true)
   })
 
+  it.each([
+    [true, 'Could not enable the alias.'],
+    [false, 'Could not disable the alias.'],
+  ])('says when the firewall refuses to set an alias to %s', async (enabled, error) => {
+    const { apply, list, toggle } = useAliasesStore()
+    api.postJson.mockResolvedValueOnce({ result: 'failed' })
+    expect(await toggle.run([uuid], enabled)).toBe(false)
+    expect(toggle.error!.map(rendered)).toEqual([error])
+    expect(apply.pending).toBe(false)
+    // Listed again: the firewall refuses an alias that is gone.
+    expect(api.postSearch).toHaveBeenCalledTimes(1)
+    expect(list.rows).toHaveLength(2)
+  })
+
+  it('stops at a refused alias, and leaves those that changed before it to apply', async () => {
+    const { apply, toggle } = useAliasesStore()
+    api.postJson
+      .mockResolvedValueOnce({ result: 'Enabled', changed: true })
+      .mockResolvedValueOnce({ result: 'failed' })
+    expect(await toggle.run(['a1', 'a2', 'a3'], true)).toBe(false)
+    expect(api.postJson).toHaveBeenCalledTimes(2)
+    expect(toggle.error!.map(rendered)).toEqual(['Could not enable the aliases.'])
+    expect(apply.pending).toBe(true)
+  })
+
+  it('leaves nothing to apply when the aliases before a refused one were on already', async () => {
+    const { apply, toggle } = useAliasesStore()
+    api.postJson
+      .mockResolvedValueOnce({ result: 'Enabled', changed: false })
+      .mockResolvedValueOnce({ result: 'failed' })
+    expect(await toggle.run(['a1', 'a2'], true)).toBe(false)
+    expect(apply.pending).toBe(false)
+  })
+
+  it.each([
+    ['nothing when no alias changed', { result: 'Enabled', changed: false }, false],
+    ['an alias of which the answer does not say', { result: 'Enabled' }, true],
+  ])('leaves to apply: %s', async (_, answer, pending) => {
+    const { apply, toggle } = useAliasesStore()
+    api.postJson.mockResolvedValueOnce(answer)
+    expect(await toggle.run(['a1'], true)).toBe(true)
+    expect(apply.pending).toBe(pending)
+  })
+
   it('removes several aliases in one request', async () => {
     const { apply, removeMany } = useAliasesStore()
     api.postJson.mockResolvedValueOnce({ result: 'deleted' })
