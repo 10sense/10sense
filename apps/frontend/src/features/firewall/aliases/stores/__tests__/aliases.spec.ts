@@ -264,6 +264,16 @@ describe('aliases store', () => {
     expect(apply.pending).toBe(false)
   })
 
+  it.each([
+    ['nothing when no alias changed', { result: 'Enabled', changed: false }, false],
+    ['an alias of which the answer does not say', { result: 'Enabled' }, true],
+  ])('leaves to apply: %s', async (_, answer, pending) => {
+    const { apply, toggle } = useAliasesStore()
+    api.postJson.mockResolvedValueOnce(answer)
+    expect(await toggle.run(['a1'], true)).toBe(true)
+    expect(apply.pending).toBe(pending)
+  })
+
   it('removes several aliases in one request', async () => {
     const { apply, removeMany } = useAliasesStore()
     api.postJson.mockResolvedValueOnce({ result: 'deleted' })
