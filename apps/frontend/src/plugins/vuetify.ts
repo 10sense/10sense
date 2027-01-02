@@ -169,6 +169,8 @@ export const vuetifyOptions = (): VuetifyOptions => ({
       VBtn: { stacked: true, variant: 'text' },
       VCard: { VBtn: { stacked: false } },
     },
+    // In a list of cards: close together, and flat, as the rows of a table.
+    RuleCard: { VCard: { elevation: 0, class: 'mb-2' } },
     ListTable: { VTable: { hover: true } },
     DataTable: { VDataTable: table, VDataTableServer: table, VDataTableVirtual: { hover: true } },
     LogTable: { VDataTableVirtual: { hover: true } },

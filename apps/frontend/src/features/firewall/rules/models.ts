@@ -65,9 +65,9 @@ export const filterModel = defineModel({
 })
 
 /**
- * The fields upstream counts as advanced (`getAdvancedIds`): set to other than
- * their default, they light the rule's cog in the list. The ICMP and state
- * types count, though shown by the protocol rather than the mode.
+ * The fields upstream counts as advanced (`getAdvancedIds`): a rule's card names
+ * those not as in a new rule (`unusualSettings`). The ICMP and state types
+ * count, though shown by the protocol rather than the mode.
  */
 export const advancedKeys = [
   'icmptype',

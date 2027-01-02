@@ -1899,6 +1899,7 @@
         "category": "Category"
       },
       "group_by_category": "Group by category",
+      "group_title": "{name} ({count, number})",
       "import": {
         "row_error": "Row {row}: {message}"
       },
@@ -1931,22 +1932,19 @@
         "source": "Source",
         "translation": "Translation"
       },
+      "select_all": "Select all rules",
       "toggle": "Enable rule {name}"
     },
     "rules": {
       "add": "Add rule",
-      "advanced_off": "Advanced mode disabled",
-      "advanced_on": "Advanced mode enabled",
+      "any": "any",
       "applied": "Firewall rule changes applied.",
+      "both_versions": "IPv4+IPv6",
       "caption": "Firewall rules",
-      "columns": {
-        "icons": "Icons",
-        "port": "Port",
-        "statistics": "Statistics"
-      },
       "document_title": "Rules · Firewall",
       "empty": "No rules yet.",
       "errors": {
+        "defaults": "Could not load the defaults of a rule.",
         "stats": "Could not refresh the statistics.",
         "views": "Could not load the interfaces."
       },
@@ -2180,17 +2178,9 @@
           "label": "UDP single"
         }
       },
-      "first_match": "First match",
       "inspect": "Inspect",
-      "kinds": {
-        "automatic": "Automatically generated rules",
-        "defunct": "Defunct rules that are not processed",
-        "floating": "Floating rule",
-        "group": "Group rule",
-        "interface": "Interface rule"
-      },
-      "last_match": "Last match",
       "legacy": "Legacy rule: move it with the migration assistant.",
+      "network_port": "{network} : {port}",
       "new": "New rule",
       "refresh_stats": "Refresh statistics",
       "sections": {
@@ -2204,6 +2194,7 @@
         "tagging": "Internal tagging",
         "traffic_shaping": "Traffic shaping"
       },
+      "setting": "{name}: {value}",
       "statistics": {
         "bytes": "{shown}",
         "evaluations": "{count, plural, one {{shown} evaluation} other {{shown} evaluations}}",
@@ -2213,6 +2204,7 @@
       "title": "Rules",
       "title_one": "Rule",
       "unruled": "No {name} rules have been defined. All incoming connections on this interface will be blocked until you add a pass rule. Exceptions for automatically generated, group or floating rules may apply.",
+      "version_protocol": "{version} · {protocol}",
       "view": "Interface"
     },
     "schedule_ranges": {

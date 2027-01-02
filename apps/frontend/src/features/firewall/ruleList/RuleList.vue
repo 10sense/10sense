@@ -4,7 +4,6 @@ import { useRoute, useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import { useLocalStorage } from '@vueuse/core'
 import {
-  mdiBell,
   mdiBellOffOutline,
   mdiBellOutline,
   mdiCancel,
@@ -28,8 +27,15 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { bulkSelectionSlice } from '@/store/slices'
+import { useCurrentId } from '@/features/app/composables/useCurrentId'
+import type { Message } from '@shared/i18n/message'
 import { createPath, editPath } from '../paths'
 import { groupRules, type RuleBucket } from './ruleGroups'
+import RuleCard from './RuleCard.vue'
+import RuleCardGroups, { type RuleCardGroup } from './RuleCardGroups.vue'
+import RuleLogButton from './RuleLogButton.vue'
+import RuleMoveHere from './RuleMoveHere.vue'
+import RuleSwitch from './RuleSwitch.vue'
 import { movesBefore, ruleName, type Rule, type RuleListSlices } from './ruleListSlices'
 import { useRuleDrag } from './useRuleDrag'
 
@@ -43,15 +49,18 @@ import { useRuleDrag } from './useRuleDrag'
  * logging turned on and off. Generated rules are read only, and their groups start closed,
  * as do the defunct rules', as upstream's.
  *
+ * The rules are the rows of a table with the page's `columns`, or, with a
+ * `card` slot, cards: the slot says what the rule does, under its name.
+ *
  * Slots: `filters`, before the search (the filter rules' view); `toggles`,
- * after the grouping switch (inspect mode); `item.<key>`, the cells of the
- * page's own columns with markup.
+ * after the grouping switch (inspect mode); `card`; `item.<key>`, the cells of
+ * the page's own columns with markup.
  */
 const props = defineProps<{
   /** The page's state (`ruleListSlices`). */
   rules: RuleListSlices
-  /** The page's own columns, between the switch and the description. */
-  columns: DataColumn<Rule>[]
+  /** The page's own columns, between the switch and the description: for a table. */
+  columns?: DataColumn<Rule>[]
   /** Where the list is: its drawers are under it. */
   listPath: string
   /** Names the table, and the ids of its controls and what it stores. */
@@ -64,6 +73,11 @@ const props = defineProps<{
    * the rules, and as needed as they are.
    */
   lookups?: readonly ('networks' | 'ports')[]
+  /**
+   * What else the page's cards need to say what a rule does: the rules show once
+   * it is there, and its error in their place.
+   */
+  lookup?: { data: unknown; error: Message[] | null }
   /** Only the firewall's own rules can be listed (Source NAT's automatic mode): nothing to add or choose. */
   readonly?: boolean
 }>()
@@ -87,7 +101,9 @@ function refresh() {
   emit('refresh')
 }
 /** Without the names of networks and ports, the rules would show wrong ones. */
-const error = computed(() => list.error ?? props.rules.networks.error ?? props.rules.ports.error)
+const error = computed(
+  () => list.error ?? props.rules.networks.error ?? props.rules.ports.error ?? props.lookup?.error
+)
 
 const search = ref('')
 const picked = ref<string[]>([])
@@ -131,13 +147,28 @@ const groupTitle = (key: unknown) => {
     : `${bucket}: ${group.categories.map(({ name }) => name).join(', ')}`
 }
 
+/** The same groups for cards: those with rules to show. */
+const cardGroups = computed<RuleCardGroup[]>(() =>
+  groupValues.value
+    .map((key) => ({
+      key,
+      title: groupTitle(key),
+      categories: groupOf(key)?.categories ?? [],
+      closed: groupClosed(key),
+      rules: rows.value.filter((rule) => rule.group === key),
+    }))
+    .filter(({ rules }) => rules.length > 0)
+)
+const lookupPending = computed(() => props.lookup !== undefined && props.lookup.data === null)
+const currentId = useCurrentId()
+
 // The order is the rules' own: no column sorts.
 const columns = computed((): DataColumn<Row>[] =>
   [
     { key: 'move', title: t('firewall.rule_list.columns.move'), value: () => '' },
     { key: 'enabled', title: t('firewall.rule_list.columns.enabled') },
     { key: 'log', title: t('firewall.rule_list.columns.log') },
-    ...(props.columns as DataColumn<Row>[]),
+    ...((props.columns ?? []) as DataColumn<Row>[]),
     {
       key: 'description',
       title: t('firewall.rule_list.columns.description'),
@@ -155,6 +186,18 @@ const selection = bulkSelectionSlice(
   () => filtered.value.filter(movable),
   (rule: Rule) => rule.id
 )
+/** The rule whose checkbox was clicked last, where a range with Shift starts. */
+const lastPicked = ref<string>()
+/** A click on a card's checkbox; with Shift, for all rules from the last one clicked, as in a table. */
+function choose(rule: Rule, event: MouseEvent | KeyboardEvent) {
+  const on = !selection.ids.includes(rule.id)
+  const ids = filtered.value.filter(movable).map(({ id }) => id)
+  const to = ids.indexOf(rule.id)
+  const from = event.shiftKey && lastPicked.value ? ids.indexOf(lastPicked.value) : -1
+  const range = from < 0 ? [rule.id] : ids.slice(Math.min(from, to), Math.max(from, to) + 1)
+  for (const id of range) selection.set(id, on)
+  lastPicked.value = rule.id
+}
 /** The chosen rules' ids, in the order they were chosen. */
 const chosen = computed(() => selection.ids)
 const canEnable = computed(() => selection.rows.some((rule) => !rule.enabled))
@@ -173,6 +216,9 @@ const accepts = (ids: readonly string[], target: Rule) =>
     ids.flatMap((id) => byId.value.get(id) ?? []),
     target
   )
+
+/** "Move here" shows on the rules that the chosen ones can go before. */
+const canMoveHere = (rule: Rule) => chosen.value.length > 0 && accepts(chosen.value, rule)
 
 const drag = useRuleDrag<Rule>({
   accepts,
@@ -199,7 +245,7 @@ async function removeChosen() {
     <template #empty>{{ empty }}</template>
     <template #toolbar>
       <TableToolbar
-        :table="table"
+        :table="$slots.card ? undefined : table"
         refreshable
         :loading="list.loading"
         @refresh="refresh"
@@ -245,7 +291,83 @@ async function removeChosen() {
     <ActionError :action="toggleLog" />
     <ActionError :action="move" />
     <ActionError :action="removeMany" />
+    <template v-if="$slots.card">
+      <v-checkbox
+        v-if="!readonly && filtered.some(movable)"
+        :model-value="selection.allSelected"
+        :indeterminate="selection.someSelected"
+        :label="$t('firewall.rule_list.select_all')"
+        hide-details
+        class="mb-2"
+        @update:model-value="selection.setAll($event === true)"
+      />
+      <RuleCardGroups
+        :groups="lookupPending ? [] : cardGroups"
+        :caption="caption"
+        :loading="list.loading || lookupPending"
+      >
+        <template #default="{ rule }">
+          <RuleCard
+            :rule="rule"
+            :to="detailPath(rule)"
+            :current="rule.id === currentId"
+            :selected="chosen.includes(rule.id)"
+            :drop-target="drag.isTarget(rule)"
+            v-bind="drag.rowAttrs(rule)"
+          >
+            <template
+              v-if="!readonly && movable(rule)"
+              #start
+            >
+              <v-icon
+                v-bind="drag.handleAttrs(rule)"
+                :icon="mdiDragVertical"
+                :title="$t('firewall.rule_list.drag')"
+                class="cursor-grab"
+                aria-hidden="true"
+              />
+              <v-checkbox-btn
+                :model-value="chosen.includes(rule.id)"
+                :aria-label="$t('app.table.select_row', { name: ruleName(rule) })"
+                class="flex-grow-0"
+                @click.stop="choose(rule, $event)"
+              />
+            </template>
+            <template
+              v-if="canMoveHere(rule)"
+              #title
+            >
+              <RuleMoveHere
+                :rule="rule"
+                :chosen="chosenParams"
+                :disabled="move.busy"
+                @move="move.run(chosen, rule)"
+              />
+            </template>
+            <slot
+              name="card"
+              :rule="rule"
+            />
+            <template #end>
+              <RuleLogButton
+                :rule="rule"
+                :disabled="toggleLog.busy"
+                @toggle="toggleLog.run([rule.id], $event)"
+              />
+              <RuleSwitch
+                :rule="rule"
+                :disabled="toggle.busy"
+                hide-details
+                class="flex-grow-0"
+                @toggle="toggle.run([rule.id], $event)"
+              />
+            </template>
+          </RuleCard>
+        </template>
+      </RuleCardGroups>
+    </template>
     <DataTable
+      v-else
       v-model:selected="selection.ids"
       :headers="table.headers"
       :items="rows"
@@ -287,21 +409,13 @@ async function removeChosen() {
         />
       </template>
       <template #item.move="{ item }">
-        <v-btn
-          v-if="chosen.length > 0 && accepts(chosen, item)"
-          variant="text"
-          size="small"
-          class="pa-0"
+        <RuleMoveHere
+          v-if="canMoveHere(item)"
+          :rule="item"
+          :chosen="chosenParams"
           :disabled="move.busy"
-          @click="move.run(chosen, item)"
-        >
-          {{ $t('firewall.rule_list.move_here')
-          }}<span class="d-sr-only">
-            {{
-              $t('firewall.rule_list.move_here_suffix', { ...chosenParams, before: ruleName(item) })
-            }}</span
-          >
-        </v-btn>
+          @move="move.run(chosen, item)"
+        />
         <v-icon
           v-else-if="movable(item)"
           v-bind="drag.handleAttrs(item)"
@@ -312,23 +426,17 @@ async function removeChosen() {
         />
       </template>
       <template #item.enabled="{ item }">
-        <v-switch
-          :model-value="item.enabled"
-          :disabled="item.automatic || toggle.busy"
-          :aria-label="$t('firewall.rule_list.toggle', { name: ruleName(item) })"
-          @update:model-value="toggle.run([item.id], $event === true)"
+        <RuleSwitch
+          :rule="item"
+          :disabled="toggle.busy"
+          @toggle="toggle.run([item.id], $event)"
         />
       </template>
       <template #item.log="{ item }">
-        <v-btn
-          :icon="item.log ? mdiBell : mdiBellOutline"
-          :color="item.log ? 'primary' : undefined"
-          variant="text"
-          size="small"
-          :disabled="item.automatic || toggleLog.busy"
-          :aria-pressed="item.log ? 'true' : 'false'"
-          :aria-label="$t('firewall.rule_list.log', { name: ruleName(item) })"
-          @click="toggleLog.run([item.id], !item.log)"
+        <RuleLogButton
+          :rule="item"
+          :disabled="toggleLog.busy"
+          @toggle="toggleLog.run([item.id], $event)"
         />
       </template>
       <template #item.description="{ item, to }">
