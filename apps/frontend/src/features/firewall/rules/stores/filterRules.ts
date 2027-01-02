@@ -4,6 +4,7 @@ import { useLocalStorage } from '@vueuse/core'
 import { FirewallFilterRulesRuleItem } from '@shared/api/generated/rules/firewall'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/model/schema'
+import { nodeOf, readModel, wireValue } from '@/lib/model/wire'
 import { actionSlice, dataSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import type { Option } from '@shared/zod/common.dto'
@@ -11,6 +12,7 @@ import { InspectFlushSchema, RuleInterfaceListSchema } from '@shared/zod/firewal
 import { ruleListSlices } from '../../ruleList/ruleListSlices'
 import { filterRulesSource } from '../../ruleList/sources'
 import { filterModel } from '../models'
+import type { BlankRule } from '../unusualSettings'
 
 /**
  * The views of the rules in the URL (`/firewall/rules/<view>`): all rules, the
@@ -48,10 +50,11 @@ export const useFilterRulesStore = defineStore('firewall/rules/filterRules', () 
   /** Inspect mode, as upstream remembers it. */
   const inspect = useLocalStorage('10sense.firewall.rules.inspect', false)
 
+  const fields = schemaFields(filterModel)
   const rules = ruleListSlices({
     endpoint: 'filter',
     path: 'rules.rule',
-    fields: schemaFields(filterModel),
+    fields,
     rules: FirewallFilterRulesRuleItem,
     apply: filterRulesSource,
     exportName: 'filter.csv',
@@ -87,6 +90,23 @@ export const useFilterRulesStore = defineStore('firewall/rules/filterRules', () 
     },
   })
 
+  /** A new rule as the firewall gives it: what makes a rule unusual is told by its defaults. */
+  const blank = dataSlice<BlankRule>({
+    loadFailed: msg('firewall.rules.errors.defaults'),
+    async fetch() {
+      const { values } = readModel(
+        nodeOf(await getJson('/firewall/filter/get_rule'), 'rule'),
+        fields
+      )
+      return Object.fromEntries(
+        fields.flatMap((field) => {
+          const value = values[field.key]
+          return value === undefined ? [] : [[field.key, wireValue(value, field)]]
+        })
+      )
+    },
+  })
+
   /** Recounts the statistics (they are cached), and lists the rules again. */
   const refreshStats = actionSlice<[]>({
     failed: msg('firewall.rules.errors.stats'),
@@ -99,5 +119,5 @@ export const useFilterRulesStore = defineStore('firewall/rules/filterRules', () 
     },
   })
 
-  return { ...rules, view, newRuleView, inspect, views, refreshStats }
+  return { ...rules, view, newRuleView, inspect, views, blank, refreshStats }
 })

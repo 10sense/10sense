@@ -17,7 +17,7 @@ export interface RuleDragOptions<Rule extends Draggable> {
  * Drag and drop of rules by a handle, with HTML5 drag events: dropping on a
  * rule moves the dragged ones before it (`move_rule_before`). Nothing moves on
  * the page itself; the list reloads in the firewall's new order. The handle
- * takes `handleAttrs`, the row `rowAttrs` (`DataTable`'s `rowAttrs`).
+ * takes `handleAttrs`, the row or card `rowAttrs` (`DataTable`'s `rowAttrs`).
  * "Move here", for the chosen rules, does the same without a pointer.
  */
 export function useRuleDrag<Rule extends Draggable>(options: RuleDragOptions<Rule>) {
@@ -42,7 +42,7 @@ export function useRuleDrag<Rule extends Draggable>(options: RuleDragOptions<Rul
         event.dataTransfer.effectAllowed = 'move'
         // Firefox starts no drag without data.
         event.dataTransfer.setData('text/plain', dragging.value.join(','))
-        const row = (event.target as Element | null)?.closest('tr')
+        const row = (event.target as Element | null)?.closest('tr, li')
         if (row) event.dataTransfer.setDragImage(row, 0, 0)
       },
       onDragend: reset,
