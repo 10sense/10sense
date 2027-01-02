@@ -11,6 +11,7 @@ import {
   recordSlices,
   type ModelEditorOptions,
 } from '@/store/slices'
+import { bucketOf } from './ruleGroups'
 import { msg } from '@shared/i18n/message'
 import { SaveResultSchema } from '@shared/zod/common.dto'
 import { CategoryUsageSchema } from '@shared/zod/firewall/category.dto'
@@ -91,9 +92,36 @@ export const shownValue = (rule: Rule, key: string) =>
 /** The flag that turns a rule on or off: `enabled`, or (Destination NAT) `disabled`. */
 export type RuleToggle = 'enabled' | 'disabled'
 
-function toRule(row: RuleSearchRow, descriptionKey: string, toggle: RuleToggle): Rule {
+/**
+ * A legacy rule's fields, listed as its config has them, as the others': a flag
+ * is on by any value but '0', the state type is its first word, and a floating rule
+ * that does not say `quick` is not (upstream's `list_legacy_rules.php`).
+ */
+function legacyFields(
+  fields: Record<string, string>,
+  rank: number,
+  model: readonly ModelField[]
+): Record<string, string> {
+  const flags = new Set(model.flatMap(({ key, kind }) => (kind === 'check' ? [key] : [])))
+  return {
+    ...(bucketOf(rank) === 'floating' && { quick: '0' }),
+    ...Object.fromEntries(
+      Object.entries(fields).map(([key, value]) => {
+        if (flags.has(key)) return [key, ['', '0'].includes(value) ? '0' : '1']
+        return [key, key === 'statetype' ? value.split(' ')[0]! : value]
+      })
+    ),
+  }
+}
+
+function toRule(
+  row: RuleSearchRow,
+  descriptionKey: string,
+  toggle: RuleToggle,
+  model: readonly ModelField[]
+): Rule {
   // A generated rule's flags are booleans: listed as '1' or '0', as the others'.
-  const fields = Object.fromEntries(
+  const listed = Object.fromEntries(
     Object.entries(row).flatMap(([key, value]) =>
       typeof value === 'string'
         ? [[key, value]]
@@ -103,13 +131,14 @@ function toRule(row: RuleSearchRow, descriptionKey: string, toggle: RuleToggle):
     )
   )
   const rank = Number.parseInt((row.sort_order || row.prio_group).charAt(0), 10)
+  const fields = row.legacy ? legacyFields(listed, rank, model) : listed
   const { evaluations, states, packets, bytes } = row
   return {
     id: row.uuid,
     automatic: !row.uuid.includes('-'),
     legacy: row.legacy === true,
     enabled: toggle === 'disabled' ? row.disabled !== '1' : row.enabled !== '0',
-    log: row.log === '1',
+    log: fields.log === '1',
     sequence: Number(row.sequence) || 0,
     rank: Number.isNaN(rank) ? 4 : rank,
     prioGroup: row.prio_group,
@@ -209,7 +238,7 @@ export function ruleListSlices(options: RuleListOptions) {
         const { rows } = RuleSearchSchema.parse(
           await postSearch(`${base}/search_rule`, options.query?.())
         )
-        return rows.map((row) => toRule(row, descriptionKey, flag))
+        return rows.map((row) => toRule(row, descriptionKey, flag, options.fields))
       },
     },
     editor: {

@@ -50,11 +50,12 @@ function open(event: Event) {
       'border-info border-opacity-100': dropTarget,
     }"
     :aria-current="current ? 'true' : undefined"
-    @click="open"
+    v-on="to === undefined ? {} : { click: open }"
   >
     <div class="d-flex align-center ga-2 px-3 py-2">
       <slot name="start" />
-      <div class="flex-1-1-0">
+      <!-- w-0: may be narrower than its longest chip, which is cut instead of the controls. -->
+      <div class="flex-1-1-0 w-0">
         <div class="d-flex flex-wrap align-center ga-2 mb-1">
           <RowLink
             :to="to"
@@ -65,6 +66,7 @@ function open(event: Event) {
           <v-status-chip
             v-for="category in rule.categories"
             :key="category.id"
+            :title="category.name"
           >
             <v-icon
               v-if="category.color"
@@ -73,7 +75,7 @@ function open(event: Event) {
               start
               aria-hidden="true"
             />
-            {{ category.name }}
+            <span class="text-truncate">{{ category.name }}</span>
           </v-status-chip>
           <div
             v-if="$slots.title"

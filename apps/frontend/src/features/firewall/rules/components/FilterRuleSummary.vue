@@ -194,8 +194,9 @@ const statistics = computed(() => {
       v-for="{ key, text } in settings"
       :key="key"
       :color="rule.enabled ? 'warning' : undefined"
+      :title="text"
       variant="outlined"
-      >{{ text }}</v-status-chip
+      ><span class="text-truncate">{{ text }}</span></v-status-chip
     >
   </div>
   <div

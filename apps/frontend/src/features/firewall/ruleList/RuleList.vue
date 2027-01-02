@@ -186,6 +186,18 @@ const selection = bulkSelectionSlice(
   () => filtered.value.filter(movable),
   (rule: Rule) => rule.id
 )
+/** The rule whose checkbox was clicked last, where a range with Shift starts. */
+const lastPicked = ref<string>()
+/** A click on a card's checkbox; with Shift, for all rules from the last one clicked, as in a table. */
+function choose(rule: Rule, event: MouseEvent | KeyboardEvent) {
+  const on = !selection.ids.includes(rule.id)
+  const ids = filtered.value.filter(movable).map(({ id }) => id)
+  const to = ids.indexOf(rule.id)
+  const from = event.shiftKey && lastPicked.value ? ids.indexOf(lastPicked.value) : -1
+  const range = from < 0 ? [rule.id] : ids.slice(Math.min(from, to), Math.max(from, to) + 1)
+  for (const id of range) selection.set(id, on)
+  lastPicked.value = rule.id
+}
 /** The chosen rules' ids, in the order they were chosen. */
 const chosen = computed(() => selection.ids)
 const canEnable = computed(() => selection.rows.some((rule) => !rule.enabled))
@@ -318,7 +330,7 @@ async function removeChosen() {
                 :model-value="chosen.includes(rule.id)"
                 :aria-label="$t('app.table.select_row', { name: ruleName(rule) })"
                 class="flex-grow-0"
-                @update:model-value="selection.set(rule.id, $event === true)"
+                @click.stop="choose(rule, $event)"
               />
             </template>
             <template

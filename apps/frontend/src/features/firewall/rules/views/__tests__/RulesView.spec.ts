@@ -212,6 +212,46 @@ describe('RulesView', () => {
     ])
   })
 
+  it('reads a legacy rule’s raw values as upstream does', async () => {
+    const legacy = (description: string, fields: object) => ({
+      ...row('0123abcd', { description, sort_order: '200000.1', prio_group: '200000' }),
+      uuid: description,
+      legacy: true,
+      ...fields,
+    })
+    vi.mocked(postSearch).mockResolvedValue({
+      rows: [
+        legacy('Quick', { quick: 'yes', statetype: 'keep state', allowopts: 'yes', log: 'yes' }),
+        legacy('Floating', { quick: undefined }),
+      ],
+    })
+    const { wrapper } = await mountView()
+    const settings = cards(wrapper).map((card) =>
+      card.findAll('.v-chip--variant-outlined').map((chip) => chip.text())
+    )
+    const mark = 'Legacy rule: move it with the migration assistant.'
+    expect(settings).toEqual([
+      [mark, 'Allow options: Yes'],
+      [mark, 'Quick: No'],
+    ])
+    expect(wrapper.get('[aria-label="Log packets for Quick"]').attributes('aria-pressed')).toBe(
+      'true'
+    )
+    // Read only: nothing to click.
+    expect(cards(wrapper)[0]!.classes()).not.toContain('v-card--link')
+  })
+
+  it('selects a range of rules with Shift', async () => {
+    vi.mocked(postSearch).mockResolvedValue({
+      rows: ['r-1', 'r-2', 'r-3', 'r-4'].map((id) => row(id, { description: id })),
+    })
+    const { wrapper } = await mountView()
+    const box = (index: number) => cards(wrapper)[index]!.get('input[type="checkbox"]')
+    await box(0).trigger('click')
+    await box(2).trigger('click', { shiftKey: true })
+    expect(wrapper.get('[role="status"]').text()).toContain('3')
+  })
+
   it('shows the rules only once the defaults are there to compare them with', async () => {
     let answer: (response: unknown) => void = () => {}
     const others = vi.mocked(getJson).getMockImplementation()!
